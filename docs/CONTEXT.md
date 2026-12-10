@@ -28,12 +28,24 @@
    `Overview(index.html) → Courses(courses.html) → Subject(subject.html?subject=X) → Flashcards(flashcards.html?m=Y)`。
    Section 点击**直接开 Flashcards**，没有活动选择页。
 6. **返回控件一律纯图标**（箭头 SVG），不附文字；`aria-label` 留给读屏。
+   （2026-11-27 修订：闪卡页的**页面级**返回只有一个箭头；引擎自己的三个
+   页内视图切换按钮改为文字标签 `Start screen` / `Exit` / `Chapters`，
+   避免页面上出现两个含义不同的返回箭头。站外页面的返回键仍是纯图标。）
 7. **Review 是独立路径**（2026-11-26 重构）：
 8. **卡面朝向：两条路径不同向**（2026-11-26 定稿）——
    闪卡页**保持原样**（正面释义、背面术语，引擎字节未动）；
    复习轮次按迭代文档 §4.4 走（正面术语、`Reveal answer` 后出释义）。
    `Review(review.html) → Subject → Section → Review list → Review session(review-session.html)`。
    闪卡页里**不再有复习清单**，两条路径共用术语数据但互不嵌套。
+9. **红点模型 = 已报告标记签名**（2026-11-27 定稿）——
+   存档 `lh_notify_v1:<siteId>`，值 `{v, reported:{<termKey>: "<state>@<ts>"}}`。
+   读过的消息记下当时的签名；引擎重新标记同一术语 → `ts` 变 → 签名变 → 红点重现。
+   与复习状态机解耦，不再共用「未读集合」。
+10. **Overview 进度口径 = 卡片级**（2026-11-27 定稿）——
+   引擎的完成判定是章节级 `store.cleared`（一章全部答「I know」才 cleared，
+   记录里带 `known` 数）。站点据此派生卡片级完成数，读引擎自己写的存档，
+   不新建数据源、不改状态体系。Performance 是唯一进度面板，整体在上、
+   学科细分在下，独立「Cards by subject」面板已删除。
 
 ---
 

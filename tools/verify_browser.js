@@ -93,6 +93,41 @@ async function testSite(browser, site, expectedSubjects) {
     activeOnOverview.length === 1 && activeOnOverview[0].startsWith('Overview'),
     activeOnOverview.join(','));
 
+  /* ---- the performance panel holds the whole picture ----
+     One panel: the site at the top, each subject below it. The
+     separate cards-by-subject panel is gone. */
+  const panelHeads = await page.locator('.panel-head h2').allTextContents();
+  check(site + ': one performance panel, and no separate cards panel',
+    panelHeads.filter((h) => h === 'Performance').length === 1 &&
+    panelHeads.indexOf('Cards by subject') === -1,
+    panelHeads.join(' | '));
+
+  const overallPct = await page.locator('.perf-read strong').textContent();
+  const overallFigures = await page.locator('.perf-figures').textContent();
+  check(site + ': the overall figure counts completed cards over total cards',
+    /^\d+%$/.test((overallPct || '').trim()) &&
+    /of\s+\d+\s+cards completed/i.test(overallFigures || ''),
+    (overallPct || '').trim() + ' | ' + (overallFigures || '').trim());
+
+  /* The numbers come from the records the game writes. */
+  const perfRows = await page.evaluate(() => {
+    return Array.prototype.map.call(
+      document.querySelectorAll('.perf-row'), function (row) {
+        return {
+          name: (row.querySelector('.perf-name') || {}).textContent || '',
+          counts: (row.querySelector('.perf-counts') || {}).textContent || '',
+          pct: (row.querySelector('.perf-pct') || {}).textContent || ''
+        };
+      });
+  });
+  check(site + ': every subject has a row of its own',
+    perfRows.length === expectedSubjects.length &&
+    expectedSubjects.every((t, i) => perfRows[i] && perfRows[i].name === t),
+    perfRows.map((r) => r.name).join(','));
+  check(site + ': every subject shows completed, total and a share',
+    perfRows.every((r) => /^\d+\s*\/\s*\d+\s+cards$/.test(r.counts) && /^\d+%$/.test(r.pct)),
+    JSON.stringify(perfRows));
+
   /* ---- no unfinished activity types are offered ---- */
   check(site + ': no Quiz entry', !/\bQuiz\b/.test(bodyText));
   check(site + ': no Matching entry', !/\bMatching\b/.test(bodyText));
@@ -172,9 +207,36 @@ async function testSite(browser, site, expectedSubjects) {
   const chapters = await page.locator('.level-btn').count();
   check(site + ': the deck opens its chapter list', chapters > 0, 'chapters=' + chapters);
 
-  /* The engine's own back button keeps working and shows no text. */
-  check(site + ': the engine back button shows no text',
-    (await hasNoText(page, '#levelsBackBtn')) === true);
+  /* The engine's own buttons move between the views inside the game,
+     so they carry words rather than an arrow. An arrow on this page
+     means one thing only, and that is leaving the page. */
+  const engineLabels = await page.evaluate(() => {
+    var out = {};
+    ['levelsBackBtn', 'levelsExitBtn', 'summaryLevelsBtn'].forEach(function (id) {
+      var el = document.getElementById(id);
+      out[id] = el ? el.textContent.trim() : '';
+    });
+    return out;
+  });
+  check(site + ': the engine buttons carry words, not arrows',
+    engineLabels.levelsBackBtn === 'Start screen' &&
+    engineLabels.levelsExitBtn === 'Exit' &&
+    engineLabels.summaryLevelsBtn === 'Chapters',
+    JSON.stringify(engineLabels));
+
+  /* One arrow on the page, and it is the way out. */
+  const arrowCount = await page.evaluate(() => {
+    var n = 0;
+    document.querySelectorAll('a, button').forEach(function (el) {
+      var box = el.getBoundingClientRect();
+      if (box.width === 0 && box.height === 0) return;
+      var svg = el.querySelector('svg');
+      if (svg && /M15 5l-7 7 7 7/.test(svg.innerHTML)) n += 1;
+    });
+    return n;
+  });
+  check(site + ': one arrow on the page, and it is the way out', arrowCount === 1,
+    'arrows=' + arrowCount);
 
   /* The floating control and the engine's toolbar button both live on
      the left. One must not cover the other, or the covered button
@@ -274,8 +336,50 @@ async function testSite(browser, site, expectedSubjects) {
   check(site + ': browser back returns to the subject page',
     (await page.locator('.section-row').count()) > 0);
 
-  /* ---- browser forward returns to the game ---- */
+  /* ---- the round in progress is kept when the learner leaves ----
+     The round is written to the store as it goes, so leaving the page
+     costs nothing. The check reads the store the way the site does.
+
+     A card answered with "I know" is not flagged for review -- the
+     engine only sends the uncertain and the unknown ones there -- so
+     the count of cards done is read from the progress record itself. */
+  const keptRound = await page.evaluate((s) => {
+    var key = window.LH_SITE.subjects[0].sections[0].storeKey;
+    var raw = JSON.parse(localStorage.getItem(key) || '{}');
+    var chapter = Object.keys(raw.progress || {})[0];
+    return {
+      chapter: chapter,
+      remaining: chapter ? raw.progress[chapter].remaining : null,
+      known: chapter ? raw.progress[chapter].known : 0,
+      review: Object.keys(raw.review || {}).length
+    };
+  }, site);
+  check(site + ': the round in progress is kept when the learner leaves',
+    !!keptRound.chapter && Array.isArray(keptRound.remaining) &&
+    keptRound.remaining.length > 0, JSON.stringify(keptRound));
+  check(site + ': the cards already answered are counted in the kept round',
+    keptRound.known >= 1, 'known=' + keptRound.known);
+
+  /* ---- the way out leads to the section above ---- */
   await page.goForward();
+  await page.waitForSelector('#startBtn');
+  const backTarget = await page.locator('.game-back').getAttribute('href');
+  const expectedTarget = await page.evaluate(() => {
+    var subject = window.LH_SITE.subjects[0];
+    var section = subject.sections[0];
+    return 'subject.html?subject=' + subject.id + '&section=' + section.id;
+  });
+  check(site + ': the way out leads to the section above, not the overview',
+    backTarget === expectedTarget, backTarget + ' vs ' + expectedTarget);
+
+  await page.locator('.game-back').click();
+  await page.waitForSelector('.section-row');
+  const markedSection = await page.locator('.section-row.is-current').count();
+  check(site + ': the section it came from is marked on the way back',
+    markedSection === 1, 'marked=' + markedSection);
+
+  /* ---- browser forward returns to the game ---- */
+  await page.goBack();
   await page.waitForSelector('#startBtn');
   check(site + ': browser forward returns to the flashcards page',
     (await page.locator('#startBtn').count()) === 1);
@@ -432,12 +536,94 @@ async function testReview(browser, site, subjectIds) {
     mastered: { [learnedTerm]: { ts: 1700000002 } }
   });
 
+  /* The badge counts messages the learner has not opened yet. The
+     review centre is where they are opened, so the badge belongs to
+     the other pages and is gone once the review centre has been
+     visited.
+
+     The readings are taken on a second page in the same browser
+     context. It shares the stored records with this one, but it is
+     not the review centre, so it shows the badge as it stands. */
+  const peek = await context.newPage();
+
+  await peek.goto(siteUrl(site, 'index.html'));
+  await peek.waitForSelector('.stat-tile');
+  const badgeWaiting = await peek.locator('#site-nav .nav-badge').allTextContents();
+  check(site + ': the badge counts the messages still waiting',
+    badgeWaiting.length === 1 && badgeWaiting[0] === '2', badgeWaiting.join(','));
+
   await page.reload();
   await page.waitForSelector('.review-tabs');
 
   const badge = await page.locator('#site-nav .nav-badge').allTextContents();
-  check(site + ': the sidebar badge counts the terms still waiting',
-    badge.length === 1 && badge[0] === '2', badge.join(','));
+  check(site + ': the badge is gone once the messages have been read',
+    badge.length === 0, badge.join(','));
+
+  /* Reading them once is enough. The badge does not come back on a
+     later page, and it does not come back after a reload either. */
+  await peek.goto(siteUrl(site, 'index.html'));
+  await peek.waitForSelector('.stat-tile');
+  const badgeAfterRead = await peek.locator('#site-nav .nav-badge').allTextContents();
+  check(site + ': the badge does not come back once it has been read',
+    badgeAfterRead.length === 0, badgeAfterRead.join(','));
+
+  /* ---- clicking the entry reads the messages ---- */
+
+  /* A fresh flag, so there is a message waiting to be read. The term is
+     different from the one flagged later, so the two counts stay apart. */
+  await page.evaluate((payload) => {
+    var raw = JSON.parse(localStorage.getItem(payload.key));
+    raw.review[payload.term] = { state: 'unknown', ts: 1700000777 };
+    localStorage.setItem(payload.key, JSON.stringify(raw));
+  }, { key: 'fx_fc_v1:' + deckA.module, term: unknownTerm });
+
+  await peek.goto(siteUrl(site, 'index.html'));
+  await peek.waitForSelector('.stat-tile');
+  const badgeToClick = await peek.locator('#site-nav .nav-badge').allTextContents();
+  check(site + ': a fresh message puts the badge back on the page',
+    badgeToClick.length === 1 && badgeToClick[0] === '1', badgeToClick.join(','));
+
+  /* Clicking the entry takes the badge off the page at once, and marks
+     the messages read.
+
+     Both are read around the same click: the badge before the handler
+     takes it off, the read state after the handler has written it. A
+     reading taken after the move would prove nothing -- the review
+     centre reads the messages when it opens, so a build whose click
+     does nothing would still pass. */
+  await peek.evaluate(() => {
+    sessionStorage.removeItem('__badgeBefore');
+    sessionStorage.removeItem('__notifyAfter');
+    document.addEventListener('click', function (event) {
+      var link = event.target.closest('#site-nav a');
+      if (!link) return;
+      var badge = link.querySelector('.nav-badge');
+      /* Capture runs before the handler on the link takes the badge off. */
+      sessionStorage.setItem('__badgeBefore', badge ? badge.textContent : '');
+    }, true);
+    document.addEventListener('click', function (event) {
+      var link = event.target.closest('#site-nav a');
+      if (!link) return;
+      /* The bubble on the document runs after the handler on the link. */
+      sessionStorage.setItem('__notifyAfter',
+        localStorage.getItem('lh_notify_v1:' + window.LH_SITE.id) || '');
+    });
+  });
+  /* The read state is cleared first, so a build that never writes it
+     cannot pass on a record left over from an earlier step. */
+  await peek.evaluate(() => {
+    localStorage.removeItem('lh_notify_v1:' + window.LH_SITE.id);
+  });
+
+  await peek.locator('#site-nav a', { hasText: 'Review' }).click();
+  const seen = await peek.evaluate(() => ({
+    badge: sessionStorage.getItem('__badgeBefore'),
+    notify: sessionStorage.getItem('__notifyAfter')
+  }));
+  check(site + ': the badge is on the page until the entry is clicked',
+    seen.badge === '1', JSON.stringify(seen));
+  check(site + ': clicking the entry marks the messages read',
+    !!seen.notify && /reported/.test(seen.notify), JSON.stringify(seen));
 
   const rowCount = await page.locator('.row-count').allTextContents();
   check(site + ': the section shows how many terms are waiting',
@@ -502,6 +688,20 @@ async function testReview(browser, site, subjectIds) {
     raw.review[payload.term] = { state: 'unknown', ts: 1700000900 };
     localStorage.setItem(payload.key, JSON.stringify(raw));
   }, { key: 'fx_fc_v1:' + deckA.module, term: unsureTerm });
+
+  /* A term flagged again is a new message, so it counts again -- and
+     only that one. The other term was read when the review centre was
+     opened, so it stays out of the count.
+
+     The count is read on the other page, before this one is reloaded:
+     reloading the review centre reads the new message again and takes
+     it off the count before it could be seen. */
+  await peek.goto(siteUrl(site, 'index.html'));
+  await peek.waitForSelector('.stat-tile');
+  const badgeAfter = await peek.locator('#site-nav .nav-badge').allTextContents();
+  check(site + ': a term flagged again counts as one new message',
+    badgeAfter.length === 1 && badgeAfter[0] === '1', badgeAfter.join(','));
+
   await page.reload();
   await page.waitForSelector('.review-group');
 
@@ -509,9 +709,6 @@ async function testReview(browser, site, subjectIds) {
   const duplicates = afterReflag.filter((t, i) => afterReflag.indexOf(t) !== i);
   check(site + ': flagging a term again does not add a second record',
     duplicates.length === 0, duplicates.join(','));
-  const badgeAfter = await page.locator('#site-nav .nav-badge').allTextContents();
-  check(site + ': the count still counts each term once',
-    badgeAfter.length === 1 && badgeAfter[0] === '2', badgeAfter.join(','));
 
   /* ---- a session ---- */
   await page.locator('.review-start').click();
@@ -683,6 +880,7 @@ async function testReview(browser, site, subjectIds) {
   check(site + ': the review centre raised no console errors',
     errors.length === 0, errors.slice(0, 3).join(' | '));
 
+  await peek.close();
   await context.close();
 }
 

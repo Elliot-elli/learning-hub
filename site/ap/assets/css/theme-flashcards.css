@@ -69,13 +69,13 @@
 .crumbs-game .crumb-sep{color:#9DB3C0;font-weight:700}
 
 /* ---------- back controls ----------
-   Every back control on this page is a shape rather than a label.
+   There is one way out of the page, and it is the floating arrow: it
+   stays in the same corner in every view, so its place never shifts
+   under the hand.
 
-   The floating control leaves the game and stays in the same corner in
-   every view. The engine's own buttons step back inside the game and
-   sit in the toolbar. Both live on the left, so the engine's toolbar
-   buttons are pushed clear of the floating one instead of being
-   covered by it. */
+   The engine's own buttons move between the views inside the game, so
+   they carry words rather than an arrow. Two arrows on one page would
+   promise the same thing and do different things. */
 .game-back{
   position:absolute;top:18px;left:clamp(22px,6vw,80px);z-index:8;
   display:inline-flex;align-items:center;justify-content:center;
@@ -86,13 +86,6 @@
 }
 .game-back:hover{color:var(--primary);border-color:var(--primary);transform:translateX(-2px)}
 .game-back svg{width:17px;height:17px}
-
-.back-btn.is-icon,.levels-exit.is-icon{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:36px;height:36px;padding:0;
-  border-radius:50%;
-}
-.back-btn.is-icon svg,.levels-exit.is-icon svg{width:17px;height:17px}
 
 /* The engine keeps its own back button at the left edge of the
    toolbar, exactly where the floating control sits. Giving the
@@ -113,5 +106,4 @@
   .game-back{top:12px;left:14px;width:32px;height:32px}
   .game-back svg{width:15px;height:15px}
   .view .topbar{padding-left:40px}
-  .view .levels-exit{left:calc(14px + 40px)}
 }

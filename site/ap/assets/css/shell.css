@@ -14,23 +14,23 @@
   position:sticky;top:var(--gutter);
   align-self:start;
   height:calc(100dvh - var(--gutter) * 2);
-  display:flex;flex-direction:column;gap:22px;
-  padding:22px 18px;
+  display:flex;flex-direction:column;gap:18px;
+  padding:20px 18px;
   background:var(--surface);
   border-radius:var(--radius-xl);
   box-shadow:var(--shadow-card);
   overflow-y:auto;
 }
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+/* The brand is a mark, not a link: it names the site and goes
+   nowhere. The sidebar entries are the way through the pages. */
+.brand{display:flex;align-items:center;gap:10px;color:inherit}
 .brand-mark{
   display:inline-flex;align-items:center;justify-content:center;
   width:38px;height:38px;border-radius:12px;
   background:var(--brand);color:var(--brand-soft);
   font-size:19px;line-height:1;font-weight:800;
 }
-.brand-text{display:flex;flex-direction:column;line-height:1.2}
 .brand-name{font-size:.92rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
-.brand-sub{font-size:.66rem;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
 
 .nav{display:flex;flex-direction:column;gap:4px}
 .nav-item{
@@ -219,26 +219,43 @@
   transition:border-color .18s ease;
 }
 .section-row:hover{border-color:var(--line-strong)}
+/* The section the learner came back from is marked, so the place they
+   left is clear without reading the address. */
+.section-row.is-current{border-color:var(--brand);background:var(--surface)}
+.section-row.is-current h3{color:var(--brand-deep)}
 .section-row .grow{flex:1;min-width:190px}
 .section-row h3{margin:0;font-size:1rem;font-weight:700}
 .section-row p{margin:4px 0 0;color:var(--muted);font-size:.8rem}
 
-/* ---------- charts ---------- */
+/* ---------- performance ----------
+   One panel, two scales of the same measure: the whole site at the top,
+   each subject below. The overall figure is the headline, so it gets
+   the large type; the breakdown stays quiet. */
 .side-stack{display:flex;flex-direction:column;gap:16px;min-width:0}
-.chart{display:flex;flex-direction:column;gap:12px}
-.chart-row{display:flex;align-items:center;gap:12px}
-.chart-name{width:112px;flex:none;font-size:.82rem;color:var(--ink-soft);font-weight:600}
-.chart-track{flex:1;height:26px;border-radius:8px;background:var(--surface-alt);overflow:hidden}
-.chart-fill{display:block;height:100%;border-radius:8px;background:var(--pastel-lilac)}
-.chart-value{width:34px;flex:none;text-align:right;font-size:.84rem;font-weight:700;color:var(--ink)}
-.gauge{position:relative;display:flex;justify-content:center;padding:4px 0 8px}
-.gauge svg{display:block}
-.gauge-read{
-  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  display:flex;flex-direction:column;align-items:center;text-align:center;
+
+.perf-overall{display:flex;flex-direction:column;gap:10px}
+.perf-read{display:flex;flex-direction:column;gap:4px}
+.perf-read strong{font-size:2.4rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.perf-read span{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.perf-figures{font-size:.86rem;color:var(--ink-soft)}
+.perf-track{height:9px;border-radius:99px;background:var(--surface-sunk);overflow:hidden}
+.perf-fill{display:block;height:100%;border-radius:inherit;background:var(--brand)}
+
+.perf-breakdown{
+  margin-top:22px;padding-top:18px;border-top:1px solid var(--line);
+  display:flex;flex-direction:column;gap:14px;
 }
-.gauge-read strong{font-size:1.7rem;font-weight:800;letter-spacing:-.04em;line-height:1}
-.gauge-read span{margin-top:4px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.perf-subhead{
+  margin:0;font-size:.72rem;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);
+}
+.perf-row{display:flex;align-items:center;gap:12px}
+.perf-name{width:112px;flex:none;font-size:.82rem;font-weight:600;color:var(--ink-soft)}
+.perf-bar{flex:1;height:8px;border-radius:99px;background:var(--surface-sunk);overflow:hidden}
+.perf-bar-fill{display:block;height:100%;border-radius:inherit;background:var(--pastel-lilac)}
+.perf-counts{width:92px;flex:none;text-align:right;font-size:.78rem;color:var(--muted)}
+.perf-pct{width:44px;flex:none;text-align:right;font-size:.84rem;font-weight:700;color:var(--ink)}
+
 .cta-icon{width:15px;height:15px;flex:none}
 
 /* ---------- empty ---------- */
@@ -290,4 +307,12 @@
   .course-row{flex-wrap:wrap}
   .course-side{width:100%;justify-content:space-between}
   .meter{width:auto;flex:1}
+  /* The subject row has four parts. On a narrow screen the name takes
+     a line of its own and the bar moves below, so the figures and the
+     bar never share a line. */
+  .perf-row{flex-wrap:wrap;gap:8px 10px}
+  .perf-name{width:100%;flex:none}
+  .perf-counts{width:auto;flex:none;text-align:left;order:2}
+  .perf-pct{width:auto;flex:none;text-align:left;order:3}
+  .perf-bar{flex:1 1 100%;order:4}
 }

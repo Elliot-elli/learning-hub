@@ -76,6 +76,114 @@
     }
   }
 
+  /* ---------- notifications ----------
+     The sidebar badge counts the messages the learner has not opened
+     yet. It is a notification, not a work counter: opening the review
+     centre reads the messages, and only a term that is flagged
+     afterwards counts as a new one.
+
+     The read state lives in its own key. The learning archive and
+     the review store keep their own shapes and their own contracts,
+     and this one holds nothing but the flags that have already been
+     reported, so nothing else can lose it. */
+  var NOTIFY_VERSION = 1;
+
+  function notifyKey() {
+    return 'lh_notify_v1:' + siteData().id;
+  }
+
+  function emptyNotify() {
+    return { v: NOTIFY_VERSION, reported: {} };
+  }
+
+  function readNotify() {
+    try {
+      var raw = localStorage.getItem(notifyKey());
+      if (!raw) return emptyNotify();
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return emptyNotify();
+      if (!parsed.reported || typeof parsed.reported !== 'object') parsed.reported = {};
+      parsed.v = NOTIFY_VERSION;
+      return parsed;
+    } catch (e) {
+      return emptyNotify();
+    }
+  }
+
+  function writeNotify(state) {
+    try {
+      localStorage.setItem(notifyKey(), JSON.stringify({
+        v: NOTIFY_VERSION,
+        reported: state.reported
+      }));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* Every term the engine has flagged for review, with the signature
+     of that flag.
+
+     The engine writes the verdict and the time of the flag, and it
+     writes both in seconds. The signature is those two joined, so two
+     flags of the same term are the same message only when they carry
+     the same signature. A term flagged again -- even a moment later,
+     even with the same verdict -- carries a different one and reads
+     as a new message.
+
+     The key is the same one the review records use, so a flag and its
+     record always talk about the same term. */
+  function flagScan() {
+    var out = [];
+    eachSection(function (subject, section) {
+      var archive = deckArchive(section);
+      if (!archive) return;
+      var flagged = archive.review && typeof archive.review === 'object' ? archive.review : {};
+      Object.keys(flagged).forEach(function (term) {
+        var entry = flagged[term] || {};
+        var key = recordKey(subject.id, section.id, term);
+        out.push({
+          key: key,
+          termId: key,
+          sig: String(entry.state || '') + '@' + num(entry.ts, 0)
+        });
+      });
+    });
+    return out;
+  }
+
+  /* The messages waiting to be opened.
+     A term that has been flagged counts once. It stops counting when
+     the learner opens the review centre, and it starts counting again
+     only when the engine flags that same term a second time. */
+  function unreadTotal() {
+    var notify = readNotify();
+    var statuses = {};
+    records().forEach(function (record) {
+      if (record && record.termId) statuses[record.termId] = record.status;
+    });
+    var total = 0;
+    flagScan().forEach(function (flag) {
+      /* The message that was reported has been read once. */
+      if (notify.reported[flag.key] === flag.sig) return;
+      /* A term the learner has already mastered needs nothing. */
+      if (statuses[flag.termId] === 'mastered') return;
+      total += 1;
+    });
+    return total;
+  }
+
+  /* The learner opened the review centre: every message that was
+     waiting has now been read. */
+  function markAllSeen() {
+    var notify = readNotify();
+    flagScan().forEach(function (flag) {
+      notify.reported[flag.key] = flag.sig;
+    });
+    writeNotify(notify);
+  }
+
   function eachSection(fn) {
     var subjects = siteData().subjects || [];
     subjects.forEach(function (subject) {
@@ -274,14 +382,18 @@
       return map;
     },
 
-    /* The number of terms still waiting for review. Each term counts
-       once, no matter how often it was flagged. */
-    pendingTotal: function () {
-      var total = 0;
-      records().forEach(function (record) {
-        if (record && record.status !== 'mastered') total += 1;
-      });
-      return total;
+    /* The number of messages the learner has not opened yet. Each
+       term counts once, no matter how often it was flagged. A term
+       stops counting once the review centre has been opened, and
+       starts again when it is flagged a second time. */
+    unreadTotal: function () {
+      return unreadTotal();
+    },
+
+    /* The learner opened the review centre: every message that was
+       waiting has now been read. */
+    markAllSeen: function () {
+      return markAllSeen();
     },
 
     /* The deck archive, read only. Used to tell a section that has

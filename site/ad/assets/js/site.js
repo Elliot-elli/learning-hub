@@ -105,14 +105,55 @@
     return {
       cleared: cleared,
       mastered: mastered,
+      completed: completedCards(section, store),
       total: section.chapters,
       pct: Math.min(100, pct),
       started: cleared > 0 || mastered > 0
     };
   }
 
+  /* Cards finished in a section.
+     The engine's own completion marker is the chapter: a chapter is
+     cleared only once every card in it has been answered "I know", and
+     the record keeps how many cards that was. So the cards finished are
+     the cards of the cleared chapters, read from the record the engine
+     wrote. Nothing new is stored, and the old archives are read the
+     same way: a record that names no chapter falls back to the count
+     it keeps. */
+  function completedCards(section, store) {
+    var record = store || readStore(section.storeKey);
+    if (!record || !record.cleared) return 0;
+    var perChapter = section.chapterCards || [];
+    var cards = 0;
+    Object.keys(record.cleared).forEach(function (id) {
+      var direct = /^chapter(\d+)$/.exec(id);
+      var count = direct ? perChapter[Number(direct[1]) - 1] : null;
+      if (typeof count !== 'number') {
+        var known = record.cleared[id] && record.cleared[id].known;
+        count = typeof known === 'number' ? known : 0;
+      }
+      cards += count;
+    });
+    return cards;
+  }
+
+  /* Cards finished in a subject, and the share of its deck that they
+     make up. */
+  function subjectProgress(subject) {
+    var total = 0, completed = 0;
+    subject.sections.forEach(function (section) {
+      total += section.cards;
+      completed += completedCards(section);
+    });
+    return {
+      total: total,
+      completed: completed,
+      pct: total ? Math.round((completed / total) * 100) : 0
+    };
+  }
+
   function totals() {
-    var cards = 0, chapters = 0, cleared = 0, mastered = 0;
+    var cards = 0, chapters = 0, cleared = 0, mastered = 0, completed = 0;
     allSections.forEach(function (entry) {
       var section = entry.section;
       var p = sectionProgress(section);
@@ -120,15 +161,18 @@
       chapters += section.chapters;
       cleared += p.cleared;
       mastered += p.mastered;
+      completed += p.completed;
     });
     return {
       cards: cards,
       chapters: chapters,
       cleared: cleared,
       mastered: mastered,
+      completed: completed,
       subjects: subjects.length,
       sections: allSections.length,
-      pct: chapters ? Math.round((cleared / chapters) * 100) : 0
+      pct: chapters ? Math.round((cleared / chapters) * 100) : 0,
+      cardPct: cards ? Math.round((completed / cards) * 100) : 0
     };
   }
 
@@ -138,15 +182,29 @@
     return found;
   }
 
-  /* Terms the learner flagged and has not marked as learned yet.
+  /* Messages the learner has not opened yet.
      The count comes from the review store, which folds in the terms
-     flagged while learning and holds the state of the review rounds. */
+     flagged while learning and knows which of those flags have been
+     read. A term that is still waiting but has already been read does
+     not count: the badge is a notification, not a work counter. */
   function pendingReview() {
-    if (!window.LH_REVIEW || !window.LH_REVIEW.pendingTotal) return 0;
+    if (!window.LH_REVIEW || !window.LH_REVIEW.unreadTotal) return 0;
     try {
-      return window.LH_REVIEW.pendingTotal();
+      return window.LH_REVIEW.unreadTotal();
     } catch (e) {
       return 0;
+    }
+  }
+
+  /* The review centre is where the messages are read. Opening it
+     marks them read, so the badge goes away and stays away until the
+     engine flags a term again. */
+  function readMessages() {
+    if (!window.LH_REVIEW || !window.LH_REVIEW.markAllSeen) return;
+    try {
+      window.LH_REVIEW.markAllSeen();
+    } catch (e) {
+      /* storage blocked: the badge simply stays */
     }
   }
 
@@ -223,8 +281,16 @@
       }
       link.appendChild(icon(item.icon));
       link.appendChild(el('span', null, item.label));
-      if (item.id === 'review' && pending > 0) {
-        link.appendChild(el('span', 'nav-badge', String(pending)));
+      if (item.id === 'review') {
+        if (pending > 0) link.appendChild(el('span', 'nav-badge', String(pending)));
+        /* Clicking the entry reads the messages. The badge is taken
+           off the page at once, before the new page is drawn, and the
+           read state is written down so it does not come back. */
+        link.addEventListener('click', function () {
+          readMessages();
+          var badge = link.querySelector('.nav-badge');
+          if (badge && badge.parentNode) badge.parentNode.removeChild(badge);
+        });
       }
       navEl.appendChild(link);
     });
@@ -301,61 +367,6 @@
     return empty;
   }
 
-  function gauge(pct) {
-    var wrap = el('div', 'gauge');
-    var R = 62, C = 2 * Math.PI * R;
-    var svgNS = 'http://www.w3.org/2000/svg';
-    var svg = document.createElementNS(svgNS, 'svg');
-    svg.setAttribute('viewBox', '0 0 160 160');
-    svg.setAttribute('width', '160');
-    svg.setAttribute('height', '160');
-    svg.setAttribute('aria-hidden', 'true');
-
-    var track = document.createElementNS(svgNS, 'circle');
-    track.setAttribute('cx', '80'); track.setAttribute('cy', '80'); track.setAttribute('r', String(R));
-    track.setAttribute('fill', 'none'); track.setAttribute('stroke', '#DCEBF4');
-    track.setAttribute('stroke-width', '14');
-    svg.appendChild(track);
-
-    var arc = document.createElementNS(svgNS, 'circle');
-    arc.setAttribute('cx', '80'); arc.setAttribute('cy', '80'); arc.setAttribute('r', String(R));
-    arc.setAttribute('fill', 'none'); arc.setAttribute('stroke', '#E3BB5B');
-    arc.setAttribute('stroke-width', '14');
-    arc.setAttribute('stroke-linecap', 'round');
-    arc.setAttribute('stroke-dasharray', C);
-    arc.setAttribute('stroke-dashoffset', String(C - (C * pct) / 100));
-    arc.setAttribute('transform', 'rotate(-90 80 80)');
-    svg.appendChild(arc);
-
-    wrap.appendChild(svg);
-    var read = el('div', 'gauge-read');
-    read.appendChild(el('strong', null, pct + '%'));
-    read.appendChild(el('span', null, 'chapters cleared'));
-    wrap.appendChild(read);
-    return wrap;
-  }
-
-  function cardBars() {
-    var wrap = el('div', 'chart');
-    var rows = subjects.map(function (subject) {
-      var total = subject.sections.reduce(function (sum, s) { return sum + s.cards; }, 0);
-      return { title: subject.title, value: total };
-    });
-    var max = rows.reduce(function (m, r) { return Math.max(m, r.value); }, 1);
-    rows.forEach(function (row) {
-      var line = el('div', 'chart-row');
-      line.appendChild(el('span', 'chart-name', row.title));
-      var track = el('span', 'chart-track');
-      var fill = el('span', 'chart-fill');
-      fill.style.width = Math.round((row.value / max) * 100) + '%';
-      track.appendChild(fill);
-      line.appendChild(track);
-      line.appendChild(el('span', 'chart-value', String(row.value)));
-      wrap.appendChild(line);
-    });
-    return wrap;
-  }
-
   /* Section links go straight to the flashcards page. */
   function sectionHref(section) {
     return 'flashcards.html?m=' + encodeURIComponent(section.module);
@@ -363,6 +374,55 @@
 
   function subjectHref(subject) {
     return 'subject.html?subject=' + encodeURIComponent(subject.id);
+  }
+
+  /* ---------- the performance panel ----------
+     One panel holds the whole picture: how far the learner has got
+     across the site, and how that splits up by subject. The two parts
+     are the same measure at two scales, so they belong together. */
+  function performancePanel() {
+    var t = totals();
+    var panel = el('section', 'panel');
+    panel.appendChild(panelHead('Performance'));
+
+    var overall = el('div', 'perf-overall');
+    var read = el('div', 'perf-read');
+    read.appendChild(el('strong', null, t.cardPct + '%'));
+    read.appendChild(el('span', null, 'Overall Learning Progress'));
+    overall.appendChild(read);
+
+    var figures = el('div', 'perf-figures');
+    figures.appendChild(el('span', 'perf-figure',
+      t.completed + ' of ' + t.cards + ' cards completed'));
+    overall.appendChild(figures);
+
+    var track = el('div', 'perf-track');
+    var fill = el('span', 'perf-fill');
+    fill.style.width = t.cardPct + '%';
+    track.appendChild(fill);
+    overall.appendChild(track);
+    panel.appendChild(overall);
+
+    var breakdown = el('div', 'perf-breakdown');
+    breakdown.appendChild(el('h3', 'perf-subhead', 'Subject Breakdown'));
+    subjects.forEach(function (subject) {
+      var p = subjectProgress(subject);
+      var row = el('div', 'perf-row');
+      row.appendChild(el('span', 'perf-name', subject.title));
+
+      var bar = el('span', 'perf-bar');
+      var barFill = el('span', 'perf-bar-fill');
+      barFill.style.width = p.pct + '%';
+      bar.appendChild(barFill);
+      row.appendChild(bar);
+
+      row.appendChild(el('span', 'perf-counts',
+        p.completed + ' / ' + p.total + ' cards'));
+      row.appendChild(el('span', 'perf-pct', p.pct + '%'));
+      breakdown.appendChild(row);
+    });
+    panel.appendChild(breakdown);
+    return panel;
   }
 
   /* ---------- views ---------- */
@@ -415,15 +475,7 @@
     split.appendChild(courses);
 
     var side = el('div', 'side-stack');
-    var perf = el('section', 'panel');
-    perf.appendChild(panelHead('Performance'));
-    perf.appendChild(gauge(t.pct));
-    side.appendChild(perf);
-
-    var bars = el('section', 'panel');
-    bars.appendChild(panelHead('Cards by subject'));
-    bars.appendChild(cardBars());
-    side.appendChild(bars);
+    side.appendChild(performancePanel());
 
     split.appendChild(side);
     main.appendChild(split);
@@ -481,9 +533,14 @@
 
     var panel = el('section', 'panel');
     var rows = el('div', 'section-list');
+    /* A section can be named in the address, which is how the flashcards
+       page sends the learner back to the list they came from. The named
+       section is marked, so the place they left is clear. */
+    var named = param('section');
     subject.sections.forEach(function (section) {
       var p = sectionProgress(section);
       var row = el('article', 'section-row');
+      if (named && section.id === named) row.classList.add('is-current');
       var grow = el('div', 'grow');
       grow.appendChild(el('h3', null, section.title));
       grow.appendChild(el('p', null,
@@ -515,6 +572,11 @@
     buildCrumbs: buildCrumbs,
     addBack: addBack
   };
+
+  /* The review centre shows the messages, so the badge has nothing to
+     say on that page. It is marked read before the navigation is
+     drawn, so the badge never appears there at all. */
+  if (view === 'review') readMessages();
 
   buildNav();
 

@@ -474,6 +474,122 @@ iter-01 条目里的「复习路径 49 项」与外部文档里的「43 项」**
 
 ---
 
+## iter-2026-11-27-01 — V2.1：侧栏红点、品牌区、返回按钮、Overview 进度面板
+
+**分支**：feature/iter-2026-11-27-01
+**需求**：Learning Hub V2.1 产品迭代需求文档 §2.1–§2.4 + §三 全局约束
+**合并日期**：待合并（合并后补）
+
+### §2.1 侧栏消息红点：读过的就不再亮
+
+**问题**：红点用的是「未读集合」模型，与复习状态机耦合，两处时间戳精度不同（秒 / 毫秒），
+导致同一批术语被重复计数或漏计。
+
+**改法**：换成「**已报告标记签名**」模型，与复习状态解耦。
+
+- 存档键 `lh_notify_v1:<siteId>`，值 `{ v:1, reported:{ <termKey>: "<state>@<ts>" } }`
+- `flagScan()` 遍历 `eachSection` → `deckArchive(section).review`，产出 `{key, termId, sig}`
+- `unreadTotal()`：`reported[key] === sig` 跳过；`statuses[termId] === 'mastered'` 再跳过
+- `markAllSeen()`：把当前所有 flag 的签名写进 `reported`
+- 引擎重新标记同一术语 → `ts` 变 → 签名变 → 红点重现（实测：重标 1 个 → 徽标 `'1'`）
+
+**触发点**：点击侧栏 Review 入口即消除并标记已读；刷新、切页、重进站都不再出现。
+Review 页加载时也会标记（该页就是读消息的地方）。
+
+### §2.2 侧栏顶部品牌区
+
+- `brand` 由 `<a>` 改为 `<div>`：无 href、无点击、不重载，纯装饰
+- 删除 `.brand-sub`（AP / AD 标识文字）
+- `.sidebar` 收紧：`gap:22px→18px`、`padding:22px 18px→20px 18px`
+
+### §2.3 Flashcards 返回按钮统一
+
+**问题**：闪卡页存在**两个返回图标**，行为还不一致。根因是 `player.js` 把引擎自己的
+三个按钮（`#levelsBackBtn` / `#levelsExitBtn` / `#summaryLevelsBtn`）也改成了箭头，
+但这三个按钮其实是**页内视图切换**（章节列表 → 起始屏 / 本轮 → 退出弹层 / 结算 → 章节列表），
+与「离开页面」不是一回事。
+
+**改法**：
+
+- 页面级返回**只留一个**：浮动的 `.game-back` 箭头，四个视图位置不变
+- 引擎三个按钮**改回文字**（`Start screen` / `Exit` / `Chapters`）——
+  引擎的 `flashcards.css` 本来就是为文字按钮设计的（pill 样式），改回即复原上游设计
+- `.game-back` 指向 `subject.html?subject=<id>&section=<sectionId>`：
+  返回上一层级（学科页）并定位到来源 Section，**不跳 Overview**
+- 学科页对应 Section 行加 `.is-current` 高亮
+- 移动端删掉 `.view .levels-exit{left:calc(14px + 40px)}`——它把 Exit 挤到浮动箭头旁边，
+  正是截图里两个图标重叠的原因
+
+**顺带修的真 bug**：引擎只在 `confirmExit()` 里写 `store.progress`，
+点页面返回键直接跳转 → **本轮进度丢失**。现在 `player.js` 在 `pagehide` 与返回键 click
+两处补写，格式与引擎 `saveProgress()` 完全一致（`remaining` / `known` / `uncertain` /
+`unknown` / `reviewed` / `ts`）。
+
+### §2.4 Overview：Performance 与 Cards by Subject 合并
+
+- 删掉独立的「Cards by subject」面板
+- Performance 成为唯一进度面板：上 = 整体进度（`Total Cards` / `Completed Cards` /
+  `Overall Progress` 百分比 + 进度条），下 = `Subject Breakdown`（每学科独立
+  完成数 / 总数 / 百分比 + 横向进度条）
+- 学科从 `LH_SITE` 动态读取，不硬编码
+- 删除已无引用的 `gauge()` / `cardBars()` 与对应 `.gauge*` / `.chart*` 样式
+
+**Completed Cards 口径**（不改原有状态体系）：引擎的完成判定是**章节级** `store.cleared`
+——一章只有全部卡片答完「I know」才 cleared，记录里带 `known` 数。
+站点据此派生卡片级完成数：`cleared` 里每个章节对应的卡数（`chapterCards`），
+旧存档（无 `chapterN` 形式）回退用记录自带的 `known`。全程只读引擎自己写的存档，
+不新建数据源。
+
+### 涉及文件
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/review-store.js` | 红点模型重写 |
+| `assets/js/site.js` | 红点读取 / 品牌区无关项 / Overview 面板重构 / Section 高亮 |
+| `assets/js/player.js` | 返回控件统一 + 进度补写 |
+| `assets/css/shell.css` | 品牌区收紧 / `.section-row.is-current` / Performance 面板样式 |
+| `assets/css/theme-flashcards.css` | 删 `.is-icon` 圆形样式与移动端 Exit 偏移 |
+| `templates/site.html`、`templates/404.html` | 品牌区改非交互、删副标 |
+| `tools/verify_browser.js` | 断言更新到新语义（198 项） |
+| `tools/verify_flashcard_back.js` | 新增：返回控件专项（30 项） |
+| `tools/verify_overview_progress.js` | 新增：Overview 进度面板专项（26 项） |
+
+### 验收结果
+
+| 校验 | 结果 |
+|---|---|
+| `tools/build.py` | ✅ 两站各 14–22 文件重写 |
+| `tools/verify_content.py` | ✅ 128 卡逐条对账 · storeKey 与章节数未变 · 站点隔离 |
+| `tools/verify_baseline.py` | ✅ 6 份游戏资产 sha256 一致 |
+| `tools/check_css_vars.py` | ✅ 8 份样式表变量全部可解析 |
+| `tools/verify_browser.js` | ✅ 198 passed, 0 failed |
+| `tools/verify_file_mode.js` | ✅ 23 passed, 0 failed |
+| `tools/verify_flashcard_back.js` | ✅ 全部通过（AP + AD） |
+| `tools/verify_overview_progress.js` | ✅ 全部通过（AP + AD） |
+| `check_copy.py`（文案） | ✅ 12 项全 PASS |
+
+**反向验证**（判据能否证伪）：
+
+| 注入的缺陷 | 结果 |
+|---|---|
+| 移除全部进度保存路径 | ✅ 精确 FAIL 6 条 |
+| 引擎按钮改回箭头 | ✅ 精确 FAIL 4 条（页面上出现 4 个箭头） |
+| `completedCards` 恒为 0 | ✅ 精确 FAIL 2 条 |
+| 学科硬编码为第一个 | ✅ 精确 FAIL 1 条 |
+| 侧栏点击不标记已读 | ✅ 精确 FAIL 2 条 |
+
+### 本轮未做（有意排除）
+
+- ❌ 不改 `engine.js` / `flashcards.css` 字节 —— sha256 基线保护，只在
+  `player.js` / `theme-flashcards.css` 层处理
+- ❌ 不动 `storeKey`、章节编号、复习存档格式 —— 跨版本契约
+- ❌ 不新建 Section 页面 —— 现有架构里 Section 是学科页上的一行，不是独立文档
+  （`docs/CONTEXT.md` §2.5 已拍板）；返回时用 `?section=` 定位到对应行
+- ❌ 不给 Courses 页加返回 Overview —— Courses 是侧栏三个并列一级页之一
+  （`docs/CONTEXT.md` §2.4 已拍板），加返回会与之矛盾
+
+---
+
 ## 附录 · iter-2026-11-25-02 改动速查
 
 > 本节是本轮迭代的清单速查，供日后回溯。完整叙述见上文 iter-2026-11-25-02 条目。

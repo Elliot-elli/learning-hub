@@ -53,37 +53,50 @@ const deckTerms = (page) => page.evaluate(() => {
   return terms;
 });
 
-/* Flag a term the way the engine does, so the review store folds it in. */
-const flagTerm = (page, storeKey, term, state) => page.evaluate((payload) => {
+/* Flag a term the way the engine does, so the review store folds it in.
+   A flag that is meant to be newer than what came before carries a
+   timestamp a minute ahead: the store compares timestamps, and a flag
+   written in the same second as the review would look older than it
+   really is. */
+const flagTerm = (page, storeKey, term, state, ahead) => page.evaluate((payload) => {
   var raw = JSON.parse(localStorage.getItem(payload.key) || '{}');
   raw.review = raw.review || {};
-  raw.review[payload.term] = { state: payload.state, ts: Math.floor(Date.now() / 1000) };
+  var now = Math.floor(Date.now() / 1000);
+  raw.review[payload.term] = {
+    state: payload.state,
+    ts: now + (payload.ahead ? 60 : 0)
+  };
   localStorage.setItem(payload.key, JSON.stringify(raw));
-}, { key: storeKey, term: term, state: state });
+}, { key: storeKey, term: term, state: state, ahead: !!ahead });
 
-/* The review list of a section, split into its three groups. */
+/* Mark a term the way the older flashcard flow recorded a mastered word.
+   Such a word was learned before the review centre existed, so it was
+   never answered in a session -- it still belongs in the reviewed list. */
+const masterTerm = (page, storeKey, term) => page.evaluate((payload) => {
+  var raw = JSON.parse(localStorage.getItem(payload.key) || '{}');
+  raw.mastered = raw.mastered || {};
+  raw.mastered[payload.term] = { ts: Math.floor(Date.now() / 1000) };
+  localStorage.setItem(payload.key, JSON.stringify(raw));
+}, { key: storeKey, term: term });
+
+/* The review list of a section, split into its two lists, with the
+   label each word carries. */
 const reviewGroups = (page) => page.evaluate(() => {
-  var out = { practice: [], learning: [], mastered: [], open: null, after: null, marker: null };
-  var map = { 'Needs practice': 'practice', 'Still learning': 'learning' };
-  document.querySelectorAll('.review-group').forEach(function (g) {
+  var out = { unreviewed: [], reviewed: [], titles: [], labels: [] };
+  var groups = document.querySelectorAll('.review-group');
+  groups.forEach(function (g) {
     var t = g.querySelector('.review-group-title');
-    var key = t ? map[t.textContent.trim()] : null;
-    if (!key) return;
-    g.querySelectorAll('.review-term-text').forEach(function (n) { out[key].push(n.textContent); });
+    out.titles.push(t ? t.textContent.trim() : '');
+    var names = [];
+    g.querySelectorAll('.review-term').forEach(function (row) {
+      var name = row.querySelector('.review-term-text');
+      var label = row.querySelector('.review-term-label');
+      names.push(name ? name.textContent : '');
+      out.labels.push(label ? label.textContent : '');
+    });
+    if (out.titles[out.titles.length - 1] === 'Reviewed') out.reviewed = names;
+    else out.unreviewed = names;
   });
-  var det = document.querySelector('.review-mastered');
-  if (det) {
-    out.open = det.open;
-    det.querySelectorAll('.review-term-text').forEach(function (n) { out.mastered.push(n.textContent); });
-    var summary = det.querySelector('summary');
-    var cs = getComputedStyle(summary, '::after');
-    out.after = cs.content;
-    out.marker = getComputedStyle(summary, '::marker').content;
-    out.rect = (function () {
-      var b = summary.getBoundingClientRect();
-      return { w: Math.round(b.width), h: Math.round(b.height) };
-    })();
-  }
   return out;
 });
 
@@ -253,7 +266,7 @@ const reviewGroups = (page) => page.evaluate(() => {
         backFront === firstFront, backFront.slice(0, 40) + ' vs ' + firstFront.slice(0, 40));
     }
 
-    /* ================= 2. the mastered list ================= */
+    /* ================= 2. the reviewed list ================= */
     const terms = await deckTerms(page);
     const term = terms[0];
     const other = terms[1];
@@ -268,11 +281,10 @@ const reviewGroups = (page) => page.evaluate(() => {
     await page.waitForSelector('#site-main *');
     await page.waitForTimeout(400);
     let groups = await reviewGroups(page);
-    check(site + ': a flagged term waits for practice',
-      groups.practice.indexOf(term) !== -1, JSON.stringify(groups.practice));
-    check(site + ': nothing is mastered yet, so there is no mastered list',
-      groups.open === null && groups.mastered.length === 0,
-      JSON.stringify({ open: groups.open, mastered: groups.mastered }));
+    check(site + ': a flagged term waits in the list',
+      groups.unreviewed.indexOf(term) !== -1, JSON.stringify(groups.unreviewed));
+    check(site + ': a term that has not been looked at yet says so',
+      groups.labels.some((t) => /To review/.test(t)), groups.labels.join('|'));
 
     /* Review the term and get it right. */
     await page.goto(u(site, 'review-session.html?subject=' + deck.subjectId +
@@ -311,8 +323,10 @@ const reviewGroups = (page) => page.evaluate(() => {
     await page.waitForSelector('#site-main *');
     await page.waitForTimeout(400);
     groups = await reviewGroups(page);
-    check(site + ': the reviewed term is in the mastered list',
-      groups.mastered.indexOf(term) !== -1, JSON.stringify(groups.mastered));
+    check(site + ': the reviewed term is in the reviewed list',
+      groups.reviewed.indexOf(term) !== -1, JSON.stringify(groups.reviewed));
+    check(site + ': the reviewed term is marked as reviewed',
+      groups.labels.some((t) => /Reviewed/.test(t)), groups.labels.join('|'));
     /* Being on the list is not enough on its own: the record itself has
        to say the term is mastered. Otherwise a term that merely carries
        a stamp would pass the list check while still sitting in the
@@ -332,61 +346,52 @@ const reviewGroups = (page) => page.evaluate(() => {
       !!record && record.status === 'mastered' && record.masteredAt > 0,
       JSON.stringify(record));
     check(site + ': the reviewed term is not left in the queue',
-      groups.practice.indexOf(term) === -1 && groups.learning.indexOf(term) === -1,
-      JSON.stringify({ p: groups.practice, l: groups.learning }));
-    check(site + ': the mastered list starts folded', groups.open === false,
-      'open=' + groups.open);
+      groups.unreviewed.indexOf(term) === -1,
+      JSON.stringify(groups.unreviewed));
 
-    /* The rectangle opens and closes the list, and carries no arrow. */
-    const hasMasteredGroup = (await page.locator('.review-mastered > summary').count()) === 1;
-    check(site + ': the mastered list has its rectangle', hasMasteredGroup);
-    if (hasMasteredGroup) {
-      const summary = page.locator('.review-mastered > summary');
-      await summary.click();
-      await page.waitForTimeout(300);
-      const opened = await page.evaluate(() =>
-        document.querySelector('.review-mastered').open);
-      check(site + ': pressing the rectangle opens the mastered list', opened === true);
+    /* The list is not folded away and not hidden behind a control:
+       the words the learner has been through are on the page. */
+    check(site + ': the reviewed list is on the page, not folded away',
+      (await page.locator('.review-group-title', { hasText: 'Reviewed' }).count()) === 1 &&
+      (await page.locator('.review-term-label').count()) >= 2);
+    check(site + ': there is no arrow on the list',
+      (await page.evaluate(() => {
+        var head = document.querySelector('.review-group-head');
+        if (!head) return 'no head';
+        var after = getComputedStyle(head, '::after').content;
+        return after === 'none' || after === 'normal' ? 'none' : after;
+      })) === 'none');
 
-      const arrowless = await page.evaluate(() => {
-        var s = document.querySelector('.review-mastered > summary');
-        var after = getComputedStyle(s, '::after').content;
-        var marker = getComputedStyle(s, '::marker').content;
-        return { after: after, marker: marker };
-      });
-      check(site + ': the mastered list carries no arrow',
-        (arrowless.after === 'none' || arrowless.after === 'normal') &&
-        (arrowless.marker === 'none' || arrowless.marker === 'normal' || arrowless.marker === '""'),
-        JSON.stringify(arrowless));
+    /* The learner's own way back to the list must still be there.
+       This is the complaint the change came from: after a round the
+       page showed nothing but an empty state, the section rows were
+       gone, and the words that had been reviewed could not be found. */
+    await page.goto(u(site, 'review.html?subject=' + deck.subjectId));
+    await page.waitForSelector('#site-main *');
+    await page.waitForTimeout(400);
+    const sectionRows = await page.locator('.review-row').count();
+    check(site + ': the sections are still listed after a review round',
+      sectionRows >= 1, 'rows=' + sectionRows);
+    const tabCount = await page.locator('.review-tab.is-active .review-tab-count')
+      .allTextContents();
+    check(site + ': the subject tab still counts the words in the list',
+      tabCount.length === 1 && Number(tabCount[0]) > 0, tabCount.join(','));
 
-      const toggle = await page.evaluate(() => {
-        var el = document.querySelector('.review-mastered-toggle');
-        if (!el) return '';
-        return getComputedStyle(el, '::after').content || '';
-      });
-      check(site + ': the rectangle says it can be pressed',
-        /show|hide/i.test(toggle || ''), 'toggle=' + toggle);
-
-      await summary.click();
-      await page.waitForTimeout(300);
-      const closed = await page.evaluate(() =>
-        document.querySelector('.review-mastered').open);
-      check(site + ': pressing the rectangle closes it again', closed === false);
-    }
-
-    /* A mastered term that is flagged again stays in the mastered
+    /* A mastered term that is flagged again stays in the reviewed
        list: it is the learner's record of what they have mastered. */
     await page.goto(u(site, 'index.html'));
     await page.waitForSelector('.stat-tile');
-    await flagTerm(page, deck.storeKey, term, 'unknown');
+    await flagTerm(page, deck.storeKey, term, 'unknown', true);
     await page.goto(listUrl);
     await page.waitForSelector('#site-main *');
     await page.waitForTimeout(400);
     groups = await reviewGroups(page);
     check(site + ': a mastered term does not vanish when it is flagged again',
-      groups.mastered.indexOf(term) !== -1, JSON.stringify(groups.mastered));
+      groups.reviewed.indexOf(term) !== -1, JSON.stringify(groups.reviewed));
+    check(site + ': the term says it needs practice again',
+      groups.labels.some((t) => /Needs practice/.test(t)), groups.labels.join('|'));
 
-    /* A term in the mastered list can still be reviewed. */
+    /* A term in the reviewed list can still be reviewed. */
     await page.goto(u(site, 'review-session.html?subject=' + deck.subjectId +
       '&section=' + deck.sectionId + '&term=' + encodeURIComponent(term)));
     await page.waitForSelector('#rsStage *');
@@ -394,6 +399,32 @@ const reviewGroups = (page) => page.evaluate(() => {
     const prompt = (await page.locator('.rs-prompt').textContent() || '').trim();
     check(site + ': a mastered term can be opened for review',
       prompt === term, 'prompt=' + prompt);
+
+    /* A word the learner mastered before the review centre existed --
+       it was never answered in a session, but it was gone through, so
+       it belongs in the reviewed list and it stays there. */
+    const legacy = terms[2];
+    await page.goto(u(site, 'index.html'));
+    await page.waitForSelector('.stat-tile');
+    await masterTerm(page, deck.storeKey, legacy);
+    await page.goto(listUrl);
+    await page.waitForSelector('#site-main *');
+    await page.waitForTimeout(400);
+    groups = await reviewGroups(page);
+    check(site + ': a word mastered earlier is in the reviewed list',
+      groups.reviewed.indexOf(legacy) !== -1, JSON.stringify(groups.reviewed));
+
+    await page.goto(u(site, 'index.html'));
+    await page.waitForSelector('.stat-tile');
+    await flagTerm(page, deck.storeKey, legacy, 'unknown', true);
+    await page.goto(listUrl);
+    await page.waitForSelector('#site-main *');
+    await page.waitForTimeout(400);
+    groups = await reviewGroups(page);
+    check(site + ': a word mastered earlier does not vanish when it is flagged again',
+      groups.reviewed.indexOf(legacy) !== -1, JSON.stringify(groups.reviewed));
+    check(site + ': that word says it needs practice again',
+      groups.labels.some((t) => /Needs practice/.test(t)), groups.labels.join('|'));
 
     check(site + ': no console errors on the way', errors.length === 0,
       errors.slice(0, 3).join(' | '));

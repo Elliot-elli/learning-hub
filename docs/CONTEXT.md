@@ -51,14 +51,19 @@
    记录里带 `known` 数）。站点据此派生卡片级完成数，读引擎自己写的存档，
    不新建数据源、不改状态体系。Performance 是唯一进度面板，整体在上、
    学科细分在下，独立「Cards by subject」面板已删除。
-11. **「已掌握」是留下来的记录**（2026-12-11 定稿）——
-   复习轮次里答对一次（`Got it`）即判掌握，词进 Mastered 组并**留在那里**：
-   记录里存 `masteredAt` 时间戳，之后即使被引擎重新标记、或复习时答错，
-   也仍然出现在 Mastered 组里（分组互斥：已掌握的词不会再出现在
-   Needs practice / Still learning 里，但复习队列仍会带上它）。
-   本轮内刚答错又答对的词不算掌握，等下一轮。
-   Mastered 组用 `<details>` 折叠，**入口是整个矩形**，没有箭头，
-   矩形右端写 `Show` / `Hide`。
+11. **复习清单分两栏，已复习的词永远留在页面上**（2026-12-11 定稿）——
+   章节清单按「有没有被复习过」分两栏：
+   **Not yet reviewed**（引擎标记过、还没在轮次里答过）与
+   **Reviewed**（答过的词，含已掌握的）。
+   每个词带一枚标签写明状态：`To review` / `Reviewed · Mastered` /
+   `Reviewed · Needs practice` / `Reviewed · Still learning`。
+   - **复习完一轮后章节列表不能消失**：学科页永远显示章节行；
+     待复习数为 0 时给「All reviewed」提示，而不是把整块列表换成空状态。
+   - 答对一次（`Got it`）即判掌握；记录里存 `masteredAt`，
+     之后即使被引擎重新标记、或复习时答错，也仍留在 Reviewed 栏里。
+   - 本轮内刚答错又答对的词不算掌握，等下一轮。
+   - 计数口径：**学科 Tab 与章节行的数字 = 清单里的词数**；
+     `Start review` 按钮上的数字 = 这一轮要问的词数。两者不是一回事。
 
 ---
 
@@ -251,6 +256,10 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
 12. **快照不清理 = 轮次 id 复用** —— 复习轮次结束后 `lh-session:` 快照没清，
     下一轮沿用同一个 `roundId`，`consecutiveCorrect` 永不递增，词永远进不了已掌握。
     → 轮次结束就清快照。
+13. **历史条目没有来源 ≠ 就是复习记录** —— 引擎把旧标记折叠进存档时也会写历史条目，
+    不标来源就会被当成「复习过」，词提前混进已复习栏。
+    → `pushHistory` 必须带 `source`（`session` / `learning`）；
+    旧档没有这个字段的，按复习记录回推。
 
 ---
 

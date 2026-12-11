@@ -53,14 +53,36 @@ CASES = [
         'file': 'assets/js/review-store.js',
         'old': "          record.status = 'mastered';\n          record.nextReviewAt = 0;\n",
         'new': "          record.status = 'learning';\n          record.nextReviewAt = now + GOT_IT_INTERVAL;\n",
-        'expect': 'reviewed term is in the mastered list',
+        'expect': 'the reviewed term is recorded as mastered',
     },
     {
-        'name': 'a mastered term is dropped from the mastered list when it is flagged again',
+        'name': 'a mastered word loses its stamp and leaves the reviewed list',
         'file': 'assets/js/review-store.js',
-        'old': '          if (!num(record.masteredAt, 0)) record.masteredAt = now;\n',
-        'new': '',
-        'expect': 'mastered term does not vanish when it is flagged again',
+        'old': '            masteredAt: mastered ? when : 0,\n',
+        'new': '            masteredAt: 0,\n',
+        'expect': 'word mastered earlier does not vanish when it is flagged again',
+    },
+    {
+        'name': 'the section list is replaced by the empty state again',
+        'file': 'assets/js/review.js',
+        'old': ("    var panel = el('section', 'panel');\n"
+                "    panel.appendChild(buildSectionRows(subject));\n"
+                "    main.appendChild(panel);\n"),
+        'new': ("    if (!count.pending) {\n"
+                "      main.appendChild(emptyBlock('All clear', 'No terms waiting for review.'));\n"
+                "      return;\n"
+                "    }\n"
+                "    var panel = el('section', 'panel');\n"
+                "    panel.appendChild(buildSectionRows(subject));\n"
+                "    main.appendChild(panel);\n"),
+        'expect': 'sections are still listed after a review round',
+    },
+    {
+        'name': 'the reviewed list is not shown at all',
+        'file': 'assets/js/review.js',
+        'old': "    var done = group('Reviewed', groups.reviewed, subject, section);\n",
+        'new': "    var done = null;\n",
+        'expect': 'the reviewed term is in the reviewed list',
     },
     {
         'name': 'the engine exit button is put back on the page',

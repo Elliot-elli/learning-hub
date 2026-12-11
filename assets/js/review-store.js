@@ -33,15 +33,49 @@
      cannot grow without bound. */
   var HISTORY_LIMIT = 60;
 
-  /* Whether a term counts as mastered.
-     The status is the live one: a term can be flagged again while it is
-     mastered, and that flag puts it back in the practice queue. The
-     masteredAt stamp is the lasting one: once a term has been mastered
-     it stays in the mastered list, so a word the learner has already
-     mastered cannot vanish from it after a later review. */
+  /* Whether a term counts as mastered right now.
+     The status is the live one: a term that is flagged again while it
+     is mastered goes back into the practice queue, and it is no longer
+     mastered until it is answered right again. The masteredAt stamp
+     stays behind as the record that it was mastered once. */
   function isMastered(record) {
     if (!record || typeof record !== 'object') return false;
-    return record.status === 'mastered' || num(record.masteredAt, 0) > 0;
+    return record.status === 'mastered';
+  }
+
+  /* Whether the word has been dealt with, and therefore belongs in the
+     reviewed list. A word the learner answered in a session has been
+     reviewed; so has a word the older flashcard flow already recorded
+     as mastered -- even if it has been flagged again since, because the
+     learner did go through it. A word that was only flagged -- marked
+     unsure while learning -- has not been looked at yet. */
+  function isReviewed(record) {
+    if (!record || typeof record !== 'object') return false;
+    return isSessionReviewed(record) || isMastered(record) ||
+      num(record.masteredAt, 0) > 0;
+  }
+
+  /* Whether the learner has been through a review round with this term.
+
+     A flag from the engine is not a review: it only says the word was
+     marked as unsure while learning. The term counts as reviewed once
+     the learner has answered it in a session, and it stays reviewed
+     afterwards -- a word that has been reviewed is never shown again as
+     a word that has not been looked at yet.
+
+     The counter is the way in; the history is the way in for the
+     records that were written before the counter existed. */
+  function isSessionReviewed(record) {
+    if (!record || typeof record !== 'object') return false;
+    if (num(record.sessionReviews, 0) > 0) return true;
+    var history = Array.isArray(record.history) ? record.history : [];
+    return history.some(function (entry) {
+      if (!entry) return false;
+      /* A flag from the engine is not a review. The records written
+         before the source field existed carry their session answers
+         without one, so those count as reviews too. */
+      return entry.source === 'session' || !entry.source;
+    });
   }
 
   function siteData() {
@@ -224,9 +258,17 @@
     }
   }
 
-  function pushHistory(record, result, when) {
+  /* Every entry says where it came from. A session answer is 'session';
+     a flag from the engine is 'learning'. Records written before this
+     field existed have no source on their session answers, so those
+     count as session answers too. */
+  function pushHistory(record, result, when, source) {
     if (!Array.isArray(record.history)) record.history = [];
-    record.history.push({ result: result, reviewedAt: when });
+    record.history.push({
+      result: result,
+      reviewedAt: when,
+      source: source || 'session'
+    });
     if (record.history.length > HISTORY_LIMIT) {
       record.history = record.history.slice(record.history.length - HISTORY_LIMIT);
     }
@@ -301,7 +343,7 @@
           existing.lastReviewedAt = flagTs;
           existing.nextReviewAt = Date.now();
           existing.consecutiveCorrect = 0;
-          pushHistory(existing, fresh, flagTs);
+          pushHistory(existing, fresh, flagTs, 'learning');
           changed = true;
         } else if (learnTs > last) {
           existing.status = 'mastered';
@@ -310,7 +352,7 @@
           existing.nextReviewAt = 0;
           existing.consecutiveCorrect = 2;
           if (!num(existing.masteredAt, 0)) existing.masteredAt = learnTs;
-          pushHistory(existing, 'got-it', learnTs);
+          pushHistory(existing, 'got-it', learnTs, 'learning');
           changed = true;
         }
       });
@@ -339,15 +381,23 @@
     return out;
   }
 
+  /* Counts for a list of records.
+     total is the size of the list the learner sees -- every term that
+     has ever come up for review, reviewed or not. pending is the part
+     of it that still has to be looked at. The two are used in different
+     places: the tab says how many words there are, the button says how
+     many are waiting. */
   function countsOf(list) {
-    var counts = { total: 0, again: 0, learning: 0, mastered: 0 };
+    var counts = { total: 0, pending: 0, again: 0, learning: 0, mastered: 0, reviewed: 0 };
     (list || []).forEach(function (record) {
       if (!record) return;
+      counts.total += 1;
+      if (isReviewed(record)) counts.reviewed += 1;
       if (isMastered(record)) {
         counts.mastered += 1;
         return;
       }
-      counts.total += 1;
+      counts.pending += 1;
       if (record.status === 'again') counts.again += 1;
       else counts.learning += 1;
     });
@@ -384,14 +434,18 @@
       records().forEach(function (record) {
         if (!record || !record.subjectId) return;
         if (!map[record.subjectId]) {
-          map[record.subjectId] = { total: 0, again: 0, learning: 0, mastered: 0 };
+          map[record.subjectId] = {
+            total: 0, pending: 0, again: 0, learning: 0, mastered: 0, reviewed: 0
+          };
         }
         var slot = map[record.subjectId];
+        slot.total += 1;
+        if (isReviewed(record)) slot.reviewed += 1;
         if (isMastered(record)) {
           slot.mastered += 1;
           return;
         }
-        slot.total += 1;
+        slot.pending += 1;
         if (record.status === 'again') slot.again += 1;
         else slot.learning += 1;
       });
@@ -481,6 +535,8 @@
           lastRoundId: '',
           masteredAt: 0,
           failedInRound: '',
+          sessionReviews: 0,
+          lastSessionAt: 0,
           history: []
         };
         store.terms[key] = record;
@@ -488,6 +544,10 @@
 
       record.reviewCount = num(record.reviewCount, 0) + 1;
       record.lastReviewedAt = now;
+      /* This answer came from a review round, so the term has been
+         reviewed -- it belongs in the reviewed list from now on. */
+      record.sessionReviews = num(record.sessionReviews, 0) + 1;
+      record.lastSessionAt = now;
 
       if (result === 'again') {
         record.status = 'again';
@@ -572,32 +632,44 @@
       return queue;
     },
 
-    /* The records of one section, split into the groups the review
-       list shows. The three groups do not overlap: a term that has
-       been mastered stays in the mastered group, even when a later
-       flag puts it back in the queue for practice. */
+    /* The records of one section, split into the two lists the review
+       page shows: the terms that have come up but have not been looked
+       at yet, and the ones the learner has already been through.
+
+       The split is by whether the learner answered the term in a
+       session, not by how well it went. A word that was reviewed and
+       then flagged again is still a word that has been reviewed, so it
+       stays in the reviewed list and carries its state as a label. */
     groups: function (subjectId, sectionId) {
       var list = api.forSection(subjectId, sectionId);
 
-      var mastered = list.filter(function (record) { return isMastered(record); });
-      mastered.sort(function (a, b) {
+      var unreviewed = list.filter(function (r) { return !isReviewed(r); });
+      unreviewed.sort(function (a, b) {
         return num(b.lastReviewedAt, 0) - num(a.lastReviewedAt, 0);
       });
 
-      var rest = list.filter(function (record) { return !isMastered(record); });
-
-      var practice = rest.filter(function (r) { return r.status === 'again'; });
-      practice.sort(function (a, b) {
-        return num(b.lastReviewedAt, 0) - num(a.lastReviewedAt, 0);
+      var reviewed = list.filter(function (r) { return isReviewed(r); });
+      reviewed.sort(function (a, b) {
+        return num(b.lastSessionAt || b.lastReviewedAt, 0) -
+          num(a.lastSessionAt || a.lastReviewedAt, 0);
       });
 
-      var learning = rest.filter(function (r) { return r.status === 'learning'; });
-      learning.sort(function (a, b) {
-        return num(a.nextReviewAt, 0) - num(b.nextReviewAt, 0);
-      });
+      return { unreviewed: unreviewed, reviewed: reviewed };
+    },
 
-      return { practice: practice, learning: learning, mastered: mastered };
-    }
+    /* The state of one term, as the label the list shows next to it.
+       The label says what the learner still has to do with the word:
+       a word that was flagged but never looked at is still to review,
+       and a word that has been through a round carries how it went. */
+    labelFor: function (record) {
+      if (!record || typeof record !== 'object') return { text: 'To review', kind: 'todo' };
+      if (!isReviewed(record)) return { text: 'To review', kind: 'todo' };
+      if (record.status === 'again') return { text: 'Reviewed · Needs practice', kind: 'again' };
+      if (isMastered(record) || num(record.masteredAt, 0) > 0) {
+        return { text: 'Reviewed · Mastered', kind: 'mastered' };
+      }
+      return { text: 'Reviewed · Still learning', kind: 'learning' };
+    },
   };
 
   window.LH_REVIEW = api;

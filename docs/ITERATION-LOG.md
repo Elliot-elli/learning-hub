@@ -686,6 +686,37 @@ CSS 里那条下箭头规则（`.review-mastered summary .review-group-head::aft
 有 hover 与焦点态的矩形，右端写 `Show` / `Hide`（纯 CSS，不加 JS）。
 展开收起仍由 `<details>` 承担。
 
+### §2b 复习清单改成两栏（用户验收后追加）
+
+> 用户在预览站验收时的反馈：**「复习之后我又找不到我的复习清单了，
+> 复习过的词汇，就算掌握了，也要呈现在列表中，标注已复习；
+> 和新出现的未复习的列表 list 区分。」**
+
+**根因（不是「折叠得太隐蔽」，是整块列表被换掉了）**：
+`renderSubject()` 在「待复习数 = 0」时直接 `return`，把章节列表整块换成
+「All clear / No terms waiting for review.」空状态。
+于是复习一轮之后：学科 Tab 上的数字变成 0、章节行不见了、
+已复习的词一条都不显示 —— 学习者既回不去，也看不到自己复习过什么。
+
+**改法**：
+
+1. **学科页永远显示章节行**。只有「这个学科一个字都没有」时才给空状态；
+   待复习数归零时给的是「All reviewed」提示，复习记录仍在下面。
+2. **章节清单改成两栏**，按「有没有被复习过」分，而不是按掌握程度分：
+   - `Not yet reviewed` —— 引擎标记过、还没在复习轮次里答过的词；
+   - `Reviewed` —— 答过的词（含已掌握的），**逐个带标签**：
+     `Reviewed · Mastered` / `Reviewed · Needs practice` / `Reviewed · Still learning`，
+     未答过的词带 `To review`。
+3. **计数口径分清**：学科 Tab 与章节行的数字 = **清单里的词数**
+   （复习完不再是 0）；`Start review` 按钮上的数字 = **这一轮要问的词数**。
+4. 「已复习」的判定落进存档：每条记录记 `sessionReviews` 与 `lastSessionAt`，
+   引擎的标记（`source: 'learning'`）不算「复习过」。
+   旧档没有这两个字段时，从 history 里有没有非 learning 来源的条目回推。
+
+**这一版取代了 §2 里的「Mastered 折叠矩形」**：
+词条不再藏在一个需要点开的折叠块里，而是直接列出来并带标签 ——
+用户要的就是「看得见」，折叠反而是「找不到」的来源。
+
 ### §3 返回交互统一
 
 **现象**：闪卡页同时有左上角浮动箭头与右上角 `Exit` 药丸；开始屏的面包屑可点。
@@ -705,9 +736,9 @@ CSS 里那条下箭头规则（`.review-mastered summary .review-group-head::aft
 | `assets/js/engine.js` | 续学导航栈、Play again 起点、退出弹层回调、空值保护、对外暴露 `saveProgress` / `openExitDialog` |
 | `assets/js/player.js` | 进度改为委托引擎写（单一写者）；面包屑去链接；浮动返回键接退出弹层 |
 | `assets/js/review-session.js` | 轮次结束清 `lh-session:` 快照 |
-| `assets/js/review-store.js` | 掌握判定、`masteredAt` 保留、分组与计数口径、队列点名 |
-| `assets/js/review.js` | Mastered 折叠头加 `Show`/`Hide`；待复习计数改为队列长度 |
-| `assets/css/review.css` | 删失效箭头规则；折叠头改矩形样式 |
+| `assets/js/review-store.js` | 掌握判定、`masteredAt` 保留、`sessionReviews` 记录「复习过」、历史条目标来源、分组与计数口径、队列点名 |
+| `assets/js/review.js` | 学科页永远显示章节行；章节清单改两栏；每词带状态标签；待复习计数改为队列长度 |
+| `assets/css/review.css` | 删失效箭头规则与折叠矩形；新增词条状态标签样式 |
 | `assets/css/theme-flashcards.css` | 面包屑配色（`crumb-text`）、注释同步 |
 | `templates/flashcards.html` | 删 `#levelsExitBtn` |
 | `tools/game-baseline.json` | 引擎摘要 `59d1293e…` → `d8d5bebd…`，history 写明改动与原因 |
@@ -722,20 +753,25 @@ CSS 里那条下箭头规则（`.review-mastered summary .review-group-head::aft
 | `tools/verify_content.py` | 128 卡逐条对账通过，storeKey 与章节数未变，站点隔离成立 |
 | `tools/verify_baseline.py` | 6 份引擎/样式副本摘要一致；引擎摘要已重算为 `d8d5bebd…` |
 | `tools/check_css_vars.py` | 8 个样式表的变量全部可解析 |
-| `tools/verify_v22_interactions.js`（**新增**） | **66 项断言全绿** —— 覆盖三项需求的每一条验收标准 |
-| `tools/verify_v22_negatives.py`（**新增**） | **8 组缺陷注入全部被抓住** —— 判据可证伪 |
+| `tools/verify_v22_interactions.js`（**新增**） | **72 项断言全绿** —— 覆盖三项需求的每一条验收标准 |
+| `tools/verify_v22_negatives.py`（**新增**） | **10 组缺陷注入全部被抓住** —— 判据可证伪 |
 | `tools/verify_browser.js` | 208 项全绿 |
 | `tools/verify_file_mode.js` | 23 项全绿（`file://` 双击打开） |
 | `tools/verify_flashcard_back.js` | 41 项全绿 |
 | `tools/verify_overview_progress.js` | 全绿 |
 | 文案检查 | 本轮改动文件零违规（存量违规都在 `docs/archive/` 与旧部署文档里） |
 
-**8 组缺陷注入**分别打坏了：trail 不入档、trail 不读回、轮次快照不清、
-答对不判掌握、已掌握词被重新标记后消失、`Exit` 按钮放回页面、
-面包屑恢复成链接、离开本轮不再询问 —— 每一次对应的断言都报 FAIL。
+**10 组缺陷注入**分别打坏了：trail 不入档、trail 不读回、轮次快照不清、
+答对不判掌握、已掌握词被重新标记后消失、章节行被空状态换掉、
+已复习栏整个不渲染、`Exit` 按钮放回页面、面包屑恢复成链接、离开本轮不再询问 ——
+每一次对应的断言都报 FAIL。
 
-**视觉复核**（截图逐张看过）：已掌握列表折叠态（`MASTERED 1 … SHOW` 矩形）与展开态、
+**视觉复核**（截图逐张看过）：复习清单两栏（桌面 + 390px 手机，标签不溢出、
+文字自动换行）、复习完后的学科页（章节行仍在、Tab 计数不再是 0）、
 开始屏（面包屑为纯文本）、游戏视图（只剩左上角一个箭头）、退出确认层。
+
+> §2 里的「Mastered 折叠矩形」已被 §2b 的两栏结构取代，
+> 截图里的折叠矩形是那一版的中间状态。
 
 ### 本轮未做（有意排除）
 

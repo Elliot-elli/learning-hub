@@ -661,8 +661,8 @@ async function testReview(browser, site, subjectIds) {
     !!seen.notify && /reported/.test(seen.notify), JSON.stringify(seen));
 
   const rowCount = await page.locator('.row-count').allTextContents();
-  check(site + ': the section shows how many terms are waiting',
-    rowCount.length === 1 && rowCount[0] === '02', rowCount.join(','));
+  check(site + ': the section shows how many words are in its list',
+    rowCount.length === 1 && rowCount[0] === '03', rowCount.join(','));
 
   /* The default subject is the one with something waiting. */
   const activeTab = await page.locator('.review-tab.is-active .review-tab-name')
@@ -687,30 +687,32 @@ async function testReview(browser, site, subjectIds) {
   await page.locator('.review-row').first().click();
   await page.waitForSelector('.review-group');
 
+  /* The list is split by what has been done with a word, not by how
+     well it went: the words that are still to be looked at, and the
+     ones the learner has been through. */
   const groups = await page.locator('.review-group-title').allTextContents();
-  check(site + ': the list is grouped by review state',
-    groups.join('|') === 'Needs practice|Still learning|Mastered', groups.join('|'));
+  check(site + ': the list is split into reviewed and not yet reviewed',
+    groups.join('|') === 'Not yet reviewed|Reviewed', groups.join('|'));
 
-  const practice = await page.locator('.review-group').nth(0)
+  const unreviewed = await page.locator('.review-group').nth(0)
     .locator('.review-term-text').allTextContents();
-  const learning = await page.locator('.review-group').nth(1)
+  const reviewed = await page.locator('.review-group').nth(1)
     .locator('.review-term-text').allTextContents();
-  const mastered = await page.locator('.review-mastered .review-term-text')
-    .allTextContents();
 
-  check(site + ': a term marked unknown needs practice',
-    practice.join(',') === unknownTerm, practice.join(','));
-  check(site + ': a term marked unsure is still learning',
-    learning.join(',') === unsureTerm, learning.join(','));
-  check(site + ': a term already learned is kept apart from the queue',
-    mastered.join(',') === learnedTerm, mastered.join(','));
+  check(site + ': a term that was flagged but never reviewed waits',
+    unreviewed.includes(unknownTerm) && unreviewed.includes(unsureTerm),
+    unreviewed.join(','));
+  check(site + ': a term that was already learned is in the reviewed list',
+    reviewed.join(',') === learnedTerm, reviewed.join(','));
   check(site + ': a term that was never flagged is not in the list',
-    !practice.includes(untouchedTerm) && !learning.includes(untouchedTerm) &&
-    !mastered.includes(untouchedTerm));
+    !unreviewed.includes(untouchedTerm) && !reviewed.includes(untouchedTerm));
 
-  /* The mastered group is folded away until it is asked for. */
-  check(site + ': the mastered group starts folded',
-    !(await page.locator('.review-mastered').evaluate((n) => n.open)));
+  /* Every word says whether it has been reviewed and how it went. */
+  const labels = await page.locator('.review-term-label').allTextContents();
+  check(site + ': a word that is not reviewed yet says so',
+    labels.filter((t) => /To review/.test(t)).length === 2, labels.join('|'));
+  check(site + ': a word that has been reviewed says so',
+    labels.filter((t) => /Reviewed/.test(t)).length === 1, labels.join('|'));
 
   /* The way back from a section goes to the subject, not to the cards. */
   check(site + ': the review list goes back to its subject',

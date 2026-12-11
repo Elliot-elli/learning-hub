@@ -627,6 +627,128 @@ Review 页加载时也会标记（该页就是读消息的地方）。
 
 ---
 
+## iter-2026-12-11-01 — V2.2：Resume 回退、已掌握保留、返回入口唯一
+
+> 本轮三项需求来自用户现场反馈，验收标准由用户给出。
+> 分支 `feature/iter-2026-12-10-01`（自 main `9b2935f` 切出）。
+
+### §1 闪卡返回逻辑 Bug（Resume 后「返回上一张」没反应）
+
+**现象**：点第一张闪卡 → 退出 → Resume 后重新进入未完成闪卡页 → 点「返回上一张」图标失败。
+
+**根因（三处，缺一不可）**：
+
+1. `saveProgress()` 只存了队列与计数，**没存导航栈** `state.trail`；
+2. `restoreProgress()` 不读回 trail → 续学后栈里只有一条 → `prevBtn` 恒 `disabled`；
+3. `player.js` 是**第二个进度写者** —— 它写的记录没有 trail，
+   还会在离开页面时把引擎写好的记录整个覆盖掉。
+
+**改法**：与游戏生成技能上游同源实现逐字对齐 ——
+`packTrail`/`unpackTrail` 存读栈（尾部只留 30 条，防止 localStorage 配额被无界写爆）、
+`restoreProgress` 把栈末条改写成当前状态（否则 prev 弹回的是同一张卡，看着像「点了没反应」）、
+`startLevel` 只在栈为空时压栈、`finish()` 通关时清掉续学存档、
+结算页 `Play again` 走 `startLevel(id, {fresh:true})` 从第 1 张重开。
+`player.js` 不再自己写进度，改为调用引擎暴露的 `saveProgress` —— **进度只有一个写者**。
+
+**顺带两处站点层改动**：`openExitDialog` 支持传入「确认之后做什么」的回调；
+`levelsExitBtn` 的绑定改为空值保护（页面只保留一个返回入口时它不在页面里）。
+
+### §2 Review 的「已掌握」列表
+
+**现象一：复习过的单词直接消失，未保留到已掌握列表。**
+
+根因不是状态机本身，而是**快照没清**：`review-session.js` 的 `lh-session:` 快照
+在轮次结束后仍然留着，下一轮 `restoreRound()` 沿用同一个 `roundId`，
+`applyResult` 里的 `consecutiveCorrect` 于是永不递增 —— 实测跑完两轮，
+两个词仍是 `learning / 2 次作答 / 连续正确 1 次`，已掌握列表始终是空的。
+
+**改法**：
+
+- 轮次结束就清快照，下一轮自然拿到新的 `roundId`；
+- **掌握判定改为「这一轮没答错过，答对即掌握」**（旧规则要两轮都对才算，
+  代价是复习一轮后词仍然只停在 `Still learning`，用户看到的正是「复习完就消失」）。
+  本轮内刚答错又答对的词不算掌握，等下一轮；
+- 记录里新增 `masteredAt` 时间戳：**已掌握的词留在已掌握列表里** ——
+  之后即使被引擎重新标记、或复习时答错，也不会从列表里消失。
+  三组因此改为互斥：已掌握的词不再出现在 Needs practice / Still learning，
+  但复习队列仍会带上它，「Start review」上的计数改成队列的实际长度；
+- 点已掌握列表里的词也能复习 —— **点名的词一定会进这一轮**（旧实现里
+  已掌握的词不在队列中，点它会走到一个空的轮次）。
+
+**现象二：已掌握列表的入口不够明显。**
+
+折叠头本身就是那个矩形，但样式上没有任何「这是个可按的东西」的提示。
+CSS 里那条下箭头规则（`.review-mastered summary .review-group-head::after`）
+**选择器根本不匹配** —— summary 自己就是 `.review-group-head`，没有该后代，
+实测页面上从来没有过箭头（`::after` 的 content 是 `none`）。
+
+**改法**：删掉那条失效规则与原生 marker，折叠头改成有边框、有底色、
+有 hover 与焦点态的矩形，右端写 `Show` / `Hide`（纯 CSS，不加 JS）。
+展开收起仍由 `<details>` 承担。
+
+### §3 返回交互统一
+
+**现象**：闪卡页同时有左上角浮动箭头与右上角 `Exit` 药丸；开始屏的面包屑可点。
+
+**改法**：
+
+- 模板里删掉 `#levelsExitBtn`，**页面上只剩浮动圆键一个「返回上一级」入口**；
+  引擎的按钮只剩页内视图切换（`Start screen` / `Chapters`），仍是文字；
+- 圆键在游戏进行中先弹退出确认层（复用引擎的 `#exitMask`），确认后离开这一页，
+  其余视图直接离开。确认层的「Keep going」留在本轮，「Leave」保存进度后走；
+- 开始屏的面包屑改为**纯文本**：面包屑只说明位置，离开页面只有一个入口。
+
+### 涉及文件
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/engine.js` | 续学导航栈、Play again 起点、退出弹层回调、空值保护、对外暴露 `saveProgress` / `openExitDialog` |
+| `assets/js/player.js` | 进度改为委托引擎写（单一写者）；面包屑去链接；浮动返回键接退出弹层 |
+| `assets/js/review-session.js` | 轮次结束清 `lh-session:` 快照 |
+| `assets/js/review-store.js` | 掌握判定、`masteredAt` 保留、分组与计数口径、队列点名 |
+| `assets/js/review.js` | Mastered 折叠头加 `Show`/`Hide`；待复习计数改为队列长度 |
+| `assets/css/review.css` | 删失效箭头规则；折叠头改矩形样式 |
+| `assets/css/theme-flashcards.css` | 面包屑配色（`crumb-text`）、注释同步 |
+| `templates/flashcards.html` | 删 `#levelsExitBtn` |
+| `tools/game-baseline.json` | 引擎摘要 `59d1293e…` → `d8d5bebd…`，history 写明改动与原因 |
+| `tools/verify_v22_interactions.js` | **新增**：本轮三项需求专项断言 |
+| `tools/verify_v22_negatives.py` | **新增**：缺陷注入反向验证 |
+
+### 验收结果
+
+| 校验 | 结果 |
+|---|---|
+| `tools/build.py` | 两站构建通过，产物 28 个文件 |
+| `tools/verify_content.py` | 128 卡逐条对账通过，storeKey 与章节数未变，站点隔离成立 |
+| `tools/verify_baseline.py` | 6 份引擎/样式副本摘要一致；引擎摘要已重算为 `d8d5bebd…` |
+| `tools/check_css_vars.py` | 8 个样式表的变量全部可解析 |
+| `tools/verify_v22_interactions.js`（**新增**） | **66 项断言全绿** —— 覆盖三项需求的每一条验收标准 |
+| `tools/verify_v22_negatives.py`（**新增**） | **8 组缺陷注入全部被抓住** —— 判据可证伪 |
+| `tools/verify_browser.js` | 208 项全绿 |
+| `tools/verify_file_mode.js` | 23 项全绿（`file://` 双击打开） |
+| `tools/verify_flashcard_back.js` | 41 项全绿 |
+| `tools/verify_overview_progress.js` | 全绿 |
+| 文案检查 | 本轮改动文件零违规（存量违规都在 `docs/archive/` 与旧部署文档里） |
+
+**8 组缺陷注入**分别打坏了：trail 不入档、trail 不读回、轮次快照不清、
+答对不判掌握、已掌握词被重新标记后消失、`Exit` 按钮放回页面、
+面包屑恢复成链接、离开本轮不再询问 —— 每一次对应的断言都报 FAIL。
+
+**视觉复核**（截图逐张看过）：已掌握列表折叠态（`MASTERED 1 … SHOW` 矩形）与展开态、
+开始屏（面包屑为纯文本）、游戏视图（只剩左上角一个箭头）、退出确认层。
+
+### 本轮未做（有意排除）
+
+- ❌ 闪卡卡面本身的「点击翻面」没有改成按钮 —— 那是引擎的核心交互，
+  上游契约如此；需求说的「开始界面」是开始屏（Start screen），它上面没有卡。
+- ❌ 复习轮次页的「点击卡片揭晓」没有删 —— 那一页有显式的 `Reveal answer` 按钮，
+  但卡片点击揭晓是复习页的既有手感，不在本次三项需求范围内。
+- ❌ 已掌握记录没有反向写回引擎的 `store.mastered` —— 引擎只写 `store.review`，
+  `store.mastered` 是旧版字段，保持只读，学生的旧存档不受影响。
+- ❌ 没有做多设备 / 跨站同步 —— `lh_review_v1:<siteId>` 仍是本机 localStorage。
+
+---
+
 ## 附录 · iter-2026-11-25-02 改动速查
 
 > 本节是本轮迭代的清单速查，供日后回溯。完整叙述见上文 iter-2026-11-25-02 条目。

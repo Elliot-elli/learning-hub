@@ -209,12 +209,17 @@
     return wrap;
   }
 
+  /* The mastered group is folded away. Its head is the whole control:
+     the rectangle opens and closes the list, and it says so, because a
+     folded group that looks like a heading cannot be found by a
+     learner who does not know it is there. */
   function buildMastered(records, subject, section) {
     if (!records.length) return null;
     var wrap = el('details', 'review-mastered');
-    var summary = el('summary', 'review-group-head');
+    var summary = el('summary', 'review-group-head review-mastered-head');
     summary.appendChild(el('h2', 'review-group-title', 'Mastered'));
     summary.appendChild(el('span', 'review-group-count', String(records.length)));
+    summary.appendChild(el('span', 'review-mastered-toggle'));
     wrap.appendChild(summary);
 
     var list = el('div', 'review-terms');
@@ -264,7 +269,10 @@
     shell.addBack({ href: subjectUrl(subject.id, '') }, 'Back to ' + subject.title);
 
     var groups = store.groups(subject.id, section.id);
-    var pending = groups.practice.length + groups.learning.length;
+    /* The count on the button is the number of terms the round will
+       actually ask: a term that was mastered and flagged again is in
+       the mastered list, and still belongs in this round. */
+    var pending = store.queue(subject.id, section.id, '').length;
 
     if (pending > 0) {
       var start = el('a', 'review-start');

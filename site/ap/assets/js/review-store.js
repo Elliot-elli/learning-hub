@@ -33,6 +33,17 @@
      cannot grow without bound. */
   var HISTORY_LIMIT = 60;
 
+  /* Whether a term counts as mastered.
+     The status is the live one: a term can be flagged again while it is
+     mastered, and that flag puts it back in the practice queue. The
+     masteredAt stamp is the lasting one: once a term has been mastered
+     it stays in the mastered list, so a word the learner has already
+     mastered cannot vanish from it after a later review. */
+  function isMastered(record) {
+    if (!record || typeof record !== 'object') return false;
+    return record.status === 'mastered' || num(record.masteredAt, 0) > 0;
+  }
+
   function siteData() {
     return window.LH_SITE || { id: 'site', subjects: [] };
   }
@@ -161,7 +172,9 @@
     var notify = readNotify();
     var statuses = {};
     records().forEach(function (record) {
-      if (record && record.termId) statuses[record.termId] = record.status;
+      if (record && record.termId) {
+        statuses[record.termId] = isMastered(record) ? 'mastered' : record.status;
+      }
     });
     var total = 0;
     flagScan().forEach(function (flag) {
@@ -272,6 +285,8 @@
             lastReviewedAt: when,
             nextReviewAt: mastered ? 0 : Date.now(),
             lastRoundId: '',
+            masteredAt: mastered ? when : 0,
+            failedInRound: '',
             history: [{ result: result, reviewedAt: when, source: 'learning' }]
           };
           changed = true;
@@ -294,6 +309,7 @@
           existing.lastReviewedAt = learnTs;
           existing.nextReviewAt = 0;
           existing.consecutiveCorrect = 2;
+          if (!num(existing.masteredAt, 0)) existing.masteredAt = learnTs;
           pushHistory(existing, 'got-it', learnTs);
           changed = true;
         }
@@ -327,7 +343,7 @@
     var counts = { total: 0, again: 0, learning: 0, mastered: 0 };
     (list || []).forEach(function (record) {
       if (!record) return;
-      if (record.status === 'mastered') {
+      if (isMastered(record)) {
         counts.mastered += 1;
         return;
       }
@@ -371,7 +387,7 @@
           map[record.subjectId] = { total: 0, again: 0, learning: 0, mastered: 0 };
         }
         var slot = map[record.subjectId];
-        if (record.status === 'mastered') {
+        if (isMastered(record)) {
           slot.mastered += 1;
           return;
         }
@@ -438,9 +454,11 @@
     /* Record the outcome of one review card.
      *
      * "again" and "not-sure" put the term back into the queue at once.
-     * "got-it" counts towards mastery only when it happens in a later
-     * round than the one before, so two rounds of a stable answer are
-     * needed before a term leaves the list for good. */
+     * "got-it" is what makes a term mastered: it leaves the queue and
+     * stays in the mastered list from then on. A term that was missed
+     * in the same round is the one exception -- answering it right on
+     * the second turn is not the same as knowing it, so it waits for
+     * the next round. */
     applyResult: function (subjectId, sectionId, term, result, roundId) {
       var store = refresh();
       var key = recordKey(subjectId, sectionId, term);
@@ -461,6 +479,8 @@
           lastReviewedAt: 0,
           nextReviewAt: now,
           lastRoundId: '',
+          masteredAt: 0,
+          failedInRound: '',
           history: []
         };
         store.terms[key] = record;
@@ -474,22 +494,27 @@
         record.lastResult = 'again';
         record.consecutiveCorrect = 0;
         record.nextReviewAt = now;
+        record.failedInRound = roundId || '';
       } else if (result === 'not-sure') {
         record.status = 'learning';
         record.lastResult = 'not-sure';
         record.consecutiveCorrect = 0;
         record.nextReviewAt = now;
+        record.failedInRound = roundId || '';
       } else {
         if (!record.lastRoundId || record.lastRoundId !== roundId) {
           record.consecutiveCorrect = num(record.consecutiveCorrect, 0) + 1;
         }
         record.lastResult = 'got-it';
-        if (num(record.consecutiveCorrect, 0) >= 2) {
-          record.status = 'mastered';
-          record.nextReviewAt = 0;
-        } else {
+        if (record.failedInRound === roundId) {
+          /* Missed in this very round: right on the second turn is not
+             the same as knowing it. It waits for the next round. */
           record.status = 'learning';
           record.nextReviewAt = now + GOT_IT_INTERVAL;
+        } else {
+          record.status = 'mastered';
+          record.nextReviewAt = 0;
+          if (!num(record.masteredAt, 0)) record.masteredAt = now;
         }
       }
 
@@ -528,34 +553,47 @@
       var queue = practice.concat(due, later);
 
       if (startTerm) {
+        var at = -1;
         for (var i = 0; i < queue.length; i += 1) {
-          if (queue[i].term === startTerm) {
-            var picked = queue.splice(i, 1)[0];
-            queue.unshift(picked);
-            break;
-          }
+          if (queue[i].term === startTerm) { at = i; break; }
+        }
+        if (at > 0) {
+          queue.unshift(queue.splice(at, 1)[0]);
+        } else if (at === -1) {
+          /* A term that is asked for by name is in this round even when
+             it is not in the queue -- a mastered term is normally left
+             out, and clicking it has to bring it back. */
+          var named = api.forSection(subjectId, sectionId).filter(function (r) {
+            return r.term === startTerm;
+          })[0];
+          if (named) queue.unshift(named);
         }
       }
       return queue;
     },
 
     /* The records of one section, split into the groups the review
-       list shows. */
+       list shows. The three groups do not overlap: a term that has
+       been mastered stays in the mastered group, even when a later
+       flag puts it back in the queue for practice. */
     groups: function (subjectId, sectionId) {
       var list = api.forSection(subjectId, sectionId);
-      var practice = list.filter(function (r) { return r.status === 'again'; });
+
+      var mastered = list.filter(function (record) { return isMastered(record); });
+      mastered.sort(function (a, b) {
+        return num(b.lastReviewedAt, 0) - num(a.lastReviewedAt, 0);
+      });
+
+      var rest = list.filter(function (record) { return !isMastered(record); });
+
+      var practice = rest.filter(function (r) { return r.status === 'again'; });
       practice.sort(function (a, b) {
         return num(b.lastReviewedAt, 0) - num(a.lastReviewedAt, 0);
       });
 
-      var learning = list.filter(function (r) { return r.status === 'learning'; });
+      var learning = rest.filter(function (r) { return r.status === 'learning'; });
       learning.sort(function (a, b) {
         return num(a.nextReviewAt, 0) - num(b.nextReviewAt, 0);
-      });
-
-      var mastered = list.filter(function (r) { return r.status === 'mastered'; });
-      mastered.sort(function (a, b) {
-        return num(b.lastReviewedAt, 0) - num(a.lastReviewedAt, 0);
       });
 
       return { practice: practice, learning: learning, mastered: mastered };

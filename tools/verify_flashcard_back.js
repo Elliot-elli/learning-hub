@@ -69,7 +69,9 @@ const check = (n, ok, d) => {
       backHref === 'subject.html?subject=' + deck.subjectId + '&section=' + deck.sectionId,
       backHref || '');
 
-    /* The engine's own buttons are words, not arrows. */
+    /* The engine's own buttons move between the views inside the game,
+       so they carry words rather than arrows. The exit button is not
+       on the page at all: there is one way out, not two. */
     const engineLabels = await page.evaluate(() => {
       var out = {};
       ['levelsBackBtn', 'levelsExitBtn', 'summaryLevelsBtn'].forEach(function (id) {
@@ -80,9 +82,10 @@ const check = (n, ok, d) => {
     });
     check(site + ': the engine buttons carry words, not arrows',
       engineLabels.levelsBackBtn === 'Start screen' &&
-      engineLabels.levelsExitBtn === 'Exit' &&
       engineLabels.summaryLevelsBtn === 'Chapters',
       JSON.stringify(engineLabels));
+    check(site + ': the engine exit button is not on the page',
+      engineLabels.levelsExitBtn === null, JSON.stringify(engineLabels));
 
     /* ---- the way out leads to the section above ---- */
     await page.locator('.game-back').click();
@@ -119,8 +122,17 @@ const check = (n, ok, d) => {
       !!beforeLeave.review && Object.keys(beforeLeave.review).length >= 1,
       JSON.stringify(beforeLeave.review));
 
-    /* Leave the page the way a learner does: through the back control. */
+    /* Leave the page the way a learner does: through the back control.
+       A round in progress asks first, so the question is answered
+       before the page goes. */
     await page.locator('.game-back').click();
+    await page.waitForTimeout(300);
+    const asked = await page.evaluate(() => {
+      var mask = document.getElementById('exitMask');
+      return !!(mask && !mask.hidden);
+    });
+    check(site + ': leaving a round in progress asks first', asked);
+    await page.locator('#exitConfirmBtn').click();
     await page.waitForSelector('.section-row');
     const afterLeave = await page.evaluate((key) => {
       var raw = JSON.parse(localStorage.getItem(key) || '{}');
@@ -184,7 +196,17 @@ const check = (n, ok, d) => {
       (term || '').slice(0, 40));
 
     await page.locator('.state-btn.know').click();
-    await page.waitForTimeout(900);
+    /* A card answered "I know" moves on by itself. The card trail grows
+       a moment later, and the previous card control wakes up when it
+       does -- so wait for the control, not for a fixed delay. */
+    await page.waitForFunction((before) => {
+      var el = document.getElementById('frontText');
+      return el && el.textContent.trim() !== before;
+    }, cardBefore, { timeout: 8000 });
+    await page.waitForFunction(() => {
+      var btn = document.getElementById('prevBtn');
+      return btn && !btn.disabled;
+    }, null, { timeout: 8000 });
     const afterNext = await page.evaluate(() => ({
       known: document.getElementById('knownText').textContent,
       progress: document.getElementById('progressText').textContent
@@ -193,10 +215,16 @@ const check = (n, ok, d) => {
       afterNext.known === '1' && /^\d+ \/ \d+$/.test(afterNext.progress),
       JSON.stringify(afterNext));
 
-    /* Previous card and next card still step through the deck. */
-    const prevDisabledAtStart = await page.locator('#prevBtn').isDisabled();
-    check(site + ': the previous card control is there', prevDisabledAtStart === true,
-      'disabled=' + prevDisabledAtStart);
+    /* Previous card and next card still step through the deck. Once the
+       round has moved on, there is a card to go back to. */
+    const prevLive = !(await page.locator('#prevBtn').isDisabled());
+    check(site + ': the previous card control comes alive', prevLive,
+      'disabled=' + (await page.locator('#prevBtn').isDisabled()));
+    await page.locator('#prevBtn').click();
+    await page.waitForTimeout(1000);
+    const backTo = (await page.locator('#frontText').textContent() || '').trim();
+    check(site + ': the previous card control goes back',
+      backTo === (cardBefore || '').trim(), backTo.slice(0, 40));
 
     check(site + ': the flashcards page raised no console errors',
       errors.length === 0, errors.slice(0, 3).join(' | '));

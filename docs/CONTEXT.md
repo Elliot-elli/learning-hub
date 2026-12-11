@@ -28,9 +28,14 @@
    `Overview(index.html) → Courses(courses.html) → Subject(subject.html?subject=X) → Flashcards(flashcards.html?m=Y)`。
    Section 点击**直接开 Flashcards**，没有活动选择页。
 6. **返回控件一律纯图标**（箭头 SVG），不附文字；`aria-label` 留给读屏。
-   （2026-11-27 修订：闪卡页的**页面级**返回只有一个箭头；引擎自己的三个
-   页内视图切换按钮改为文字标签 `Start screen` / `Exit` / `Chapters`，
+   （2026-11-27 修订：闪卡页的**页面级**返回只有一个箭头；引擎自己的页内
+   视图切换按钮改为文字标签 `Start screen` / `Chapters`，
    避免页面上出现两个含义不同的返回箭头。站外页面的返回键仍是纯图标。）
+   （2026-12-11 再修订：**引擎的 `Exit` 按钮已从闪卡页模板里删掉** ——
+   页面上只剩浮动圆键这一个「返回上一级」入口。圆键在游戏进行中会先弹
+   退出确认层（复用引擎的 `#exitMask`，确认后离开这一页），其余视图直接离开；
+   开始屏的面包屑改为**纯文本**，不再有链接 —— 面包屑只说明位置，
+   下页面只有一个离开的入口。）
 7. **Review 是独立路径**（2026-11-26 重构）：
 8. **卡面朝向：两条路径不同向**（2026-11-26 定稿）——
    闪卡页**保持原样**（正面释义、背面术语，引擎字节未动）；
@@ -46,6 +51,14 @@
    记录里带 `known` 数）。站点据此派生卡片级完成数，读引擎自己写的存档，
    不新建数据源、不改状态体系。Performance 是唯一进度面板，整体在上、
    学科细分在下，独立「Cards by subject」面板已删除。
+11. **「已掌握」是留下来的记录**（2026-12-11 定稿）——
+   复习轮次里答对一次（`Got it`）即判掌握，词进 Mastered 组并**留在那里**：
+   记录里存 `masteredAt` 时间戳，之后即使被引擎重新标记、或复习时答错，
+   也仍然出现在 Mastered 组里（分组互斥：已掌握的词不会再出现在
+   Needs practice / Still learning 里，但复习队列仍会带上它）。
+   本轮内刚答错又答对的词不算掌握，等下一轮。
+   Mastered 组用 `<details>` 折叠，**入口是整个矩形**，没有箭头，
+   矩形右端写 `Show` / `Hide`。
 
 ---
 
@@ -53,7 +66,7 @@
 
 ```
 content/     唯一真源：sites/*.json（站点配置）+ modules/*.json（题库）
-assets/      共享前端：css/ + js/（engine.js 是游戏资产，字节不改）
+assets/      共享前端：css/ + js/（engine.js 是游戏资产，改动须重算 sha256 并写进基线 history）
 templates/   页面模板
 tools/       构建与校验脚本
       ↓ python tools/build.py
@@ -76,8 +89,10 @@ dist/ad/     自包含部署单元（独立上传）
 引擎在执行时同步读 `window.AP_MODULES`，改成 fetch 会改变绑定时机，
 导致学生已有存档失联，且 `file://` 下 fetch 被 CORS 拦。
 
-**为什么引擎字节不改**：引擎与闪卡样式由游戏生成技能产出，整合层不得改动。
-sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对。
+**为什么引擎原则上不改**：引擎与闪卡样式由游戏生成技能产出，整合层不得改动。
+sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
+真要改（上游技能本身已修好的问题，例如续学导航栈），就重算摘要，
+并在基线 `history` 里写清改了什么、为什么 —— 2026-12-11 那次就是这么做的。
 
 ---
 
@@ -99,9 +114,11 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对。
 | 闪卡页 | 释义 `definition` | 术语 `term`（翻面才看到） |
 | 复习轮次 | 术语 `term` | 释义 `definition`（`Reveal answer` 后） |
 
-- 闪卡页保持产品原样：`engine.js` 与 `theme-flashcards.css` **字节未动**
-  （摘要 `59d1293e…`，与朝向试验之前完全一致）。曾试过把闪卡改成正面术语，
-  已整体回滚 —— `TERM_FRONT` 常量与 `body.term-front` 覆盖块都已不存在。
+- 闪卡页保持产品原样：卡面朝向**未动**（`TERM_FRONT` 常量与 `body.term-front`
+  覆盖块都已不存在，2026-11-26 的朝向试验已整体回滚）。
+  `theme-flashcards.css` 2026-12-11 只改了面包屑配色与注释；
+  `engine.js` 2026-12-11 补了续学导航栈（上游技能同源实现），
+  摘要由 `59d1293e…` 变为 `d8d5bebd…`，改动逐条记在基线 `history` 里。
 - 复习轮次不依赖引擎朝向：它读 `review-store.js` 的 `definition(term)`，
   自己决定「正面术语、揭晓释义」，与闪卡页各自独立。
 - ⚠️ 两条路径**方向相反**，改一侧不会影响另一侧，但也不要指望它们一起变。
@@ -146,7 +163,7 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对。
 | Review 学科入口 | → Overview | 空 | Review |
 | Review 清单 | → 该学科的 Review 页 | `Review / <学科>` | Review |
 | Review Session | → 该 Section 的 Review 清单 | —（独立版面） | — |
-| Flashcards | ← 学科页（浮动的圆键） | `Courses / <学科> / <章节>` | — |
+| Flashcards | ← 学科页（浮动的圆键；游戏中先弹确认层） | `Courses / <学科> / <章节>`（纯文本，不可点） | — |
 
 Courses 是它自己这一块的顶层，**没有返回 Overview 的路径** —— 只能靠侧栏离开。
 
@@ -189,6 +206,7 @@ export NODE_PATH=C:/Users/EDY/.workbuddy/binaries/node/workspace/node_modules
 "$PY" tools/check_css_vars.py              # CSS 变量全部可解析
 "$PY" "C:/Users/EDY/.workbuddy/skills/stop-waffling-skills/scripts/check_copy.py" . --severity P0,P1,P2
 node tools/verify_browser.js               # 浏览器实测（106 项）
+node tools/verify_v22_interactions.js      # 本轮三项需求专项（60 项）
 node tools/verify_file_mode.js             # file:// 双击打开（13 项）
 node tools/shots.js                        # 截图 → shots/
 ```
@@ -224,6 +242,15 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
 8. **面包屑分隔符与链接同色 = 视觉上消失** —— 用中间色 + 明确间距。
 9. **文案校验器不扫 `dist/`**（`DEFAULT_EXCLUDE` 含 `dist/**`，改 toml 也无效）。
    → 模板被扫 = 产物文案被扫；产物是模板编译出来的。
+10. **同一份存档不能有两个写者** —— `player.js` 曾自己写 `store.progress`，
+    它写的记录没有 trail，把引擎写的导航栈冲掉 → Resume 后「返回上一张」仍失效。
+    → 进度只由引擎写，页面外壳调用引擎的 `saveProgress`。
+11. **续学的导航栈必须入档** —— 不存 trail，Resume 后栈里只有一条，
+    `prevBtn` 恒 disabled，看起来像「点了没反应」。
+    → `saveProgress` 写 `packTrail(trail)`，`restoreProgress` 读回并把末条改写成当前状态。
+12. **快照不清理 = 轮次 id 复用** —— 复习轮次结束后 `lh-session:` 快照没清，
+    下一轮沿用同一个 `roundId`，`consecutiveCorrect` 永不递增，词永远进不了已掌握。
+    → 轮次结束就清快照。
 
 ---
 

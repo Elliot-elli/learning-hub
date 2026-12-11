@@ -53,16 +53,20 @@
    The engine centres the welcome copy, so the trail sits above the title
    as part of that column rather than floating over the card. The
    separator needs a lighter tone and real spacing, otherwise it shares
-   the colour of the links and reads as one run of text. */
+   the colour of the links and reads as one run of text.
+
+   The trail is plain text: it says where the learner is, and the
+   floating control is the single way off this page. A link in the
+   trail would be a second route out, sitting next to the one control
+   that is meant to be it. */
 .crumbs-game{
   margin-bottom:22px;
   justify-content:center;
   gap:7px;
   font-size:.76rem;
 }
-.crumbs-game .crumb-link{color:var(--muted);font-weight:600;text-decoration:none}
-.crumbs-game .crumb-link:hover{color:var(--primary);text-decoration:none}
-.crumbs-game .crumb-current{color:var(--ink-soft);font-weight:700}
+.crumbs-game .crumb-text{color:var(--muted);font-weight:600}
+.crumbs-game .crumb-current{color:var(--ink);font-weight:700}
 /* The separator has to read at its real size, not only when magnified.
    A tone between the link and the background keeps the path legible
    without competing with the words. */
@@ -91,8 +95,7 @@
    toolbar, exactly where the floating control sits. Giving the
    toolbar a left offset moves the engine's button clear of it.
 
-   Only the views with a toolbar need this. The game screen keeps its
-   exit button in the top right corner, where nothing overlaps it. */
+   Only the views with a toolbar need this. */
 .view .topbar{padding-left:46px}
 
 /* The engine fades a view out with opacity and leaves it in the

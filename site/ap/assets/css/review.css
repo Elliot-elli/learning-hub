@@ -85,23 +85,32 @@
 .review-term:hover{text-decoration:none;border-color:var(--line-strong);transform:translateY(-1px)}
 .review-term-text{flex:1;min-width:0;font-size:.95rem;font-weight:600}
 
-/* ---------- mastered, folded away ---------- */
+/* ---------- mastered, folded away ----------
+   The head of the group is the control: the whole rectangle opens and
+   closes the list. It is drawn as a button would be, because a folded
+   group that looks like a heading cannot be found by a learner who
+   does not know it is there.
+
+   There is no arrow on it. The word at the right end says which way
+   the control goes, and the rectangle itself says it can be pressed. */
 .review-mastered{margin-top:22px}
-.review-mastered summary{cursor:pointer;list-style:none}
-.review-mastered summary::-webkit-details-marker{display:none}
-.review-mastered summary .review-group-head{margin-bottom:0}
-.review-mastered[open] summary .review-group-head{margin-bottom:10px}
-/* A folded group has to look like it can be opened. */
-.review-mastered summary .review-group-head::after{
-  content:"";width:8px;height:8px;flex:none;margin-left:2px;
-  border-right:2px solid var(--line-strong);
-  border-bottom:2px solid var(--line-strong);
-  transform:rotate(45deg) translate(-2px,-2px);
-  transition:transform .18s ease;
+.review-mastered > summary{
+  cursor:pointer;list-style:none;margin-bottom:0;
+  padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius-md);
+  background:var(--surface);box-shadow:var(--shadow-card);
+  transition:border-color .18s ease,background .18s ease;
 }
-.review-mastered[open] summary .review-group-head::after{
-  transform:rotate(-135deg) translate(-2px,-2px);
+.review-mastered > summary::-webkit-details-marker{display:none}
+.review-mastered > summary::marker{content:""}
+.review-mastered > summary:hover{border-color:var(--brand);background:var(--surface-alt)}
+.review-mastered > summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.review-mastered[open] > summary{margin-bottom:12px}
+.review-mastered-toggle{
+  margin-left:auto;color:var(--muted);
+  font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
 }
+.review-mastered:not([open]) .review-mastered-toggle::after{content:"Show"}
+.review-mastered[open] .review-mastered-toggle::after{content:"Hide"}
 
 /* ---------- review session ---------- */
 .rs{

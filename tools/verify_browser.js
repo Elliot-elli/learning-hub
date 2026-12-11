@@ -188,11 +188,15 @@ async function testSite(browser, site, expectedSubjects) {
   /* ---- the flashcards page opens with a breadcrumb and a way back ---- */
   await page.locator('.section-row a.icon-cta').first().click();
   await page.waitForSelector('#startBtn');
-  const gameCrumb = await page.locator('#gameCrumbs .crumb-link, #gameCrumbs .crumb-current')
-    .allTextContents();
+  const gameCrumb = await page.locator('#gameCrumbs span').allTextContents();
   check(site + ': flashcards page shows the full trail',
-    gameCrumb.length === 3 && gameCrumb[0] === 'Courses',
+    gameCrumb.filter((t) => t.trim() && t.trim() !== '/').length === 3,
     gameCrumb.join('/'));
+  /* The trail says where the learner is; it is not a way off the page.
+     Every level of it used to be a link, which put a second route out
+     next to the one control that is meant to be it. */
+  check(site + ': the trail on the start screen is plain text',
+    (await page.locator('#gameCrumbs a').count()) === 0);
   check(site + ': the flashcards page has a back control',
     (await page.locator('.game-back').count()) === 1);
   check(site + ': the flashcards back control shows no text',
@@ -214,15 +218,18 @@ async function testSite(browser, site, expectedSubjects) {
     var out = {};
     ['levelsBackBtn', 'levelsExitBtn', 'summaryLevelsBtn'].forEach(function (id) {
       var el = document.getElementById(id);
-      out[id] = el ? el.textContent.trim() : '';
+      out[id] = el ? el.textContent.trim() : null;
     });
     return out;
   });
   check(site + ': the engine buttons carry words, not arrows',
     engineLabels.levelsBackBtn === 'Start screen' &&
-    engineLabels.levelsExitBtn === 'Exit' &&
     engineLabels.summaryLevelsBtn === 'Chapters',
     JSON.stringify(engineLabels));
+  /* There is one way out of the page, and the engine's own exit button
+     would have been a second one. */
+  check(site + ': the engine exit button is not on the page',
+    engineLabels.levelsExitBtn === null, JSON.stringify(engineLabels));
 
   /* One arrow on the page, and it is the way out. */
   const arrowCount = await page.evaluate(() => {
@@ -257,19 +264,20 @@ async function testSite(browser, site, expectedSubjects) {
   check(site + ': the engine back button is not covered by the floating one',
     engineHit);
 
-  /* The same check on the game screen, where the exit button sits. */
+  /* The same check on the game screen, where the floating control is
+     the only way out. */
   await page.locator('.level-btn').first().click();
   await page.waitForSelector('#flashcard');
   await page.waitForFunction(() =>
     document.querySelector('#gameView').classList.contains('active'));
   await page.waitForTimeout(500);
-  const exitHit = await page.evaluate(() => {
-    var btn = document.querySelector('#levelsExitBtn');
+  const backHit = await page.evaluate(() => {
+    var btn = document.querySelector('.game-back');
     var box = btn.getBoundingClientRect();
     var hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
     return hit !== null && btn.contains(hit);
   });
-  check(site + ': the game exit button is reachable', exitHit);
+  check(site + ': the way out is reachable on the game screen', backHit);
 
   /* A view that is not on screen must not leave a faded layer behind. */
   const faded = await page.evaluate(() => {
@@ -282,8 +290,35 @@ async function testSite(browser, site, expectedSubjects) {
   check(site + ': views that are switched away leave nothing on screen',
     faded.length === 0, faded.join(','));
 
-  await page.locator('#levelsExitBtn').click();
-  await page.waitForTimeout(400);
+  /* Leaving a round asks first, and declining keeps the learner in it. */
+  await page.locator('.game-back').click();
+  await page.waitForTimeout(300);
+  const asked = await page.evaluate(() => {
+    var mask = document.getElementById('exitMask');
+    return !!(mask && !mask.hidden);
+  });
+  check(site + ': leaving a round in progress asks first', asked);
+  await page.locator('#exitCancelBtn').click();
+  await page.waitForTimeout(300);
+  check(site + ': declining the question keeps the round',
+    await page.evaluate(() =>
+      document.querySelector('#gameView').classList.contains('active')));
+
+  /* Leaving for real lands on the subject page. */
+  await page.locator('.game-back').click();
+  await page.waitForTimeout(300);
+  await page.locator('#exitConfirmBtn').click();
+  await page.waitForSelector('.section-row', { timeout: 8000 });
+  check(site + ': the way out leads back to the subject page',
+    /subject=/.test(page.url()), page.url());
+
+  /* Back into the game, to check that a card still renders. */
+  const gameModule = await page.evaluate(() =>
+    window.LH_SITE.subjects[0].sections[0].module);
+  await page.goto(siteUrl(site, 'flashcards.html?m=' + gameModule));
+  await page.waitForSelector('#startBtn');
+  await page.locator('#startBtn').click();
+  await page.waitForSelector('.level-btn');
   await page.locator('.level-btn').first().click();
   await page.waitForSelector('#flashcard');
   const front = await page.locator('#frontText').textContent();

@@ -185,14 +185,30 @@ async function testSite(browser, site, expectedSubjects) {
   check(site + ': a section links straight to flashcards',
     /^flashcards\.html\?m=/.test(sectionHref || ''), sectionHref || '');
 
-  /* ---- the flashcards page opens with a breadcrumb and a way back ---- */
+  /* ---- the flashcards page opens with a way back ---- */
   await page.locator('.section-row a.icon-cta').first().click();
   await page.waitForSelector('#startBtn');
-  const gameCrumb = await page.locator('#gameCrumbs .crumb-link, #gameCrumbs .crumb-current')
-    .allTextContents();
-  check(site + ': flashcards page shows the full trail',
-    gameCrumb.length === 3 && gameCrumb[0] === 'Courses',
-    gameCrumb.join('/'));
+  /* The start screen carries the deck's own title and nothing above
+     it: a path line above the title says where the learner is, but the
+     one control that leaves the page is the floating arrow. */
+  const crumbs = await page.locator('#gameCrumbs').count();
+  check(site + ': the start screen has no path line above the title',
+    crumbs === 0, 'crumbs=' + crumbs);
+  const aboveTitle = await page.evaluate(() => {
+    var h1 = document.querySelector('#welcomeView h1');
+    if (!h1) return -1;
+    var box = h1.getBoundingClientRect();
+    var hits = [];
+    document.querySelectorAll('#welcomeView *').forEach(function (el) {
+      if (el === h1 || h1.contains(el) || el.contains(h1)) return;
+      var b = el.getBoundingClientRect();
+      if (b.width === 0 && b.height === 0) return;
+      if (b.bottom <= box.top + 1 && b.top >= 0) hits.push(el.className || el.tagName);
+    });
+    return hits.length;
+  });
+  check(site + ': nothing is printed above the Flashcards title',
+    aboveTitle === 0, 'elements=' + aboveTitle);
   check(site + ': the flashcards page has a back control',
     (await page.locator('.game-back').count()) === 1);
   check(site + ': the flashcards back control shows no text',
@@ -207,22 +223,29 @@ async function testSite(browser, site, expectedSubjects) {
   const chapters = await page.locator('.level-btn').count();
   check(site + ': the deck opens its chapter list', chapters > 0, 'chapters=' + chapters);
 
-  /* The engine's own buttons move between the views inside the game,
-     so they carry words rather than an arrow. An arrow on this page
-     means one thing only, and that is leaving the page. */
+  /* The engine's own button moves between the views inside the game, so
+     it carries a word rather than an arrow. An arrow on this page means
+     one thing only, and that is leaving the page. */
   const engineLabels = await page.evaluate(() => {
     var out = {};
     ['levelsBackBtn', 'levelsExitBtn', 'summaryLevelsBtn'].forEach(function (id) {
       var el = document.getElementById(id);
-      out[id] = el ? el.textContent.trim() : '';
+      out[id] = el ? el.textContent.trim() : null;
     });
     return out;
   });
-  check(site + ': the engine buttons carry words, not arrows',
-    engineLabels.levelsBackBtn === 'Start screen' &&
-    engineLabels.levelsExitBtn === 'Exit' &&
+  check(site + ': the engine button carries a word, not an arrow',
     engineLabels.summaryLevelsBtn === 'Chapters',
     JSON.stringify(engineLabels));
+  /* There is one way out of the page, and the engine's own exit button
+     would have been a second one. */
+  check(site + ': the engine exit button is not on the page',
+    engineLabels.levelsExitBtn === null, JSON.stringify(engineLabels));
+  /* The chapter list sits next to the floating control, so a second way
+     back from it would compete with the one control that is meant to
+     be it. */
+  check(site + ': the chapter list has no way back of its own',
+    engineLabels.levelsBackBtn === null, JSON.stringify(engineLabels));
 
   /* One arrow on the page, and it is the way out. */
   const arrowCount = await page.evaluate(() => {
@@ -238,9 +261,8 @@ async function testSite(browser, site, expectedSubjects) {
   check(site + ': one arrow on the page, and it is the way out', arrowCount === 1,
     'arrows=' + arrowCount);
 
-  /* The floating control and the engine's toolbar button both live on
-     the left. One must not cover the other, or the covered button
-     cannot be clicked.
+  /* The floating control sits in the corner of the chapter list, so
+     nothing may cover it -- a covered control cannot be clicked.
 
      The hit test has to run while the chapter list is the view on
      screen: the engine cross-fades between views, and a test that
@@ -249,27 +271,27 @@ async function testSite(browser, site, expectedSubjects) {
     document.querySelector('#levelsView').classList.contains('active'));
   await page.waitForTimeout(300);
   const engineHit = await page.evaluate(() => {
-    var btn = document.querySelector('#levelsBackBtn');
+    var btn = document.querySelector('.game-back');
     var box = btn.getBoundingClientRect();
     var hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
     return hit !== null && btn.contains(hit);
   });
-  check(site + ': the engine back button is not covered by the floating one',
-    engineHit);
+  check(site + ': the way out is reachable on the chapter list', engineHit);
 
-  /* The same check on the game screen, where the exit button sits. */
+  /* The same check on the game screen, where the floating control is
+     the only way out. */
   await page.locator('.level-btn').first().click();
   await page.waitForSelector('#flashcard');
   await page.waitForFunction(() =>
     document.querySelector('#gameView').classList.contains('active'));
   await page.waitForTimeout(500);
-  const exitHit = await page.evaluate(() => {
-    var btn = document.querySelector('#levelsExitBtn');
+  const backHit = await page.evaluate(() => {
+    var btn = document.querySelector('.game-back');
     var box = btn.getBoundingClientRect();
     var hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
     return hit !== null && btn.contains(hit);
   });
-  check(site + ': the game exit button is reachable', exitHit);
+  check(site + ': the way out is reachable on the game screen', backHit);
 
   /* A view that is not on screen must not leave a faded layer behind. */
   const faded = await page.evaluate(() => {
@@ -282,8 +304,50 @@ async function testSite(browser, site, expectedSubjects) {
   check(site + ': views that are switched away leave nothing on screen',
     faded.length === 0, faded.join(','));
 
-  await page.locator('#levelsExitBtn').click();
-  await page.waitForTimeout(400);
+  /* Leaving a round asks first, and declining keeps the learner in it. */
+  await page.locator('.game-back').click();
+  await page.waitForTimeout(300);
+  const asked = await page.evaluate(() => {
+    var mask = document.getElementById('exitMask');
+    return !!(mask && !mask.hidden);
+  });
+  check(site + ': leaving a round in progress asks first', asked);
+  await page.locator('#exitCancelBtn').click();
+  await page.waitForTimeout(300);
+  check(site + ': declining the question keeps the round',
+    await page.evaluate(() =>
+      document.querySelector('#gameView').classList.contains('active')));
+
+  /* Leaving for real lands on the deck's own level above the round --
+     the chapter list, still on the flashcards page. Jumping out to the
+     subject page would skip a level. */
+  await page.locator('.game-back').click();
+  await page.waitForTimeout(300);
+  await page.locator('#exitConfirmBtn').click();
+  await page.waitForSelector('.level-btn', { timeout: 8000 }).catch(() => {});
+  const afterLeave = await page.evaluate(() => ({
+    url: location.pathname + location.search,
+    levelsActive: !!(document.querySelector('#levelsView') &&
+      document.querySelector('#levelsView').classList.contains('active'))
+  }));
+  check(site + ': leaving a round stays on the flashcards page',
+    /flashcards\.html/.test(afterLeave.url), afterLeave.url);
+  check(site + ': leaving a round lands on the chapter list',
+    afterLeave.levelsActive === true, JSON.stringify(afterLeave));
+
+  /* And the way out of the chapter list leads to the subject page. */
+  await page.locator('.game-back').click();
+  await page.waitForSelector('.section-row', { timeout: 8000 }).catch(() => {});
+  check(site + ': the way out leads back to the subject page',
+    /subject=/.test(page.url()), page.url());
+
+  /* Back into the game, to check that a card still renders. */
+  const gameModule = await page.evaluate(() =>
+    window.LH_SITE.subjects[0].sections[0].module);
+  await page.goto(siteUrl(site, 'flashcards.html?m=' + gameModule));
+  await page.waitForSelector('#startBtn');
+  await page.locator('#startBtn').click();
+  await page.waitForSelector('.level-btn');
   await page.locator('.level-btn').first().click();
   await page.waitForSelector('#flashcard');
   const front = await page.locator('#frontText').textContent();
@@ -626,8 +690,8 @@ async function testReview(browser, site, subjectIds) {
     !!seen.notify && /reported/.test(seen.notify), JSON.stringify(seen));
 
   const rowCount = await page.locator('.row-count').allTextContents();
-  check(site + ': the section shows how many terms are waiting',
-    rowCount.length === 1 && rowCount[0] === '02', rowCount.join(','));
+  check(site + ': the section shows how many words are in its list',
+    rowCount.length === 1 && rowCount[0] === '03', rowCount.join(','));
 
   /* The default subject is the one with something waiting. */
   const activeTab = await page.locator('.review-tab.is-active .review-tab-name')
@@ -652,30 +716,32 @@ async function testReview(browser, site, subjectIds) {
   await page.locator('.review-row').first().click();
   await page.waitForSelector('.review-group');
 
+  /* The list is split by what has been done with a word, not by how
+     well it went: the words that are still to be looked at, and the
+     ones the learner has been through. */
   const groups = await page.locator('.review-group-title').allTextContents();
-  check(site + ': the list is grouped by review state',
-    groups.join('|') === 'Needs practice|Still learning|Mastered', groups.join('|'));
+  check(site + ': the list is split into reviewed and not yet reviewed',
+    groups.join('|') === 'Not yet reviewed|Reviewed', groups.join('|'));
 
-  const practice = await page.locator('.review-group').nth(0)
+  const unreviewed = await page.locator('.review-group').nth(0)
     .locator('.review-term-text').allTextContents();
-  const learning = await page.locator('.review-group').nth(1)
+  const reviewed = await page.locator('.review-group').nth(1)
     .locator('.review-term-text').allTextContents();
-  const mastered = await page.locator('.review-mastered .review-term-text')
-    .allTextContents();
 
-  check(site + ': a term marked unknown needs practice',
-    practice.join(',') === unknownTerm, practice.join(','));
-  check(site + ': a term marked unsure is still learning',
-    learning.join(',') === unsureTerm, learning.join(','));
-  check(site + ': a term already learned is kept apart from the queue',
-    mastered.join(',') === learnedTerm, mastered.join(','));
+  check(site + ': a term that was flagged but never reviewed waits',
+    unreviewed.includes(unknownTerm) && unreviewed.includes(unsureTerm),
+    unreviewed.join(','));
+  check(site + ': a term that was already learned is in the reviewed list',
+    reviewed.join(',') === learnedTerm, reviewed.join(','));
   check(site + ': a term that was never flagged is not in the list',
-    !practice.includes(untouchedTerm) && !learning.includes(untouchedTerm) &&
-    !mastered.includes(untouchedTerm));
+    !unreviewed.includes(untouchedTerm) && !reviewed.includes(untouchedTerm));
 
-  /* The mastered group is folded away until it is asked for. */
-  check(site + ': the mastered group starts folded',
-    !(await page.locator('.review-mastered').evaluate((n) => n.open)));
+  /* Every word says whether it has been reviewed and how it went. */
+  const labels = await page.locator('.review-term-label').allTextContents();
+  check(site + ': a word that is not reviewed yet says so',
+    labels.filter((t) => /To review/.test(t)).length === 2, labels.join('|'));
+  check(site + ': a word that has been reviewed says so',
+    labels.filter((t) => /Reviewed/.test(t)).length === 1, labels.join('|'));
 
   /* The way back from a section goes to the subject, not to the cards. */
   check(site + ': the review list goes back to its subject',

@@ -49,25 +49,6 @@
 .exit-confirm{background:var(--brand)}
 .exit-confirm:hover{background:var(--brand-deep)}
 
-/* ---------- breadcrumb on the welcome screen ----------
-   The engine centres the welcome copy, so the trail sits above the title
-   as part of that column rather than floating over the card. The
-   separator needs a lighter tone and real spacing, otherwise it shares
-   the colour of the links and reads as one run of text. */
-.crumbs-game{
-  margin-bottom:22px;
-  justify-content:center;
-  gap:7px;
-  font-size:.76rem;
-}
-.crumbs-game .crumb-link{color:var(--muted);font-weight:600;text-decoration:none}
-.crumbs-game .crumb-link:hover{color:var(--primary);text-decoration:none}
-.crumbs-game .crumb-current{color:var(--ink-soft);font-weight:700}
-/* The separator has to read at its real size, not only when magnified.
-   A tone between the link and the background keeps the path legible
-   without competing with the words. */
-.crumbs-game .crumb-sep{color:#9DB3C0;font-weight:700}
-
 /* ---------- back controls ----------
    There is one way out of the page, and it is the floating arrow: it
    stays in the same corner in every view, so its place never shifts
@@ -87,14 +68,6 @@
 .game-back:hover{color:var(--primary);border-color:var(--primary);transform:translateX(-2px)}
 .game-back svg{width:17px;height:17px}
 
-/* The engine keeps its own back button at the left edge of the
-   toolbar, exactly where the floating control sits. Giving the
-   toolbar a left offset moves the engine's button clear of it.
-
-   Only the views with a toolbar need this. The game screen keeps its
-   exit button in the top right corner, where nothing overlaps it. */
-.view .topbar{padding-left:46px}
-
 /* The engine fades a view out with opacity and leaves it in the
    layout. A faded layer still shows up in a screenshot and can still
    catch the eye, so the hidden views are taken out of the rendering
@@ -102,8 +75,6 @@
 .view:not(.active){visibility:hidden}
 
 @media (max-width:760px){
-  .crumbs-game{margin-bottom:16px}
   .game-back{top:12px;left:14px;width:32px;height:32px}
   .game-back svg{width:15px;height:15px}
-  .view .topbar{padding-left:40px}
 }

@@ -85,23 +85,20 @@
 .review-term:hover{text-decoration:none;border-color:var(--line-strong);transform:translateY(-1px)}
 .review-term-text{flex:1;min-width:0;font-size:.95rem;font-weight:600}
 
-/* ---------- mastered, folded away ---------- */
-.review-mastered{margin-top:22px}
-.review-mastered summary{cursor:pointer;list-style:none}
-.review-mastered summary::-webkit-details-marker{display:none}
-.review-mastered summary .review-group-head{margin-bottom:0}
-.review-mastered[open] summary .review-group-head{margin-bottom:10px}
-/* A folded group has to look like it can be opened. */
-.review-mastered summary .review-group-head::after{
-  content:"";width:8px;height:8px;flex:none;margin-left:2px;
-  border-right:2px solid var(--line-strong);
-  border-bottom:2px solid var(--line-strong);
-  transform:rotate(45deg) translate(-2px,-2px);
-  transition:transform .18s ease;
+/* ---------- the label on a word ----------
+   It says whether the word has been reviewed and how it went. The two
+   lists are told apart by it as well as by their headings, so a word
+   cannot be read as "not looked at yet" after it has been answered. */
+.review-term-label{
+  flex:none;padding:3px 10px;border-radius:99px;
+  font-size:.68rem;font-weight:700;letter-spacing:.01em;
+  white-space:nowrap;
+  background:var(--surface-sunk);color:var(--ink-soft);
 }
-.review-mastered[open] summary .review-group-head::after{
-  transform:rotate(-135deg) translate(-2px,-2px);
-}
+.review-term-label.is-mastered{background:var(--pastel-mint);color:#1F6B48}
+.review-term-label.is-again{background:#FBE7E2;color:#9A452F}
+.review-term-label.is-learning{background:var(--pastel-cream);color:#6B531A}
+.review-term-label.is-todo{background:var(--surface-sunk);color:var(--muted)}
 
 /* ---------- review session ---------- */
 .rs{
@@ -195,6 +192,7 @@
 @media (max-width:560px){
   .review-tab{padding:8px 13px;font-size:.82rem}
   .review-term{padding:12px 14px}
+  .review-term-label{font-size:.64rem;padding:3px 8px}
   .rs{padding:14px;gap:14px}
   .rs-card{min-height:min(40vh,260px);padding:22px}
   .rs-results{width:100%}

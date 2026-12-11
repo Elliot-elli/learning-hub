@@ -233,12 +233,20 @@
     fitText();
   }
 
-  function startLevel(levelId){
+  function startLevel(levelId, opts){
     if(!levelById[levelId]) return;
     resetState(levelId);
-    // 有进度存档就从上次节点继续；没有就从头开始
-    restoreProgress(levelId);
-    state.trail.push(snapshot());
+    // 有进度存档就从上次节点继续；没有就从头开始。
+    // fresh（结算页 Play again）：忽略存档，从本关第 1 张重新开始。
+    if(opts && opts.fresh){
+      delete store.progress[levelId];
+      saveStore();
+    } else {
+      restoreProgress(levelId);
+    }
+    // 续学时 trail 的末条就是当前状态（restoreProgress 已写入），不能再压一条 ——
+    // 重复的末条会让 prev 弹回同一张卡，看起来像「点了没反应」。
+    if(state.trail.length === 0) state.trail.push(snapshot());
     showView(gameView);
     render();
   }
@@ -334,6 +342,9 @@
     $('summaryReviewed').textContent = state.reviewed;
     const lv = levelById[state.levelId];
     $('summaryLevel').textContent = lv ? lv.id : '';
+    // 本章已通关：先清续学存档，再落盘（markCleared 内部会 saveStore）。
+    // 留着存档的话「Play again」会接着上次的 remaining 队列跑，不是从第 1 张开始。
+    delete store.progress[state.levelId];
     markCleared(state.levelId, state.known, state.reviewed);
     showView(summaryView);
   }
@@ -459,9 +470,48 @@
       uncertain: state.uncertain,
       unknown: state.unknown,
       reviewed: state.reviewed,
+      trail: packTrail(state.trail),
       ts: Math.floor(Date.now() / 1000)
     };
     saveStore();
+  }
+
+  // trail 快照的存档形态：[queue, index, known, uncertain, unknown, reviewed]。
+  //
+  // flags 不入存档：续学时本轮 flags 本来就清零（restoreProgress 里 state.flags = {}），
+  // 存进去会让 goPrev 恢复出一份与当前轮次不符的标记列表。
+  //
+  // 只留末尾 TRAIL_KEEP 条：标「Not sure」的卡会被推到队尾重问，
+  // 一轮里能推进的次数没有上限，trail 会无限增长；
+  // 无界地写进 localStorage 会撑爆配额，setItem 抛错后进度存档静默失效。
+  const TRAIL_KEEP = 30;
+  function packTrail(trail){
+    return trail.slice(-TRAIL_KEEP).map(function(s){
+      return [s.queue.slice(), s.index, s.known, s.uncertain, s.unknown, s.reviewed];
+    });
+  }
+
+  // 读回 trail 快照栈。任一条目的卡索引越界（题库换过）就整栈丢弃 ——
+  // 半截的栈会把 prev 带到错误的卡上，比没有栈更糟。
+  function unpackTrail(saved){
+    if(!Array.isArray(saved) || saved.length === 0) return [];
+    const out = [];
+    for(const s of saved){
+      if(!Array.isArray(s) || !Array.isArray(s[0])) return [];
+      for(const ci of s[0]){
+        if(typeof ci !== 'number' || ci < 0 || ci >= deck.length) return [];
+      }
+      out.push({
+        queue: s[0].slice(),
+        index: s[1] || 0,
+        known: s[2] || 0,
+        uncertain: s[3] || 0,
+        unknown: s[4] || 0,
+        reviewed: s[5] || 0,
+        flags: {}
+      });
+    }
+    return out;
   }
 
   // 读取存档并重建队列：已掌握的词移出队列（不再出现），其余按 deck 原始顺序回到队首。
@@ -479,6 +529,12 @@
     state.unknown = p.unknown || 0;
     state.reviewed = p.reviewed || 0;
     state.flags = {};
+    // 恢复上一张卡的导航栈：prev 靠 trail 回退，栈空则按钮恒 disabled。
+    state.trail = unpackTrail(p.trail);
+    if(state.trail.length > 0){
+      // 末条必须等于当前状态：prev 弹掉末条后回退到的才是上一张卡
+      state.trail[state.trail.length - 1] = snapshot();
+    }
     return true;
   }
   /*释义溢出判定：必须用几何测量，不能用 scrollHeight。
@@ -551,8 +607,14 @@
   // 删掉它会把学习者已有的「已掌握」记录清空。
 
   $('startBtn').addEventListener('click', startGame);
-  $('levelsBackBtn').addEventListener('click', function(){ refreshHome(); showView(welcomeView); });
-  $('levelsExitBtn').addEventListener('click', leaveRound);
+  // 章节列表的返回键可以不存在：页面上只留一个返回入口（浮动返回键）时，
+  // 引擎自己的返回键就不在页面里。
+  const levelsBackBtn = $('levelsBackBtn');
+  if(levelsBackBtn) levelsBackBtn.addEventListener('click', function(){ refreshHome(); showView(welcomeView); });
+  // 退出键可以不存在：页面上只留一个返回入口（浮动返回键）时，
+  // 引擎自己的退出键就不在页面里，这时由浮动返回键复用同一个弹层。
+  const levelsExitBtn = $('levelsExitBtn');
+  if(levelsExitBtn) levelsExitBtn.addEventListener('click', leaveRound);
   $('prevBtn').addEventListener('click', goPrev);
   $('exitCancelBtn').addEventListener('click', closeExitDialog);
   $('exitConfirmBtn').addEventListener('click', confirmExit);
@@ -569,7 +631,7 @@
     }
   });
   $('summaryLevelsBtn').addEventListener('click', openLevels);
-  $('resetBtn').addEventListener('click', function(){ startLevel(state.levelId); });
+  $('resetBtn').addEventListener('click', function(){ startLevel(state.levelId, {fresh:true}); });
   flashcard.addEventListener('click', reveal);
   flashcard.addEventListener('keydown', (event) => {
     if(event.key === 'Enter' || event.key === ' '){ event.preventDefault(); reveal(); }
@@ -597,10 +659,6 @@
     }
     // welcome：左上角浮层
     if (welcomeView) welcomeView.appendChild(mk('hub-back hub-back-float', '← Learning Hub'));
-    // levels：顶栏 Back 之后追加
-    if ($('levelsBackBtn') && $('levelsBackBtn').parentNode){
-      $('levelsBackBtn').parentNode.appendChild(mk('hub-back-inline', 'Hub'));
-    }
     // game：标题块上方，不与右上角 Exit 打架
     var wrap = document.querySelector('.game-title-wrap');
     if (wrap) wrap.insertBefore(mk('hub-link', '← Learning Hub'), wrap.firstChild);
@@ -617,7 +675,17 @@
   renderLevels();
   mountHubLinks();
 
-  // 对外只暴露一个命名空间，避免多模块塞进同一文档时撞名
+  // 对外只暴露一个命名空间，避免多模块塞进同一文档时撞名。
+  // saveProgress 与 openExitDialog 也在这里：页面外壳的浮动返回键
+  // 要离开这一页，而进度只有引擎写 —— 两个写者会把 trail 互相冲掉。
   window.LearningHub = window.LearningHub || { modules: {} };
-  window.LearningHub.modules[MOD.id] = { id: MOD.id, type: 'flashcards', state: state, store: store, GAME: GAME };
+  window.LearningHub.modules[MOD.id] = {
+    id: MOD.id,
+    type: 'flashcards',
+    state: state,
+    store: store,
+    GAME: GAME,
+    saveProgress: saveProgress,
+    openExitDialog: openExitDialog
+  };
 })();

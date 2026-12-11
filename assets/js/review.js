@@ -188,6 +188,11 @@
     var row = el('a', 'review-term');
     row.href = sessionUrl(subject.id, section.id, record.term);
     row.appendChild(el('span', 'review-term-text', record.term));
+    /* The label says whether the word has been reviewed, and how it
+       went. A word that has been reviewed keeps its label, so the
+       learner can see at a glance what has been done and what has not. */
+    var label = store.labelFor(record);
+    row.appendChild(el('span', 'review-term-label is-' + label.kind, label.text));
     row.appendChild(arrow());
     return row;
   }
@@ -200,22 +205,6 @@
     head.appendChild(el('h2', 'review-group-title', title));
     head.appendChild(el('span', 'review-group-count', String(records.length)));
     wrap.appendChild(head);
-
-    var list = el('div', 'review-terms');
-    records.forEach(function (record) {
-      list.appendChild(termRow(subject, section, record));
-    });
-    wrap.appendChild(list);
-    return wrap;
-  }
-
-  function buildMastered(records, subject, section) {
-    if (!records.length) return null;
-    var wrap = el('details', 'review-mastered');
-    var summary = el('summary', 'review-group-head');
-    summary.appendChild(el('h2', 'review-group-title', 'Mastered'));
-    summary.appendChild(el('span', 'review-group-count', String(records.length)));
-    wrap.appendChild(summary);
 
     var list = el('div', 'review-terms');
     records.forEach(function (record) {
@@ -241,16 +230,22 @@
     main.appendChild(buildTabs(subject));
 
     var counts = store.bySubject();
-    var count = counts[subject.id] || { total: 0 };
+    var count = counts[subject.id] || { total: 0, pending: 0 };
 
-    if (!count.total) {
-      main.appendChild(emptyBlock('All clear', 'No terms waiting for review.'));
-      return;
-    }
-
+    /* The section list is the way into the words of a section, so it
+       stays on the page even when there is nothing left to review.
+       Swapping it for an empty state is how the reviewed words used to
+       disappear: the learner had no way back to them at all. */
     var panel = el('section', 'panel');
     panel.appendChild(buildSectionRows(subject));
     main.appendChild(panel);
+
+    if (!count.total) {
+      main.insertBefore(emptyBlock('All clear', 'No terms waiting for review.'), panel);
+    } else if (!count.pending) {
+      main.appendChild(emptyBlock('All reviewed',
+        'Nothing left to review here. Each section below keeps your review record.'));
+    }
   }
 
   function renderSection(subject, section) {
@@ -264,7 +259,10 @@
     shell.addBack({ href: subjectUrl(subject.id, '') }, 'Back to ' + subject.title);
 
     var groups = store.groups(subject.id, section.id);
-    var pending = groups.practice.length + groups.learning.length;
+    /* The count on the button is the number of terms the round will
+       actually ask: a term that was mastered and flagged again is in
+       the reviewed list, and still belongs in this round. */
+    var pending = store.queue(subject.id, section.id, '').length;
 
     if (pending > 0) {
       var start = el('a', 'review-start');
@@ -272,18 +270,26 @@
       start.appendChild(el('span', 'review-start-label', 'Start review'));
       start.appendChild(el('span', 'review-start-count', pad(pending)));
       main.appendChild(start);
-    } else {
-      main.appendChild(emptyBlock('All clear', 'No terms waiting for review.'));
     }
 
-    var practice = group('Needs practice', groups.practice, subject, section);
-    if (practice) main.appendChild(practice);
+    /* Two lists: the words that have come up but have not been looked
+       at yet, and the ones the learner has been through. The reviewed
+       list is never folded away and never emptied -- a word that has
+       been reviewed is still on the page. */
+    if (!groups.unreviewed.length && !groups.reviewed.length) {
+      main.appendChild(emptyBlock('All clear', 'No terms waiting for review.'));
+      return;
+    }
+    if (!pending) {
+      main.appendChild(emptyBlock('All reviewed',
+        'Nothing left to review here. The words you have been through are listed below.'));
+    }
 
-    var learning = group('Still learning', groups.learning, subject, section);
-    if (learning) main.appendChild(learning);
+    var fresh = group('Not yet reviewed', groups.unreviewed, subject, section);
+    if (fresh) main.appendChild(fresh);
 
-    var mastered = buildMastered(groups.mastered, subject, section);
-    if (mastered) main.appendChild(mastered);
+    var done = group('Reviewed', groups.reviewed, subject, section);
+    if (done) main.appendChild(done);
   }
 
   /* ---------- the router ---------- */

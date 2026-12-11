@@ -627,6 +627,222 @@ Review 页加载时也会标记（该页就是读消息的地方）。
 
 ---
 
+## iter-2026-12-11-01 — V2.2：Resume 回退、已掌握保留、返回入口唯一
+
+> 本轮三项需求来自用户现场反馈，验收标准由用户给出。
+> 分支 `feature/iter-2026-12-10-01`（自 main `9b2935f` 切出）。
+
+### §1 闪卡返回逻辑 Bug（Resume 后「返回上一张」没反应）
+
+**现象**：点第一张闪卡 → 退出 → Resume 后重新进入未完成闪卡页 → 点「返回上一张」图标失败。
+
+**根因（三处，缺一不可）**：
+
+1. `saveProgress()` 只存了队列与计数，**没存导航栈** `state.trail`；
+2. `restoreProgress()` 不读回 trail → 续学后栈里只有一条 → `prevBtn` 恒 `disabled`；
+3. `player.js` 是**第二个进度写者** —— 它写的记录没有 trail，
+   还会在离开页面时把引擎写好的记录整个覆盖掉。
+
+**改法**：与游戏生成技能上游同源实现逐字对齐 ——
+`packTrail`/`unpackTrail` 存读栈（尾部只留 30 条，防止 localStorage 配额被无界写爆）、
+`restoreProgress` 把栈末条改写成当前状态（否则 prev 弹回的是同一张卡，看着像「点了没反应」）、
+`startLevel` 只在栈为空时压栈、`finish()` 通关时清掉续学存档、
+结算页 `Play again` 走 `startLevel(id, {fresh:true})` 从第 1 张重开。
+`player.js` 不再自己写进度，改为调用引擎暴露的 `saveProgress` —— **进度只有一个写者**。
+
+**顺带两处站点层改动**：`openExitDialog` 支持传入「确认之后做什么」的回调；
+`levelsExitBtn` 的绑定改为空值保护（页面只保留一个返回入口时它不在页面里）。
+
+### §2 Review 的「已掌握」列表
+
+**现象一：复习过的单词直接消失，未保留到已掌握列表。**
+
+根因不是状态机本身，而是**快照没清**：`review-session.js` 的 `lh-session:` 快照
+在轮次结束后仍然留着，下一轮 `restoreRound()` 沿用同一个 `roundId`，
+`applyResult` 里的 `consecutiveCorrect` 于是永不递增 —— 实测跑完两轮，
+两个词仍是 `learning / 2 次作答 / 连续正确 1 次`，已掌握列表始终是空的。
+
+**改法**：
+
+- 轮次结束就清快照，下一轮自然拿到新的 `roundId`；
+- **掌握判定改为「这一轮没答错过，答对即掌握」**（旧规则要两轮都对才算，
+  代价是复习一轮后词仍然只停在 `Still learning`，用户看到的正是「复习完就消失」）。
+  本轮内刚答错又答对的词不算掌握，等下一轮；
+- 记录里新增 `masteredAt` 时间戳：**已掌握的词留在已掌握列表里** ——
+  之后即使被引擎重新标记、或复习时答错，也不会从列表里消失。
+  三组因此改为互斥：已掌握的词不再出现在 Needs practice / Still learning，
+  但复习队列仍会带上它，「Start review」上的计数改成队列的实际长度；
+- 点已掌握列表里的词也能复习 —— **点名的词一定会进这一轮**（旧实现里
+  已掌握的词不在队列中，点它会走到一个空的轮次）。
+
+**现象二：已掌握列表的入口不够明显。**
+
+折叠头本身就是那个矩形，但样式上没有任何「这是个可按的东西」的提示。
+CSS 里那条下箭头规则（`.review-mastered summary .review-group-head::after`）
+**选择器根本不匹配** —— summary 自己就是 `.review-group-head`，没有该后代，
+实测页面上从来没有过箭头（`::after` 的 content 是 `none`）。
+
+**改法**：删掉那条失效规则与原生 marker，折叠头改成有边框、有底色、
+有 hover 与焦点态的矩形，右端写 `Show` / `Hide`（纯 CSS，不加 JS）。
+展开收起仍由 `<details>` 承担。
+
+### §2b 复习清单改成两栏（用户验收后追加）
+
+> 用户在预览站验收时的反馈：**「复习之后我又找不到我的复习清单了，
+> 复习过的词汇，就算掌握了，也要呈现在列表中，标注已复习；
+> 和新出现的未复习的列表 list 区分。」**
+
+**根因（不是「折叠得太隐蔽」，是整块列表被换掉了）**：
+`renderSubject()` 在「待复习数 = 0」时直接 `return`，把章节列表整块换成
+「All clear / No terms waiting for review.」空状态。
+于是复习一轮之后：学科 Tab 上的数字变成 0、章节行不见了、
+已复习的词一条都不显示 —— 学习者既回不去，也看不到自己复习过什么。
+
+**改法**：
+
+1. **学科页永远显示章节行**。只有「这个学科一个字都没有」时才给空状态；
+   待复习数归零时给的是「All reviewed」提示，复习记录仍在下面。
+2. **章节清单改成两栏**，按「有没有被复习过」分，而不是按掌握程度分：
+   - `Not yet reviewed` —— 引擎标记过、还没在复习轮次里答过的词；
+   - `Reviewed` —— 答过的词（含已掌握的），**逐个带标签**：
+     `Reviewed · Mastered` / `Reviewed · Needs practice` / `Reviewed · Still learning`，
+     未答过的词带 `To review`。
+3. **计数口径分清**：学科 Tab 与章节行的数字 = **清单里的词数**
+   （复习完不再是 0）；`Start review` 按钮上的数字 = **这一轮要问的词数**。
+4. 「已复习」的判定落进存档：每条记录记 `sessionReviews` 与 `lastSessionAt`，
+   引擎的标记（`source: 'learning'`）不算「复习过」。
+   旧档没有这两个字段时，从 history 里有没有非 learning 来源的条目回推。
+
+**这一版取代了 §2 里的「Mastered 折叠矩形」**：
+词条不再藏在一个需要点开的折叠块里，而是直接列出来并带标签 ——
+用户要的就是「看得见」，折叠反而是「找不到」的来源。
+
+### §3 返回交互统一
+
+**现象**：闪卡页同时有左上角浮动箭头与右上角 `Exit` 药丸；开始屏的面包屑可点。
+
+**改法**：
+
+- 模板里删掉 `#levelsExitBtn`，**页面上只剩浮动圆键一个「返回上一级」入口**；
+- 圆键在游戏进行中先弹退出确认层（复用引擎的 `#exitMask`），确认后离开这一页，
+  其余视图直接离开。确认层的「Keep going」留在本轮，「Leave」保存进度后走；
+- 开始屏的面包屑改为**纯文本**：面包屑只说明位置，离开页面只有一个入口。
+
+### §3b 章节列表的「Start screen」也撤下（用户验收后追加）
+
+**现象**：用户验收预览站时指出，章节列表（Choose a chapter）视图左上角
+同时有浮动圆箭头和引擎自己的 `Start screen` 药丸 —— 两个控件做同一件事，
+且位置相邻。「只保留一个返回入口」这条要求在章节列表上没有落实。
+
+**改法**：
+
+- 模板删掉 `#levelsBackBtn` 与它所在的 topbar，**章节列表上只剩左上角那个浮动圆键**；
+  浮动圆键仍是「返回上一级」的唯一入口（指向学科页）。
+- 引擎里对 `#levelsBackBtn` 的绑定改为空值保护（与 `#levelsExitBtn` 同款处理，
+  元素不存在时不报错）；`mountHubLinks` 里往该按钮旁边塞「Hub」链接的分支一并删除
+  —— 那是往引擎返回键旁边加第二个出口，与单一入口的要求冲突。
+- `theme-flashcards.css` 删掉 `.view .topbar{padding-left:…}` —— 那条规则本来是
+  给引擎的返回键让位，键没了，规则成了死代码。
+- 引擎自己的按钮只剩结算页的 `Chapters`（页内视图切换，文字标签）。
+  它不与箭头竞争：位置在结算页底部动作区，不是左上角。
+
+**引擎摘要**：`d8d5bebd…` → `181e7d13…`，history 写明改动与原因。
+
+### §3c Leave 的落点层级修正 + 开始屏去掉路径行（用户第二次验收后追加）
+
+**现象一**：闪卡页里点返回箭头 → 弹「Leave this chapter?」→ 点 Leave，
+**直接跳到学科页**（截图里是 Science 的 Section 列表），跳过了闪卡页内部的
+「Choose a chapter」这一级。
+
+**根因**：上一轮（§3）为了「圆键在游戏中确认后离开这一页」，给引擎的
+`openExitDialog` 加了 `after` 回调，把引擎原生的
+`confirmExit()`（存进度 + 回章节列表）改成了跳学科页。
+**引擎上游本来就没有这个回调** —— 上一轮是站点层自己加的。
+
+**改法**：
+
+- 引擎撤掉 `after` 回调与 `exitAfter` 变量，`openExitDialog()` 恢复上游形态，
+  `confirmExit()` 只做一件事：存进度并回章节列表 —— 与上游模板逐字一致。
+- `player.js` 的圆键在游戏中调 `hub.openExitDialog()`（不传回调）。
+- **落点按「页内层级」算**：轮次 → 章节列表（那一章带 `Resume`）；
+  再按一次圆键才离开这一页到学科页。弹层文案本来就写着
+  「进度会保存，之后可以继续」，对应的正是章节列表上带 `Resume` 的那一章。
+- 引擎摘要 `181e7d13…` → `76bb2354…`，history 写明改动与原因。
+
+**现象二**：闪卡开始屏「Flashcards」大标题**上方有一行小字**
+`Courses / Science / Section 1`（截图 2），要求删掉，且
+**后续导入的新闪卡也不能有这一行**。
+
+**根因**：那行字是**站点层加的**，不是游戏资产带的 ——
+上游 skill 模板（`templates/base_levels.html`）的欢迎视图里只有
+`h1` + `__SUBJECT_LINE__`，根本没有面包屑节点。
+
+**改法**：
+
+- 模板删掉 `<nav id="gameCrumbs">`，`player.js` 删掉填它的整段代码，
+  `theme-flashcards.css` 删掉已成死代码的 `.crumbs-game` 规则。
+- **后续导入的新闪卡不会有这一行**：模板与 `player.js` 都是站点层的共用文件，
+  站点壳只渲染一次 `flashcards.html`，题库以 JSON 进来，
+  新题库不会自带任何路径行。
+
+### 涉及文件
+
+| 文件 | 改动 |
+|---|---|
+| `assets/js/engine.js` | 续学导航栈、Play again 起点、退出弹层回调、空值保护、对外暴露 `saveProgress` / `openExitDialog`；**撤掉 `after` 回调恢复上游语义** |
+| `assets/js/player.js` | 进度改为委托引擎写（单一写者）；面包屑去链接；浮动返回键接退出弹层；**删掉路径行生成代码** |
+| `assets/js/review-session.js` | 轮次结束清 `lh-session:` 快照 |
+| `assets/js/review-store.js` | 掌握判定、`masteredAt` 保留、`sessionReviews` 记录「复习过」、历史条目标来源、分组与计数口径、队列点名 |
+| `assets/js/review.js` | 学科页永远显示章节行；章节清单改两栏；每词带状态标签；待复习计数改为队列长度 |
+| `assets/css/review.css` | 删失效箭头规则与折叠矩形；新增词条状态标签样式 |
+| `assets/css/theme-flashcards.css` | 面包屑配色（`crumb-text`）、注释同步；删死代码 `.view .topbar` 偏移；**删死代码 `.crumbs-game`** |
+| `templates/flashcards.html` | 删 `#levelsExitBtn`；删 `#levelsBackBtn` 与其 topbar；**删 `#gameCrumbs` 路径行** |
+| `tools/game-baseline.json` | 引擎摘要 `59d1293e…` → `d8d5bebd…` → `181e7d13…` → `76bb2354…`，history 写明改动与原因 |
+| `tools/verify_v22_interactions.js` | **新增**：本轮三项需求专项断言；**加 Leave 落点与「标题上方无元素」判据** |
+| `tools/verify_v22_negatives.py` | **新增**：缺陷注入反向验证（**12 组**） |
+
+### 验收结果
+
+| 校验 | 结果 |
+|---|---|
+| `tools/build.py` | 两站构建通过，产物 28 个文件 |
+| `tools/verify_content.py` | 128 卡逐条对账通过，storeKey 与章节数未变，站点隔离成立 |
+| `tools/verify_baseline.py` | 6 份引擎/样式副本摘要一致；引擎摘要已重算为 `76bb2354…` |
+| `tools/check_css_vars.py` | 8 个样式表的变量全部可解析 |
+| `tools/verify_v22_interactions.js`（**新增**） | **全绿** —— 覆盖三项需求 + Leave 落点 + 标题上方无元素 |
+| `tools/verify_v22_negatives.py`（**新增**） | **12 组缺陷注入全部被抓住** —— 判据可证伪 |
+| `tools/verify_browser.js` | 全绿 |
+| `tools/verify_file_mode.js` | 23 项全绿（`file://` 双击打开） |
+| `tools/verify_flashcard_back.js` | 全绿 |
+| `tools/verify_overview_progress.js` | 全绿 |
+| 文案检查 | 本轮改动文件零违规（存量违规都在 `docs/archive/` 与旧部署文档里） |
+
+**12 组缺陷注入**分别打坏了：trail 不入档、trail 不读回、轮次快照不清、
+答对不判掌握、已掌握词被重新标记后消失、章节行被空状态换掉、
+已复习栏整个不渲染、`Exit` 按钮放回页面、章节列表放回自己的返回键、
+标题上方的路径行加回来、Leave 改成跳学科页、离开本轮不再询问 ——
+每一次对应的断言都报 FAIL。
+
+**视觉复核**（截图逐张看过）：复习清单两栏（桌面 + 390px 手机，标签不溢出、
+文字自动换行）、复习完后的学科页（章节行仍在、Tab 计数不再是 0）、
+**开始屏（标题上方已无路径行）**、游戏视图（只剩左上角一个箭头）、退出确认层、
+**Leave 之后落在「Choose a chapter」且那一章带 `Resume` 标记**。
+
+> §2 里的「Mastered 折叠矩形」已被 §2b 的两栏结构取代，
+> 截图里的折叠矩形是那一版的中间状态。
+
+### 本轮未做（有意排除）
+
+- ❌ 闪卡卡面本身的「点击翻面」没有改成按钮 —— 那是引擎的核心交互，
+  上游契约如此；需求说的「开始界面」是开始屏（Start screen），它上面没有卡。
+- ❌ 复习轮次页的「点击卡片揭晓」没有删 —— 那一页有显式的 `Reveal answer` 按钮，
+  但卡片点击揭晓是复习页的既有手感，不在本次三项需求范围内。
+- ❌ 已掌握记录没有反向写回引擎的 `store.mastered` —— 引擎只写 `store.review`，
+  `store.mastered` 是旧版字段，保持只读，学生的旧存档不受影响。
+- ❌ 没有做多设备 / 跨站同步 —— `lh_review_v1:<siteId>` 仍是本机 localStorage。
+
+---
+
 ## 附录 · iter-2026-11-25-02 改动速查
 
 > 本节是本轮迭代的清单速查，供日后回溯。完整叙述见上文 iter-2026-11-25-02 条目。

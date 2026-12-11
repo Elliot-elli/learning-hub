@@ -92,9 +92,36 @@ const check = (n, ok, d) => {
     });
     return out;
   });
-  check('the engine buttons carry words, not arrows',
-    labels.levelsBackBtn === 'Start screen' && labels.levelsExitBtn === 'Exit' &&
+  check('the engine button carries a word, not an arrow',
     labels.summaryLevelsBtn === 'Chapters', JSON.stringify(labels));
+  /* The exit button is not on the page: the floating control is the one
+     way out, and a second one would promise the same thing twice. */
+  check('the engine exit button is not on the page',
+    labels.levelsExitBtn === null, JSON.stringify(labels));
+  /* The chapter list sits next to the floating control, so it carries no
+     way back of its own. */
+  check('the chapter list has no way back of its own',
+    labels.levelsBackBtn === null, JSON.stringify(labels));
+
+  /* The start screen carries the deck's title and nothing above it. */
+  const crumbs = await page.locator('#gameCrumbs').count();
+  check('the start screen has no path line above the title',
+    crumbs === 0, 'crumbs=' + crumbs);
+  const aboveTitle = await page.evaluate(() => {
+    var h1 = document.querySelector('#welcomeView h1');
+    if (!h1) return -1;
+    var box = h1.getBoundingClientRect();
+    var hits = [];
+    document.querySelectorAll('#welcomeView *').forEach(function (el) {
+      if (el === h1 || h1.contains(el) || el.contains(h1)) return;
+      var b = el.getBoundingClientRect();
+      if (b.width === 0 && b.height === 0) return;
+      if (b.bottom <= box.top + 1 && b.top >= 0) hits.push(el.className || el.tagName);
+    });
+    return hits.length;
+  });
+  check('nothing is printed above the Flashcards title',
+    aboveTitle === 0, 'elements=' + aboveTitle);
 
   const backHref = await page.locator('.game-back').getAttribute('href');
   check('the way out leads to the section above',

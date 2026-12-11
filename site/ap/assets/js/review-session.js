@@ -250,6 +250,12 @@
     actions.textContent = '';
     clearError();
 
+    /* The round is over, so its snapshot has done its job. Keeping it
+       would make the next round carry the same round id, and a term
+       answered "Got it" twice would still look like one right answer
+       -- the word would never reach the mastered list. */
+    clearSnapshot();
+
     var done = el('div', 'rs-done');
     done.appendChild(el('h2', 'rs-done-title', 'Review complete'));
     done.appendChild(el('p', 'rs-done-count', state.total + ' / ' + state.total));

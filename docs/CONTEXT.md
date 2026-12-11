@@ -28,9 +28,29 @@
    `Overview(index.html) → Courses(courses.html) → Subject(subject.html?subject=X) → Flashcards(flashcards.html?m=Y)`。
    Section 点击**直接开 Flashcards**，没有活动选择页。
 6. **返回控件一律纯图标**（箭头 SVG），不附文字；`aria-label` 留给读屏。
-   （2026-11-27 修订：闪卡页的**页面级**返回只有一个箭头；引擎自己的三个
-   页内视图切换按钮改为文字标签 `Start screen` / `Exit` / `Chapters`，
+   （2026-11-27 修订：闪卡页的**页面级**返回只有一个箭头；引擎自己的页内
+   视图切换按钮改为文字标签 `Start screen` / `Chapters`，
    避免页面上出现两个含义不同的返回箭头。站外页面的返回键仍是纯图标。）
+   （2026-12-11 再修订：**引擎的 `Exit` 按钮已从闪卡页模板里删掉** ——
+   页面上只剩浮动圆键这一个「返回上一级」入口。圆键在游戏进行中会先弹
+   退出确认层（复用引擎的 `#exitMask`，确认后离开这一页），其余视图直接离开；
+   开始屏的面包屑改为**纯文本**，不再有链接 —— 面包屑只说明位置，
+   下页面只有一个离开的入口。）
+   （2026-12-11 三修订：**章节列表的 `Start screen` 键也已删掉** ——
+   上一条只删了游戏页右上角的 `Exit`，章节列表左上角还剩引擎自己的
+   `levelsBackBtn`（站点层显示为 `Start screen` 文字药丸），与浮动圆键
+   位置相邻、做同一件事。现在**闪卡页任何视图都只有浮动圆键一个返回控件**；
+   引擎自己的按钮只剩结算页的 `Chapters`（页内视图切换，位于底部动作区）。
+   → 结论按视图查，别按整页查：**返回控件的个数是「每个视图」一个，
+   不是「每页」一个**。）
+   （2026-12-11 四修订：**圆键在游戏中确认离开后，回闪卡页内的章节列表，
+   不再跳到学科页** —— 上一条写的「确认后离开这一页」是错的：引擎的
+   `confirmExit()` 原生就是「存进度 + 回章节列表」，上一轮给它加了
+   `after` 回调把它改成跳学科页，于是 Leave 越过了章节列表这一级。
+   弹层文案写着「进度会保存，之后可以继续」，对应的落点正是章节列表上
+   带 `Resume` 标记的那一章。→ **离开的落点按「页内层级」算，
+   不是按「页面上级」算**：轮次 → 章节列表；再按一次圆键才离开这一页。
+   引擎的 `openExitDialog` 已恢复成上游形态（不接受回调）。）
 7. **Review 是独立路径**（2026-11-26 重构）：
 8. **卡面朝向：两条路径不同向**（2026-11-26 定稿）——
    闪卡页**保持原样**（正面释义、背面术语，引擎字节未动）；
@@ -46,6 +66,29 @@
    记录里带 `known` 数）。站点据此派生卡片级完成数，读引擎自己写的存档，
    不新建数据源、不改状态体系。Performance 是唯一进度面板，整体在上、
    学科细分在下，独立「Cards by subject」面板已删除。
+11. **复习清单分两栏，已复习的词永远留在页面上**（2026-12-11 定稿）——
+   章节清单按「有没有被复习过」分两栏：
+   **Not yet reviewed**（引擎标记过、还没在轮次里答过）与
+   **Reviewed**（答过的词，含已掌握的）。
+   每个词带一枚标签写明状态：`To review` / `Reviewed · Mastered` /
+   `Reviewed · Needs practice` / `Reviewed · Still learning`。
+   - **复习完一轮后章节列表不能消失**：学科页永远显示章节行；
+     待复习数为 0 时给「All reviewed」提示，而不是把整块列表换成空状态。
+   - 答对一次（`Got it`）即判掌握；记录里存 `masteredAt`，
+     之后即使被引擎重新标记、或复习时答错，也仍留在 Reviewed 栏里。
+   - 本轮内刚答错又答对的词不算掌握，等下一轮。
+   - 计数口径：**学科 Tab 与章节行的数字 = 清单里的词数**；
+     `Start review` 按钮上的数字 = 这一轮要问的词数。两者不是一回事。
+12. **闪卡开始屏只有标题，没有路径行**（2026-12-11 定稿）——
+    「Flashcards」大标题上方不再有 `Courses / Science / Section 1` 这行小字。
+    - 理由：那行字只说明位置，而页面上唯一的离开入口是左上角浮动圆键；
+      标题上方留一行路径，会让人以为那才是「自己在哪」的提示。
+    - **这行字是站点层加的，不是游戏资产带的**：上游 skill 模板
+      （`templates/base_levels.html`）的欢迎视图里只有 `h1` + `__SUBJECT_LINE__`，
+      没有面包屑节点。删掉 `templates/flashcards.html` 的 `#gameCrumbs`
+      与 `assets/js/player.js` 里填它的代码即可，
+      **后续导入的新闪卡不会自带这一行**（模板与 player.js 都是站点层的共用文件）。
+    - `theme-flashcards.css` 里的 `.crumbs-game` 规则同步删掉（已成死代码）。
 
 ---
 
@@ -53,7 +96,7 @@
 
 ```
 content/     唯一真源：sites/*.json（站点配置）+ modules/*.json（题库）
-assets/      共享前端：css/ + js/（engine.js 是游戏资产，字节不改）
+assets/      共享前端：css/ + js/（engine.js 是游戏资产，改动须重算 sha256 并写进基线 history）
 templates/   页面模板
 tools/       构建与校验脚本
       ↓ python tools/build.py
@@ -76,8 +119,10 @@ dist/ad/     自包含部署单元（独立上传）
 引擎在执行时同步读 `window.AP_MODULES`，改成 fetch 会改变绑定时机，
 导致学生已有存档失联，且 `file://` 下 fetch 被 CORS 拦。
 
-**为什么引擎字节不改**：引擎与闪卡样式由游戏生成技能产出，整合层不得改动。
-sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对。
+**为什么引擎原则上不改**：引擎与闪卡样式由游戏生成技能产出，整合层不得改动。
+sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
+真要改（上游技能本身已修好的问题，例如续学导航栈），就重算摘要，
+并在基线 `history` 里写清改了什么、为什么 —— 2026-12-11 那次就是这么做的。
 
 ---
 
@@ -99,9 +144,11 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对。
 | 闪卡页 | 释义 `definition` | 术语 `term`（翻面才看到） |
 | 复习轮次 | 术语 `term` | 释义 `definition`（`Reveal answer` 后） |
 
-- 闪卡页保持产品原样：`engine.js` 与 `theme-flashcards.css` **字节未动**
-  （摘要 `59d1293e…`，与朝向试验之前完全一致）。曾试过把闪卡改成正面术语，
-  已整体回滚 —— `TERM_FRONT` 常量与 `body.term-front` 覆盖块都已不存在。
+- 闪卡页保持产品原样：卡面朝向**未动**（`TERM_FRONT` 常量与 `body.term-front`
+  覆盖块都已不存在，2026-11-26 的朝向试验已整体回滚）。
+  `theme-flashcards.css` 2026-12-11 只改了面包屑配色与注释；
+  `engine.js` 2026-12-11 补了续学导航栈（上游技能同源实现），
+  摘要由 `59d1293e…` 变为 `d8d5bebd…`，改动逐条记在基线 `history` 里。
 - 复习轮次不依赖引擎朝向：它读 `review-store.js` 的 `definition(term)`，
   自己决定「正面术语、揭晓释义」，与闪卡页各自独立。
 - ⚠️ 两条路径**方向相反**，改一侧不会影响另一侧，但也不要指望它们一起变。
@@ -146,7 +193,7 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对。
 | Review 学科入口 | → Overview | 空 | Review |
 | Review 清单 | → 该学科的 Review 页 | `Review / <学科>` | Review |
 | Review Session | → 该 Section 的 Review 清单 | —（独立版面） | — |
-| Flashcards | ← 学科页（浮动的圆键） | `Courses / <学科> / <章节>` | — |
+| Flashcards | ← 学科页（浮动的圆键；游戏中先弹确认层） | `Courses / <学科> / <章节>`（纯文本，不可点） | — |
 
 Courses 是它自己这一块的顶层，**没有返回 Overview 的路径** —— 只能靠侧栏离开。
 
@@ -189,6 +236,7 @@ export NODE_PATH=C:/Users/EDY/.workbuddy/binaries/node/workspace/node_modules
 "$PY" tools/check_css_vars.py              # CSS 变量全部可解析
 "$PY" "C:/Users/EDY/.workbuddy/skills/stop-waffling-skills/scripts/check_copy.py" . --severity P0,P1,P2
 node tools/verify_browser.js               # 浏览器实测（106 项）
+node tools/verify_v22_interactions.js      # 本轮三项需求专项（60 项）
 node tools/verify_file_mode.js             # file:// 双击打开（13 项）
 node tools/shots.js                        # 截图 → shots/
 ```
@@ -224,6 +272,49 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
 8. **面包屑分隔符与链接同色 = 视觉上消失** —— 用中间色 + 明确间距。
 9. **文案校验器不扫 `dist/`**（`DEFAULT_EXCLUDE` 含 `dist/**`，改 toml 也无效）。
    → 模板被扫 = 产物文案被扫；产物是模板编译出来的。
+10. **同一份存档不能有两个写者** —— `player.js` 曾自己写 `store.progress`，
+    它写的记录没有 trail，把引擎写的导航栈冲掉 → Resume 后「返回上一张」仍失效。
+    → 进度只由引擎写，页面外壳调用引擎的 `saveProgress`。
+11. **续学的导航栈必须入档** —— 不存 trail，Resume 后栈里只有一条，
+    `prevBtn` 恒 disabled，看起来像「点了没反应」。
+    → `saveProgress` 写 `packTrail(trail)`，`restoreProgress` 读回并把末条改写成当前状态。
+12. **快照不清理 = 轮次 id 复用** —— 复习轮次结束后 `lh-session:` 快照没清，
+    下一轮沿用同一个 `roundId`，`consecutiveCorrect` 永不递增，词永远进不了已掌握。
+    → 轮次结束就清快照。
+13. **历史条目没有来源 ≠ 就是复习记录** —— 引擎把旧标记折叠进存档时也会写历史条目，
+    不标来源就会被当成「复习过」，词提前混进已复习栏。
+    → `pushHistory` 必须带 `source`（`session` / `learning`）；
+    旧档没有这个字段的，按复习记录回推。
+14. **「只有一个返回入口」要按视图查，不是按整页查** —— 删掉游戏页右上角的 `Exit`，
+    章节列表左上角的 `levelsBackBtn`（显示为 `Start screen`）却还在，两键相邻做同一件事。
+    → 断言要覆盖**每一个视图**：模板里删键 + 引擎绑定改空值保护
+    （元素不存在时 `$('x').addEventListener` 会抛错，整段脚本挂掉）。
+    → 引擎里凡是「往某个按钮旁边塞链接」的分支，键删了就是死代码，要一并删。
+15. **离开的落点按「页内层级」算，不按「页面上级」算** —— 引擎的
+    `confirmExit()` 原生是「存进度 + 回章节列表」，站点层给它加 `after` 回调
+    改成跳学科页，Leave 就越过了章节列表这一级。
+    → 弹层文案是落点的线索：「进度会保存，之后可以继续」对应的就是
+    章节列表上带 `Resume` 标记的那一章。
+    → 判据要查**视图状态**（`#levelsView` 是否 active）+ **URL 仍是闪卡页**，
+      只查「跳到学科页了没有」会漏掉「停在别的视图」这一类。
+16. **缺陷注入打空 = 判据形同虚设** —— 注入点写在一个已经不接受的参数上
+    （给 `openExitDialog(after)` 传回调，而引擎已恢复成不接受回调的形态），
+    改动毫无作用，缺陷注入却报「检查没抓住」。
+    → 注入前先确认**被改的那行代码仍然存在且真的会改变行为**；
+      注入后必须看到**目标断言报 FAIL**，而不是只看到脚本整体 FAIL。
+      → 判据本身有效 ≠ 注入有效，两者要分别验。
+17. **判据不能依赖「页面还活着」** —— 注入的缺陷让页面崩了（URL 变成
+    `chrome-error://chromewebdata/`），`waitForSelector` 抛异常把整个脚本中断，
+    断言**根本没机会运行**，缺陷注入因此报「检查没抓住」。
+    → 等待要 `.catch(() => {})`，让判据在页面坏掉时也能报出来。
+    → 注入用的跳转路径必须是**真实存在的页面**（`../subject.html` 相对
+    `site/ap/` 解析成了不存在的 `site/subject.html`，页面直接崩）。
+18. **`git checkout <file>` 会连未提交的正式改动一起还原** —— 用来撤掉一次
+    临时注入时，把同文件里已经写好的引擎修复也撤了（摘要从 `76bb2354…`
+    退回 `e4d20868…`）。
+    → 撤临时改动用**文件内备份**（先 `cp` 一份再改），不用 `git checkout`；
+      已提交的改动要还原才用 `git checkout`。
+    → 撤完必须**重算 sha256 与基线比对**，摘要对不上就是撤错了。
 
 ---
 

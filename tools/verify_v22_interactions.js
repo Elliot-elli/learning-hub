@@ -158,15 +158,29 @@ const reviewGroups = (page) => page.evaluate(() => {
     });
     check(site + ': there is one arrow on the page', arrowCount === 1, 'arrows=' + arrowCount);
 
-    /* The start screen says where the learner is, and offers no other
-       way off the page: the trail is plain text. */
+    /* The start screen carries the deck's title and nothing above it.
+       A path line there says where the learner is, but the one control
+       that leaves the page is the floating arrow. */
     const crumbLinks = await page.locator('#gameCrumbs a').count();
-    const crumbText = await page.locator('#gameCrumbs span').allTextContents();
-    check(site + ': the start screen has no clickable level in its trail',
-      crumbLinks === 0, 'links=' + crumbLinks);
-    check(site + ': the start screen still says where the learner is',
-      crumbText.filter((t) => t.trim() && t.trim() !== '/').length === 3,
-      crumbText.join('/'));
+    const crumbNodes = await page.locator('#gameCrumbs').count();
+    check(site + ': the start screen has no path line at all',
+      crumbLinks === 0 && crumbNodes === 0,
+      'links=' + crumbLinks + ' nodes=' + crumbNodes);
+    const aboveTitle = await page.evaluate(() => {
+      var h1 = document.querySelector('#welcomeView h1');
+      if (!h1) return -1;
+      var box = h1.getBoundingClientRect();
+      var hits = [];
+      document.querySelectorAll('#welcomeView *').forEach(function (el) {
+        if (el === h1 || h1.contains(el) || el.contains(h1)) return;
+        var b = el.getBoundingClientRect();
+        if (b.width === 0 && b.height === 0) return;
+        if (b.bottom <= box.top + 1 && b.top >= 0) hits.push(el.className || el.tagName);
+      });
+      return hits.length;
+    });
+    check(site + ': nothing is printed above the Flashcards title',
+      aboveTitle === 0, 'elements=' + aboveTitle);
 
     /* The card area is not a control on the start screen. */
     check(site + ': the start screen shows no card to click',
@@ -228,6 +242,39 @@ const reviewGroups = (page) => page.evaluate(() => {
       await page.waitForTimeout(300);
       await page.locator('#exitConfirmBtn').click();
     }
+
+    /* Leaving the round lands on the deck's own level above it: the
+       chapter list, still on the flashcards page. It must not jump out
+       to the subject page, which is a level further up.
+
+       The wait must not throw: if the page broke on the way, the
+       checks below still have to run and report it. A thrown wait
+       would end the run before the verdict is written down. */
+    await page.waitForSelector('.level-btn', { timeout: 8000 }).catch(() => {});
+    const afterLeave = await page.evaluate(() => ({
+      url: location.pathname + location.search,
+      levelsActive: !!(document.querySelector('#levelsView') &&
+        document.querySelector('#levelsView').classList.contains('active')),
+      gameActive: !!(document.querySelector('#gameView') &&
+        document.querySelector('#gameView').classList.contains('active')),
+      chapters: document.querySelectorAll('.level-btn').length
+    }));
+    check(site + ': leaving a round stays on the flashcards page',
+      /flashcards\.html/.test(afterLeave.url), afterLeave.url);
+    check(site + ': leaving a round lands on the chapter list',
+      afterLeave.levelsActive === true && afterLeave.gameActive === false &&
+      afterLeave.chapters > 0,
+      JSON.stringify(afterLeave));
+
+    /* The chapter the learner left carries a Resume mark, so the round
+       can be picked up again from here. */
+    const resumeMark = await page.locator('.level-btn .level-resume').count();
+    check(site + ': the round left behind is marked resumable',
+      resumeMark >= 1, 'marks=' + resumeMark);
+
+    /* And from the chapter list the way out leads to the subject page
+       above the deck. */
+    await page.locator('.game-back').click();
     await page.waitForSelector('.section-row', { timeout: 8000 });
     check(site + ': the way out lands on the subject page',
       /subject=/.test(page.url()), page.url());

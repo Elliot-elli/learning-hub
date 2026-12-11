@@ -185,18 +185,30 @@ async function testSite(browser, site, expectedSubjects) {
   check(site + ': a section links straight to flashcards',
     /^flashcards\.html\?m=/.test(sectionHref || ''), sectionHref || '');
 
-  /* ---- the flashcards page opens with a breadcrumb and a way back ---- */
+  /* ---- the flashcards page opens with a way back ---- */
   await page.locator('.section-row a.icon-cta').first().click();
   await page.waitForSelector('#startBtn');
-  const gameCrumb = await page.locator('#gameCrumbs span').allTextContents();
-  check(site + ': flashcards page shows the full trail',
-    gameCrumb.filter((t) => t.trim() && t.trim() !== '/').length === 3,
-    gameCrumb.join('/'));
-  /* The trail says where the learner is; it is not a way off the page.
-     Every level of it used to be a link, which put a second route out
-     next to the one control that is meant to be it. */
-  check(site + ': the trail on the start screen is plain text',
-    (await page.locator('#gameCrumbs a').count()) === 0);
+  /* The start screen carries the deck's own title and nothing above
+     it: a path line above the title says where the learner is, but the
+     one control that leaves the page is the floating arrow. */
+  const crumbs = await page.locator('#gameCrumbs').count();
+  check(site + ': the start screen has no path line above the title',
+    crumbs === 0, 'crumbs=' + crumbs);
+  const aboveTitle = await page.evaluate(() => {
+    var h1 = document.querySelector('#welcomeView h1');
+    if (!h1) return -1;
+    var box = h1.getBoundingClientRect();
+    var hits = [];
+    document.querySelectorAll('#welcomeView *').forEach(function (el) {
+      if (el === h1 || h1.contains(el) || el.contains(h1)) return;
+      var b = el.getBoundingClientRect();
+      if (b.width === 0 && b.height === 0) return;
+      if (b.bottom <= box.top + 1 && b.top >= 0) hits.push(el.className || el.tagName);
+    });
+    return hits.length;
+  });
+  check(site + ': nothing is printed above the Flashcards title',
+    aboveTitle === 0, 'elements=' + aboveTitle);
   check(site + ': the flashcards page has a back control',
     (await page.locator('.game-back').count()) === 1);
   check(site + ': the flashcards back control shows no text',
@@ -306,11 +318,26 @@ async function testSite(browser, site, expectedSubjects) {
     await page.evaluate(() =>
       document.querySelector('#gameView').classList.contains('active')));
 
-  /* Leaving for real lands on the subject page. */
+  /* Leaving for real lands on the deck's own level above the round --
+     the chapter list, still on the flashcards page. Jumping out to the
+     subject page would skip a level. */
   await page.locator('.game-back').click();
   await page.waitForTimeout(300);
   await page.locator('#exitConfirmBtn').click();
-  await page.waitForSelector('.section-row', { timeout: 8000 });
+  await page.waitForSelector('.level-btn', { timeout: 8000 }).catch(() => {});
+  const afterLeave = await page.evaluate(() => ({
+    url: location.pathname + location.search,
+    levelsActive: !!(document.querySelector('#levelsView') &&
+      document.querySelector('#levelsView').classList.contains('active'))
+  }));
+  check(site + ': leaving a round stays on the flashcards page',
+    /flashcards\.html/.test(afterLeave.url), afterLeave.url);
+  check(site + ': leaving a round lands on the chapter list',
+    afterLeave.levelsActive === true, JSON.stringify(afterLeave));
+
+  /* And the way out of the chapter list leads to the subject page. */
+  await page.locator('.game-back').click();
+  await page.waitForSelector('.section-row', { timeout: 8000 }).catch(() => {});
   check(site + ': the way out leads back to the subject page',
     /subject=/.test(page.url()), page.url());
 

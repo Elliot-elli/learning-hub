@@ -127,7 +127,7 @@ const check = (n, ok, d) => {
 
     /* Leave the page the way a learner does: through the back control.
        A round in progress asks first, so the question is answered
-       before the page goes. */
+       before the round is left. */
     await page.locator('.game-back').click();
     await page.waitForTimeout(300);
     const asked = await page.evaluate(() => {
@@ -136,7 +136,24 @@ const check = (n, ok, d) => {
     });
     check(site + ': leaving a round in progress asks first', asked);
     await page.locator('#exitConfirmBtn').click();
-    await page.waitForSelector('.section-row');
+
+    /* Leaving the round lands on the deck's own level above it -- the
+       chapter list, still on the flashcards page. Jumping out to the
+       subject page would skip a level.
+
+       The wait must not throw: a page that broke on the way still has
+       to reach the checks below and report it. */
+    await page.waitForSelector('.level-btn', { timeout: 8000 }).catch(() => {});
+    const where = await page.evaluate(() => ({
+      url: location.pathname + location.search,
+      levelsActive: !!(document.querySelector('#levelsView') &&
+        document.querySelector('#levelsView').classList.contains('active'))
+    }));
+    check(site + ': leaving a round stays on the flashcards page',
+      /flashcards\.html/.test(where.url), where.url);
+    check(site + ': leaving a round lands on the chapter list',
+      where.levelsActive === true, JSON.stringify(where));
+
     const afterLeave = await page.evaluate((key) => {
       var raw = JSON.parse(localStorage.getItem(key) || '{}');
       return { progress: raw.progress, review: raw.review };

@@ -101,16 +101,24 @@ CASES = [
         'expect': 'chapter list has no way back of its own',
     },
     {
-        'name': 'the trail on the start screen becomes a link again',
-        'file': 'assets/js/player.js',
-        'old': "      node.className = index === trail.length - 1 ? 'crumb-current' : 'crumb-text';\n",
-        'new': ("      node.className = index === trail.length - 1 ? 'crumb-current' : 'crumb-text';\n"
-                '      if (index < trail.length - 1) {\n'
-                '        node = document.createElement(\'a\');\n'
-                '        node.className = \'crumb-link\';\n'
-                '        node.href = \'courses.html\';\n'
-                '      }\n'),
-        'expect': 'start screen has no clickable level in its trail',
+        'name': 'the path line above the title comes back',
+        'file': 'templates/flashcards.html',
+        'old': '      <div class="welcome-copy">\n        <h1>Flashcards</h1>\n',
+        'new': ('      <div class="welcome-copy">\n'
+                '        <nav class="crumbs crumbs-game" id="gameCrumbs" aria-label="Breadcrumb">\n'
+                '          <span class="crumb-text">Courses</span>\n'
+                '        </nav>\n'
+                '        <h1>Flashcards</h1>\n'),
+        'expect': 'start screen has no path line at all',
+    },
+    {
+        'name': 'leaving a round jumps out to the page above the deck',
+        'file': 'assets/js/engine.js',
+        'old': '    state.phase = phase.LEVELS;\n    openLevels();\n  }\n',
+        'new': ('    state.phase = phase.LEVELS;\n'
+                "    location.href = 'subject.html?subject=science';\n"
+                '  }\n'),
+        'expect': 'leaving a round lands on the chapter list',
     },
     {
         'name': 'leaving a round no longer asks first',

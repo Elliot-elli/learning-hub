@@ -49,29 +49,6 @@
 .exit-confirm{background:var(--brand)}
 .exit-confirm:hover{background:var(--brand-deep)}
 
-/* ---------- breadcrumb on the welcome screen ----------
-   The engine centres the welcome copy, so the trail sits above the title
-   as part of that column rather than floating over the card. The
-   separator needs a lighter tone and real spacing, otherwise it shares
-   the colour of the links and reads as one run of text.
-
-   The trail is plain text: it says where the learner is, and the
-   floating control is the single way off this page. A link in the
-   trail would be a second route out, sitting next to the one control
-   that is meant to be it. */
-.crumbs-game{
-  margin-bottom:22px;
-  justify-content:center;
-  gap:7px;
-  font-size:.76rem;
-}
-.crumbs-game .crumb-text{color:var(--muted);font-weight:600}
-.crumbs-game .crumb-current{color:var(--ink);font-weight:700}
-/* The separator has to read at its real size, not only when magnified.
-   A tone between the link and the background keeps the path legible
-   without competing with the words. */
-.crumbs-game .crumb-sep{color:#9DB3C0;font-weight:700}
-
 /* ---------- back controls ----------
    There is one way out of the page, and it is the floating arrow: it
    stays in the same corner in every view, so its place never shifts
@@ -98,7 +75,6 @@
 .view:not(.active){visibility:hidden}
 
 @media (max-width:760px){
-  .crumbs-game{margin-bottom:16px}
   .game-back{top:12px;left:14px;width:32px;height:32px}
   .game-back svg{width:15px;height:15px}
 }

@@ -1,9 +1,9 @@
 /* Flashcard player bootstrap.
  *
  * The engine reads window.AP_MODULES and renders the game. This script
- * fills in the page title, the subject line, the breadcrumb and the way
- * back to the subject page. It runs after engine.js so the engine's own
- * navigation links can be retargeted.
+ * fills in the page title, the subject line and the way back to the
+ * subject page. It runs after engine.js so the engine's own navigation
+ * links can be retargeted.
  *
  * The engine injects a text link in every view. Those links would sit
  * right next to the engine's own back button in three of the views, so
@@ -12,10 +12,10 @@
  * place in every view.
  *
  * That floating control is the one way out of the page, and it always
- * leads to the parent level: the subject page, at the section this deck
- * belongs to. The engine's own buttons move between the views inside
- * the game, so they carry words rather than an arrow -- an arrow on
- * this page means one thing only, and that is leaving the page.
+ * leads to the parent level: the subject page, at the section this
+ * deck belongs to. The engine's own buttons move between the views
+ * inside the game, so they carry words rather than an arrow -- an arrow
+ * on this page means one thing only, and that is leaving the page.
  *
  * The engine's own exit button is not on the page: there is one way
  * out, not two. Leaving a round in progress still asks first, because
@@ -54,37 +54,6 @@
     ? 'subject.html?subject=' + encodeURIComponent(owner.subject.id) +
       '&section=' + encodeURIComponent(owner.section.id)
     : 'index.html';
-
-  /* ---------- breadcrumb ----------
-     The trail on the start screen says where the learner is; it is not
-     a way out. Every level of it used to be a link, which put a second
-     route off the page next to the one control that is meant to leave
-     it. The path is plain text now, and the floating control is the
-     single way back. */
-  var crumbsEl = document.getElementById('gameCrumbs');
-  if (crumbsEl) {
-    var trail = [];
-    if (owner) {
-      trail.push('Courses');
-      trail.push(owner.subject.title);
-      trail.push(owner.section.title);
-    } else {
-      trail.push('Courses');
-      trail.push('Flashcards');
-    }
-    trail.forEach(function (label, index) {
-      if (index > 0) {
-        var sep = document.createElement('span');
-        sep.className = 'crumb-sep';
-        sep.textContent = '/';
-        crumbsEl.appendChild(sep);
-      }
-      var node = document.createElement('span');
-      node.className = index === trail.length - 1 ? 'crumb-current' : 'crumb-text';
-      node.textContent = label;
-      crumbsEl.appendChild(node);
-    });
-  }
 
   /* ---------- engine navigation links ----------
      The engine points these at the site root and labels them in text.
@@ -129,8 +98,10 @@
   /* ---------- floating back control ----------
      It carries the way out of the game in every view, in one place.
      A round in progress is worth a question first, so the control
-     opens the engine's exit dialog and only leaves the page once the
-     learner confirms it. */
+     opens the engine's exit dialog. Confirming it lands on the deck's
+     own level above the round -- the chapter list -- where the round
+     is waiting with a Resume mark on it. The next press of the same
+     control leaves the page. */
   var back = document.createElement('a');
   back.className = 'game-back';
   back.href = subjectHref;
@@ -144,7 +115,10 @@
     var hub = window.LearningHub && window.LearningHub.modules[moduleId];
     var playing = hub && hub.state && hub.state.phase === 'playing';
     if (playing && typeof hub.openExitDialog === 'function') {
-      hub.openExitDialog(function () { location.href = subjectHref; });
+      /* The dialog's own wording promises that the round is kept and
+         can be continued later. That means the chapter list, where
+         the round carries a Resume mark -- not the page above it. */
+      hub.openExitDialog();
       return;
     }
     location.href = subjectHref;

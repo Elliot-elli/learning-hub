@@ -1,7 +1,7 @@
 {
   "note": "游戏资产基线：这些文件由游戏生成技能产出，学习站整合不得改动。改一个就重算 sha256 并说明原因。",
   "files": {
-    "assets/js/engine.js": "181e7d135cc5da98a818a9015be22d9eba67af9f95f21a406415ca1bc61cf4ba",
+    "assets/js/engine.js": "76bb2354b1c3a32164e15b6e79d9af142811e389c04ec54363b389fbc39091e8",
     "assets/css/flashcards.css": "33dc9a2644103ed70c1c42bc59d208d2a0d1a040638b4b59e60571ddfde39df3"
   },
   "history": [
@@ -34,6 +34,12 @@
       "changed": "2026-12-11",
       "reason": "章节列表的返回键从页面上撤下（与上一条同批）：站点要求「返回上层只有一个入口」，章节列表左上角原本同时有浮动圆箭头与引擎自己的 levelsBackBtn（站点层把它改成 Start screen 文字药丸），两个控件做同一件事。模板删掉该按钮后，引擎里对它的绑定改为空值保护（与 levelsExitBtn 同款处理，元素不存在时不报错），mountHubLinks 里往该按钮旁边塞「Hub」链接的分支一并删除（那个分支是往引擎返回键旁边加第二个出口，与单一入口的要求冲突）。翻卡逻辑、队列算法、进度存档、章节编号、storeKey 未动；flashcards.css 未动。",
       "digest": "181e7d135cc5da98a818a9015be22d9eba67af9f95f21a406415ca1bc61cf4ba"
+    },
+    {
+      "file": "assets/js/engine.js",
+      "changed": "2026-12-11",
+      "reason": "退出确认弹层恢复上游语义（与上一条同批）：上一批为了让浮动返回键在确认后离开整页，给 openExitDialog 加了 after 回调，把引擎原生的「离开本轮 → 回章节列表」改成了「跳到学科页」，于是 Leave 越过了章节列表这一级。用户验收时报的就是这个层级跳错。此批撤掉 after 回调与 exitAfter 变量，confirmExit() 重新只做一件事：存进度并回到章节列表 —— 与上游模板逐字一致。弹层文案本身也写着「进度会保存，之后可以继续」，对应的落点正是章节列表上带 Resume 标记的那一章。翻卡逻辑、队列算法、进度存档、章节编号、storeKey 未动；flashcards.css 未动。",
+      "digest": "76bb2354b1c3a32164e15b6e79d9af142811e389c04ec54363b389fbc39091e8"
     }
   ]
 }

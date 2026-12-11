@@ -748,21 +748,58 @@ CSS 里那条下箭头规则（`.review-mastered summary .review-group-head::aft
 
 **引擎摘要**：`d8d5bebd…` → `181e7d13…`，history 写明改动与原因。
 
+### §3c Leave 的落点层级修正 + 开始屏去掉路径行（用户第二次验收后追加）
+
+**现象一**：闪卡页里点返回箭头 → 弹「Leave this chapter?」→ 点 Leave，
+**直接跳到学科页**（截图里是 Science 的 Section 列表），跳过了闪卡页内部的
+「Choose a chapter」这一级。
+
+**根因**：上一轮（§3）为了「圆键在游戏中确认后离开这一页」，给引擎的
+`openExitDialog` 加了 `after` 回调，把引擎原生的
+`confirmExit()`（存进度 + 回章节列表）改成了跳学科页。
+**引擎上游本来就没有这个回调** —— 上一轮是站点层自己加的。
+
+**改法**：
+
+- 引擎撤掉 `after` 回调与 `exitAfter` 变量，`openExitDialog()` 恢复上游形态，
+  `confirmExit()` 只做一件事：存进度并回章节列表 —— 与上游模板逐字一致。
+- `player.js` 的圆键在游戏中调 `hub.openExitDialog()`（不传回调）。
+- **落点按「页内层级」算**：轮次 → 章节列表（那一章带 `Resume`）；
+  再按一次圆键才离开这一页到学科页。弹层文案本来就写着
+  「进度会保存，之后可以继续」，对应的正是章节列表上带 `Resume` 的那一章。
+- 引擎摘要 `181e7d13…` → `76bb2354…`，history 写明改动与原因。
+
+**现象二**：闪卡开始屏「Flashcards」大标题**上方有一行小字**
+`Courses / Science / Section 1`（截图 2），要求删掉，且
+**后续导入的新闪卡也不能有这一行**。
+
+**根因**：那行字是**站点层加的**，不是游戏资产带的 ——
+上游 skill 模板（`templates/base_levels.html`）的欢迎视图里只有
+`h1` + `__SUBJECT_LINE__`，根本没有面包屑节点。
+
+**改法**：
+
+- 模板删掉 `<nav id="gameCrumbs">`，`player.js` 删掉填它的整段代码，
+  `theme-flashcards.css` 删掉已成死代码的 `.crumbs-game` 规则。
+- **后续导入的新闪卡不会有这一行**：模板与 `player.js` 都是站点层的共用文件，
+  站点壳只渲染一次 `flashcards.html`，题库以 JSON 进来，
+  新题库不会自带任何路径行。
+
 ### 涉及文件
 
 | 文件 | 改动 |
 |---|---|
-| `assets/js/engine.js` | 续学导航栈、Play again 起点、退出弹层回调、空值保护、对外暴露 `saveProgress` / `openExitDialog` |
-| `assets/js/player.js` | 进度改为委托引擎写（单一写者）；面包屑去链接；浮动返回键接退出弹层 |
+| `assets/js/engine.js` | 续学导航栈、Play again 起点、退出弹层回调、空值保护、对外暴露 `saveProgress` / `openExitDialog`；**撤掉 `after` 回调恢复上游语义** |
+| `assets/js/player.js` | 进度改为委托引擎写（单一写者）；面包屑去链接；浮动返回键接退出弹层；**删掉路径行生成代码** |
 | `assets/js/review-session.js` | 轮次结束清 `lh-session:` 快照 |
 | `assets/js/review-store.js` | 掌握判定、`masteredAt` 保留、`sessionReviews` 记录「复习过」、历史条目标来源、分组与计数口径、队列点名 |
 | `assets/js/review.js` | 学科页永远显示章节行；章节清单改两栏；每词带状态标签；待复习计数改为队列长度 |
 | `assets/css/review.css` | 删失效箭头规则与折叠矩形；新增词条状态标签样式 |
-| `assets/css/theme-flashcards.css` | 面包屑配色（`crumb-text`）、注释同步；删死代码 `.view .topbar` 偏移 |
-| `templates/flashcards.html` | 删 `#levelsExitBtn`；删 `#levelsBackBtn` 与其 topbar |
-| `tools/game-baseline.json` | 引擎摘要 `59d1293e…` → `d8d5bebd…` → `181e7d13…`，history 写明改动与原因 |
-| `tools/verify_v22_interactions.js` | **新增**：本轮三项需求专项断言 |
-| `tools/verify_v22_negatives.py` | **新增**：缺陷注入反向验证 |
+| `assets/css/theme-flashcards.css` | 面包屑配色（`crumb-text`）、注释同步；删死代码 `.view .topbar` 偏移；**删死代码 `.crumbs-game`** |
+| `templates/flashcards.html` | 删 `#levelsExitBtn`；删 `#levelsBackBtn` 与其 topbar；**删 `#gameCrumbs` 路径行** |
+| `tools/game-baseline.json` | 引擎摘要 `59d1293e…` → `d8d5bebd…` → `181e7d13…` → `76bb2354…`，history 写明改动与原因 |
+| `tools/verify_v22_interactions.js` | **新增**：本轮三项需求专项断言；**加 Leave 落点与「标题上方无元素」判据** |
+| `tools/verify_v22_negatives.py` | **新增**：缺陷注入反向验证（**12 组**） |
 
 ### 验收结果
 
@@ -770,24 +807,26 @@ CSS 里那条下箭头规则（`.review-mastered summary .review-group-head::aft
 |---|---|
 | `tools/build.py` | 两站构建通过，产物 28 个文件 |
 | `tools/verify_content.py` | 128 卡逐条对账通过，storeKey 与章节数未变，站点隔离成立 |
-| `tools/verify_baseline.py` | 6 份引擎/样式副本摘要一致；引擎摘要已重算为 `d8d5bebd…` |
+| `tools/verify_baseline.py` | 6 份引擎/样式副本摘要一致；引擎摘要已重算为 `76bb2354…` |
 | `tools/check_css_vars.py` | 8 个样式表的变量全部可解析 |
-| `tools/verify_v22_interactions.js`（**新增**） | **72 项断言全绿** —— 覆盖三项需求的每一条验收标准 |
-| `tools/verify_v22_negatives.py`（**新增**） | **10 组缺陷注入全部被抓住** —— 判据可证伪 |
-| `tools/verify_browser.js` | 208 项全绿 |
+| `tools/verify_v22_interactions.js`（**新增**） | **全绿** —— 覆盖三项需求 + Leave 落点 + 标题上方无元素 |
+| `tools/verify_v22_negatives.py`（**新增**） | **12 组缺陷注入全部被抓住** —— 判据可证伪 |
+| `tools/verify_browser.js` | 全绿 |
 | `tools/verify_file_mode.js` | 23 项全绿（`file://` 双击打开） |
-| `tools/verify_flashcard_back.js` | 41 项全绿 |
+| `tools/verify_flashcard_back.js` | 全绿 |
 | `tools/verify_overview_progress.js` | 全绿 |
 | 文案检查 | 本轮改动文件零违规（存量违规都在 `docs/archive/` 与旧部署文档里） |
 
-**10 组缺陷注入**分别打坏了：trail 不入档、trail 不读回、轮次快照不清、
+**12 组缺陷注入**分别打坏了：trail 不入档、trail 不读回、轮次快照不清、
 答对不判掌握、已掌握词被重新标记后消失、章节行被空状态换掉、
-已复习栏整个不渲染、`Exit` 按钮放回页面、面包屑恢复成链接、离开本轮不再询问 ——
+已复习栏整个不渲染、`Exit` 按钮放回页面、章节列表放回自己的返回键、
+标题上方的路径行加回来、Leave 改成跳学科页、离开本轮不再询问 ——
 每一次对应的断言都报 FAIL。
 
 **视觉复核**（截图逐张看过）：复习清单两栏（桌面 + 390px 手机，标签不溢出、
 文字自动换行）、复习完后的学科页（章节行仍在、Tab 计数不再是 0）、
-开始屏（面包屑为纯文本）、游戏视图（只剩左上角一个箭头）、退出确认层。
+**开始屏（标题上方已无路径行）**、游戏视图（只剩左上角一个箭头）、退出确认层、
+**Leave 之后落在「Choose a chapter」且那一章带 `Resume` 标记**。
 
 > §2 里的「Mastered 折叠矩形」已被 §2b 的两栏结构取代，
 > 截图里的折叠矩形是那一版的中间状态。

@@ -395,14 +395,9 @@
   // ---- 退出确认弹窗（遮罩为 body 直属层：.app 是 flex 容器，装不下 fixed 弹层）----
   const exitMask = $('exitMask');
   let lastFocus = null;
-  // 确认退出之后要做的事。页面外壳的返回键要的是「离开这一页」，
-  // 引擎自己的退出键要的是「回章节列表」—— 两者共用这一个弹层，
-  // 所以后续动作交给调用方给。
-  let exitAfter = null;
-  function openExitDialog(after){
+  function openExitDialog(){
     if(state.dialogOpen) return;
     state.dialogOpen = true;
-    exitAfter = typeof after === 'function' ? after : null;
     lastFocus = document.activeElement;
     exitMask.hidden = false;
     document.body.classList.add('dialog-locked');
@@ -415,12 +410,9 @@
     document.body.classList.remove('dialog-locked');
     if(lastFocus && document.contains(lastFocus)) lastFocus.focus();
     lastFocus = null;
-    exitAfter = null;
   }
   function confirmExit(){
     saveProgress();
-    // 先把后续动作取出来：closeExitDialog 会把它清掉。
-    const after = exitAfter;
     closeExitDialog();
     state.trail = [];
     state.flags = {};
@@ -429,7 +421,6 @@
     state.unknown = 0;
     state.reviewed = 0;
     state.phase = phase.LEVELS;
-    if(after){ after(); return; }
     openLevels();
   }
   // 离开本轮：本轮有作答才需要确认，没作答直接回章节列表

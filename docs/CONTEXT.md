@@ -84,7 +84,7 @@
     - 理由：那行字只说明位置，而页面上唯一的离开入口是左上角浮动圆键；
       标题上方留一行路径，会让人以为那才是「自己在哪」的提示。
     - **这行字是站点层加的，不是游戏资产带的**：上游 skill 模板
-      （`templates/base_levels.html`）的欢迎视图里只有 `h1` + `__SUBJECT_LINE__`，
+      （`templates/base_levels.html`）的欢迎视图里只有标题与一行学科名占位，
       没有面包屑节点。删掉 `templates/flashcards.html` 的 `#gameCrumbs`
       与 `assets/js/player.js` 里填它的代码即可，
       **后续导入的新闪卡不会自带这一行**（模板与 player.js 都是站点层的共用文件）。

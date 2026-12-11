@@ -774,8 +774,8 @@ CSS 里那条下箭头规则（`.review-mastered summary .review-group-head::aft
 **后续导入的新闪卡也不能有这一行**。
 
 **根因**：那行字是**站点层加的**，不是游戏资产带的 ——
-上游 skill 模板（`templates/base_levels.html`）的欢迎视图里只有
-`h1` + `__SUBJECT_LINE__`，根本没有面包屑节点。
+上游 skill 模板（`templates/base_levels.html`）的欢迎视图里只有标题
+与一行学科名占位，根本没有面包屑节点。
 
 **改法**：
 
@@ -916,5 +916,121 @@ CSS 里那条下箭头规则（`.review-mastered summary .review-group-head::aft
 | 标签 | `v1.1.0` |
 | 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
 | 回滚 | `git revert <sha>` 或 `git checkout v1.0.0` |
+
+---
+
+## 附录 · iter-2026-12-11-01（V2.2）改动速查
+
+> 本节是 V2.2 这一轮的文件与功能清单速查，供日后回溯。完整叙述见上文
+> `iter-2026-12-11-01 — V2.2` 条目（含 §2b 两栏清单、§3b 撤下 `Start screen`、
+> §3c Leave 落点修正与去路径行三次验收追加）。
+
+### 已修改与新增的文件
+
+**真源（6 个文件）**
+
+| 文件 | 动作 | 说明 |
+|---|---|---|
+| `assets/js/engine.js` | 修改 | 续学导航栈入库/读回（`packTrail` / `unpackTrail` / 末条改写）；`startLevel(id, {fresh:true})` 让结算页「Play again」从第 1 张重开；`finish()` 通关时清续学存档；退出键与章节返回键改空值保护；删掉往引擎返回键旁塞「Hub」链接的分支；**恢复上游退出语义**（`confirmExit()` 存进度并回章节列表） |
+| `assets/js/player.js` | 修改 | 进度写入改为委托引擎（收敛为单一写者，带 trail）；浮动圆键改为按视图判断去向（游戏中先弹退出确认层，其余视图直接离开）；删掉路径面包屑的生成代码；引擎按钮映射去掉 `levelsBackBtn` |
+| `assets/js/review-session.js` | 修改 | 轮次结束清掉 `lh-session:` 快照 —— 否则下一轮沿用同一 `roundId`，`consecutiveCorrect` 永不递增 |
+| `assets/js/review-store.js` | 修改 | 掌握判定改为「本轮没答错过即掌握」；新增 `masteredAt`（曾经掌握过的戳，已掌握词不再消失）与 `sessionReviews` / `lastSessionAt`（区分「复习过」与「刚出现」）；历史条目标来源（`session` / `learning`）；分组与计数口径统一；队列支持点名 |
+| `assets/js/review.js` | 修改 | 学科页永远显示章节行（待复习为 0 时不再拿空状态顶掉列表）；章节清单改两栏；每词带状态标签；「Start review」计数改为队列实际长度 |
+| `templates/flashcards.html` | 修改 | 删掉 `#levelsExitBtn`（游戏页右上角 Exit）、`#levelsBackBtn` 与其 topbar（章节列表 Start screen）、`#gameCrumbs`（标题上方的路径行） |
+
+**样式（2 个文件）**
+
+| 文件 | 动作 | 说明 |
+|---|---|---|
+| `assets/css/review.css` | 修改 | 删掉从未生效的下箭头规则（选择器不匹配，页面上从来没有过箭头）；新增词条状态标签样式 |
+| `assets/css/theme-flashcards.css` | 修改 | 删掉两处死代码（`.view .topbar` 偏移、`.crumbs-game` 规则）；注释与实现同步 |
+
+**校验与基线（5 个文件）**
+
+| 文件 | 动作 | 说明 |
+|---|---|---|
+| `tools/game-baseline.json` | 修改 | 引擎摘要 `59d1293e…` → `d8d5bebd…` → `181e7d13…` → `76bb2354…`；`history` 逐条写明改动与原因 |
+| `tools/verify_v22_interactions.js` | **新增** | V2.2 专项断言 **80 项** —— 覆盖三项需求 + 两次验收追加的全部验收标准 |
+| `tools/verify_v22_negatives.py` | **新增** | 缺陷注入反向验证 **12 组** —— 证明判据可证伪 |
+| `tools/verify_browser.js` | 修改 | 断言口径随行为更新（引擎按钮标签、返回控件命中测试、Leave 落点） |
+| `tools/verify_flashcard_back.js` / `tools/verify_deployed.js` | 修改 | 同上（Leave 落点改为「落在章节列表」而非「跳到学科页」） |
+
+**文档与产物**
+
+| 文件 | 动作 | 说明 |
+|---|---|---|
+| `docs/CONTEXT.md` | 修改 | §2.6 返回控件约定三次修订；§11「已掌握是留下来的记录」；新增 3 条踩坑判据 |
+| `docs/RESUME-2026-12-11.md` | **新增** | 本轮的续接备忘 |
+| `docs/ITERATION-LOG.md` | 修改 | 本条目 |
+| `site/ap/**`、`site/ad/**` | 重新生成 | 构建产物随真源同步，AP / AD 各 20 个文件 |
+
+### 新增功能
+
+| 功能 | 说明 |
+|---|---|
+| **Resume 后可回退** | 退出后再进，「返回上一张」按钮恢复可点，能真正回到上一张卡；Progress / Known 计数在退出与恢复后保持正确 |
+| **续学导航栈** | 进度记录里带上最近 30 步的导航栈（`trail`），续学时读回并把末条改写成当前状态 |
+| **Play again 从头开始** | 结算页重玩不再接着上次的剩余队列跑（`startLevel(id, {fresh:true})` + `finish()` 清存档） |
+| **复习清单两栏** | 清单按「有没有被复习过」分栏：`NOT YET REVIEWED` / `REVIEWED`，逐词带状态标签 |
+| **已复习的词留在页面上** | 复习过的词不再消失，每词标注 `To review` / `Reviewed · Mastered` / `Reviewed · Needs practice` / `Reviewed · Still learning` |
+| **已掌握不可消失** | 记录里存 `masteredAt` 戳，之后即使被重新标记或复习时答错，仍留在已复习栏里 |
+| **点名必进这一轮** | 点已掌握的词去复习，它一定会被排进队列（旧实现会走到一个空的轮次） |
+| **单一返回入口** | 闪卡页每个视图只有左上角一个圆箭头；引擎自己的按钮只剩结算页的 `Chapters`（页内切换，在底部动作区） |
+| **开始屏去可点层级** | 开始屏无面包屑链接、标题上方无路径行 —— 路径行是站点层加的，后续导入的新闪卡不会自带 |
+| **Leave 落点修正** | 退出确认后停在闪卡页内的「Choose a chapter」（那一章带 `Resume`），不再越级跳到学科页 |
+
+### 值得注意的地方
+
+**1. 三个根因都在「写者」和「快照」上，不在 UI 上**
+Resume 失效的根因是 `player.js` 是**第二个进度写者**，它写的记录没有 trail，还会覆盖引擎写的；
+已掌握词进不去的根因是轮次快照没清、下一轮沿用同一个 `roundId`。
+→ **修 UI 之前先查「谁在写这份数据」和「这个 id 会不会被复用」。**
+
+**2. 「只有一个返回入口」要按视图查，不是按整页查**
+删掉游戏页右上角的 `Exit` 之后，章节列表左上角还剩引擎自己的 `levelsBackBtn`（站点层显示为 `Start screen`）——
+两个控件做同一件事、位置相邻。整页扫一遍查不出来。
+→ 断言要覆盖**每一个视图**。
+
+**3. 删模板元素前必须看引擎有没有无保护直调**
+`$('levelsBackBtn').addEventListener(...)` 在元素不存在时会抛 TypeError，
+挂掉整段脚本 —— 表现是「点了没反应」而不是控制台报错。
+→ 删键的同时要把绑定改空值保护；引擎里凡是「往某个按钮旁塞链接」的分支，键删了就是死代码，要一并删。
+
+**4. 上游 skill 是引擎的真源，改动要能说清是「回归上游」还是「站点自定义」**
+本轮引擎的续学栈、Play again 起点、退出语义都是**对齐上游同名实现**；
+只有退出弹层改空值保护、删「Hub」旁挂分支这两处是站点层改动。
+→ 引擎摘要每次都要重算并写进 `tools/game-baseline.json` 的 `history`，写清每条的原因。
+
+**5. 落点按「页内层级」算，不按「页面上级」算**
+Leave 后停在**章节列表**（带 `Resume`），再按一次圆键才离开这一页到学科页。
+弹层文案「进度会保存，之后可以继续」就是落点的线索 —— 它对应的是章节列表上带 Resume 的那一章。
+
+**6. 判据不能依赖「页面还活着」**
+缺陷注入让页面崩掉时，`waitForSelector` 抛异常把脚本中断，**断言根本没机会运行** ——
+看起来像判据无效，其实是判据没被执行。
+→ 等待要 `.catch(() => {})`，让判据在页面坏掉时也能报出来。
+
+**7. 缺陷注入打空 ≠ 判据无效，两者要分别验**
+给一个已经不接受的参数传值（`openExitDialog(after)` 传回调，而引擎已恢复成不接受回调的形态），
+改动毫无作用，缺陷注入却报「检查没抓住」。
+→ 注入前确认**被改的那行代码仍在且真的会改变行为**；
+  注入后确认**目标断言报 FAIL**，而不是只看到脚本整体 FAIL。
+
+**8. `git checkout <file>` 会连未提交的正式改动一起还原**
+用它撤一次临时注入时，把同文件里已写好的引擎修复也撤了。
+→ 撤临时改动用**文件内备份**，不用 `git checkout`；撤完**必须重算 sha256 与基线比对**。
+
+**9. 路径行是站点层加的，不是游戏资产带的**
+上游 skill 模板的欢迎视图里只有标题与一行学科名占位，根本没有面包屑节点。
+站点壳只渲染一次 `flashcards.html`，题库以 JSON 进来 —— **新题库不可能自带路径行**。
+
+### 版本与回滚
+
+| 项 | 值 |
+|---|---|
+| 提交 | `9306eaa`（V2.2）→ `59c8820`（两次验收追加）→ `dcca812`（main 合并） |
+| 标签 | `v1.4.0` |
+| 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
+| 回滚 | `git revert <sha>` 或 `git checkout v1.3.0` |
 
 ---

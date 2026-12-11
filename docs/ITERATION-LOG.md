@@ -724,10 +724,29 @@ CSS 里那条下箭头规则（`.review-mastered summary .review-group-head::aft
 **改法**：
 
 - 模板里删掉 `#levelsExitBtn`，**页面上只剩浮动圆键一个「返回上一级」入口**；
-  引擎的按钮只剩页内视图切换（`Start screen` / `Chapters`），仍是文字；
 - 圆键在游戏进行中先弹退出确认层（复用引擎的 `#exitMask`），确认后离开这一页，
   其余视图直接离开。确认层的「Keep going」留在本轮，「Leave」保存进度后走；
 - 开始屏的面包屑改为**纯文本**：面包屑只说明位置，离开页面只有一个入口。
+
+### §3b 章节列表的「Start screen」也撤下（用户验收后追加）
+
+**现象**：用户验收预览站时指出，章节列表（Choose a chapter）视图左上角
+同时有浮动圆箭头和引擎自己的 `Start screen` 药丸 —— 两个控件做同一件事，
+且位置相邻。「只保留一个返回入口」这条要求在章节列表上没有落实。
+
+**改法**：
+
+- 模板删掉 `#levelsBackBtn` 与它所在的 topbar，**章节列表上只剩左上角那个浮动圆键**；
+  浮动圆键仍是「返回上一级」的唯一入口（指向学科页）。
+- 引擎里对 `#levelsBackBtn` 的绑定改为空值保护（与 `#levelsExitBtn` 同款处理，
+  元素不存在时不报错）；`mountHubLinks` 里往该按钮旁边塞「Hub」链接的分支一并删除
+  —— 那是往引擎返回键旁边加第二个出口，与单一入口的要求冲突。
+- `theme-flashcards.css` 删掉 `.view .topbar{padding-left:…}` —— 那条规则本来是
+  给引擎的返回键让位，键没了，规则成了死代码。
+- 引擎自己的按钮只剩结算页的 `Chapters`（页内视图切换，文字标签）。
+  它不与箭头竞争：位置在结算页底部动作区，不是左上角。
+
+**引擎摘要**：`d8d5bebd…` → `181e7d13…`，history 写明改动与原因。
 
 ### 涉及文件
 
@@ -739,9 +758,9 @@ CSS 里那条下箭头规则（`.review-mastered summary .review-group-head::aft
 | `assets/js/review-store.js` | 掌握判定、`masteredAt` 保留、`sessionReviews` 记录「复习过」、历史条目标来源、分组与计数口径、队列点名 |
 | `assets/js/review.js` | 学科页永远显示章节行；章节清单改两栏；每词带状态标签；待复习计数改为队列长度 |
 | `assets/css/review.css` | 删失效箭头规则与折叠矩形；新增词条状态标签样式 |
-| `assets/css/theme-flashcards.css` | 面包屑配色（`crumb-text`）、注释同步 |
-| `templates/flashcards.html` | 删 `#levelsExitBtn` |
-| `tools/game-baseline.json` | 引擎摘要 `59d1293e…` → `d8d5bebd…`，history 写明改动与原因 |
+| `assets/css/theme-flashcards.css` | 面包屑配色（`crumb-text`）、注释同步；删死代码 `.view .topbar` 偏移 |
+| `templates/flashcards.html` | 删 `#levelsExitBtn`；删 `#levelsBackBtn` 与其 topbar |
+| `tools/game-baseline.json` | 引擎摘要 `59d1293e…` → `d8d5bebd…` → `181e7d13…`，history 写明改动与原因 |
 | `tools/verify_v22_interactions.js` | **新增**：本轮三项需求专项断言 |
 | `tools/verify_v22_negatives.py` | **新增**：缺陷注入反向验证 |
 

@@ -69,9 +69,11 @@ const check = (n, ok, d) => {
       backHref === 'subject.html?subject=' + deck.subjectId + '&section=' + deck.sectionId,
       backHref || '');
 
-    /* The engine's own buttons move between the views inside the game,
-       so they carry words rather than arrows. The exit button is not
-       on the page at all: there is one way out, not two. */
+    /* The engine's own button moves between the views inside the game, so
+       it carries a word rather than an arrow. The exit button is not on
+       the page at all: there is one way out, not two. The chapter list
+       has no way back of its own either -- it sits next to the
+       floating control, and a second way back would compete with it. */
     const engineLabels = await page.evaluate(() => {
       var out = {};
       ['levelsBackBtn', 'levelsExitBtn', 'summaryLevelsBtn'].forEach(function (id) {
@@ -80,12 +82,13 @@ const check = (n, ok, d) => {
       });
       return out;
     });
-    check(site + ': the engine buttons carry words, not arrows',
-      engineLabels.levelsBackBtn === 'Start screen' &&
+    check(site + ': the engine button carries a word, not an arrow',
       engineLabels.summaryLevelsBtn === 'Chapters',
       JSON.stringify(engineLabels));
     check(site + ': the engine exit button is not on the page',
       engineLabels.levelsExitBtn === null, JSON.stringify(engineLabels));
+    check(site + ': the chapter list has no way back of its own',
+      engineLabels.levelsBackBtn === null, JSON.stringify(engineLabels));
 
     /* ---- the way out leads to the section above ---- */
     await page.locator('.game-back').click();

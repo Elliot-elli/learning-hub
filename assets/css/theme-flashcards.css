@@ -91,13 +91,6 @@
 .game-back:hover{color:var(--primary);border-color:var(--primary);transform:translateX(-2px)}
 .game-back svg{width:17px;height:17px}
 
-/* The engine keeps its own back button at the left edge of the
-   toolbar, exactly where the floating control sits. Giving the
-   toolbar a left offset moves the engine's button clear of it.
-
-   Only the views with a toolbar need this. */
-.view .topbar{padding-left:46px}
-
 /* The engine fades a view out with opacity and leaves it in the
    layout. A faded layer still shows up in a screenshot and can still
    catch the eye, so the hidden views are taken out of the rendering
@@ -108,5 +101,4 @@
   .crumbs-game{margin-bottom:16px}
   .game-back{top:12px;left:14px;width:32px;height:32px}
   .game-back svg{width:15px;height:15px}
-  .view .topbar{padding-left:40px}
 }

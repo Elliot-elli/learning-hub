@@ -123,6 +123,13 @@ const reviewGroups = (page) => page.evaluate(() => {
     check(site + ': the engine exit button is not on the page',
       (await page.locator('#levelsExitBtn').count()) === 0);
 
+    /* The chapter list is reached from the start screen, and it carries
+       no way back of its own: the floating control in the corner is the
+       only way up from there. A second control beside it would offer
+       the same thing twice. */
+    check(site + ': the chapter list has no way back of its own',
+      (await page.locator('#levelsBackBtn').count()) === 0);
+
     /* One control leaves the page. Every other control either moves
        between the views inside the game or does the work of the round;
        a second link off the page would be a second way out. */

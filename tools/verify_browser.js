@@ -211,9 +211,9 @@ async function testSite(browser, site, expectedSubjects) {
   const chapters = await page.locator('.level-btn').count();
   check(site + ': the deck opens its chapter list', chapters > 0, 'chapters=' + chapters);
 
-  /* The engine's own buttons move between the views inside the game,
-     so they carry words rather than an arrow. An arrow on this page
-     means one thing only, and that is leaving the page. */
+  /* The engine's own button moves between the views inside the game, so
+     it carries a word rather than an arrow. An arrow on this page means
+     one thing only, and that is leaving the page. */
   const engineLabels = await page.evaluate(() => {
     var out = {};
     ['levelsBackBtn', 'levelsExitBtn', 'summaryLevelsBtn'].forEach(function (id) {
@@ -222,14 +222,18 @@ async function testSite(browser, site, expectedSubjects) {
     });
     return out;
   });
-  check(site + ': the engine buttons carry words, not arrows',
-    engineLabels.levelsBackBtn === 'Start screen' &&
+  check(site + ': the engine button carries a word, not an arrow',
     engineLabels.summaryLevelsBtn === 'Chapters',
     JSON.stringify(engineLabels));
   /* There is one way out of the page, and the engine's own exit button
      would have been a second one. */
   check(site + ': the engine exit button is not on the page',
     engineLabels.levelsExitBtn === null, JSON.stringify(engineLabels));
+  /* The chapter list sits next to the floating control, so a second way
+     back from it would compete with the one control that is meant to
+     be it. */
+  check(site + ': the chapter list has no way back of its own',
+    engineLabels.levelsBackBtn === null, JSON.stringify(engineLabels));
 
   /* One arrow on the page, and it is the way out. */
   const arrowCount = await page.evaluate(() => {
@@ -245,9 +249,8 @@ async function testSite(browser, site, expectedSubjects) {
   check(site + ': one arrow on the page, and it is the way out', arrowCount === 1,
     'arrows=' + arrowCount);
 
-  /* The floating control and the engine's toolbar button both live on
-     the left. One must not cover the other, or the covered button
-     cannot be clicked.
+  /* The floating control sits in the corner of the chapter list, so
+     nothing may cover it -- a covered control cannot be clicked.
 
      The hit test has to run while the chapter list is the view on
      screen: the engine cross-fades between views, and a test that
@@ -256,13 +259,12 @@ async function testSite(browser, site, expectedSubjects) {
     document.querySelector('#levelsView').classList.contains('active'));
   await page.waitForTimeout(300);
   const engineHit = await page.evaluate(() => {
-    var btn = document.querySelector('#levelsBackBtn');
+    var btn = document.querySelector('.game-back');
     var box = btn.getBoundingClientRect();
     var hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
     return hit !== null && btn.contains(hit);
   });
-  check(site + ': the engine back button is not covered by the floating one',
-    engineHit);
+  check(site + ': the way out is reachable on the chapter list', engineHit);
 
   /* The same check on the game screen, where the floating control is
      the only way out. */

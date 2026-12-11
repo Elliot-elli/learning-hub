@@ -1,7 +1,7 @@
 {
   "note": "游戏资产基线：这些文件由游戏生成技能产出，学习站整合不得改动。改一个就重算 sha256 并说明原因。",
   "files": {
-    "assets/js/engine.js": "d8d5bebdad0419a4db96c42a91256014a011dfda0338b4f5438ab80169823056",
+    "assets/js/engine.js": "181e7d135cc5da98a818a9015be22d9eba67af9f95f21a406415ca1bc61cf4ba",
     "assets/css/flashcards.css": "33dc9a2644103ed70c1c42bc59d208d2a0d1a040638b4b59e60571ddfde39df3"
   },
   "history": [
@@ -28,6 +28,12 @@
       "changed": "2026-12-11",
       "reason": "续学导航栈落地（与游戏生成技能上游同源实现逐字对齐）：saveProgress 写入 trail 快照栈（packTrail/unpackTrail，尾部只留 30 条），restoreProgress 读回栈并把末条改写成当前状态，startLevel 仅在栈为空时压栈并支持 opts.fresh（结算页「Play again」从第 1 张重开），finish 通关时清掉续学存档。修的是「退出后 Resume 再进点『返回上一张」没反应」—— 旧实现不恢复栈，栈里只有一条，prev 按钮恒 disabled。另有两处站点层改动：退出确认弹层的 openExitDialog 支持传入「确认之后做什么」的回调（页面外壳的浮动返回键要离开页面，引擎自己的退出键要回章节列表，两者共用同一个弹层），levelsExitBtn 的绑定改为空值保护（页面只保留一个返回入口时该按钮不在页面里），并把 saveProgress / openExitDialog 挂到 window.LearningHub.modules[id] 上，让页面外壳复用引擎的进度写入（此前 player.js 是第二个写者，它写的存档没有 trail，会把引擎写的栈冲掉）。翻卡逻辑、队列算法、storeKey、章节编号未动；flashcards.css 未动。",
       "digest": "d8d5bebdad0419a4db96c42a91256014a011dfda0338b4f5438ab80169823056"
+    },
+    {
+      "file": "assets/js/engine.js",
+      "changed": "2026-12-11",
+      "reason": "章节列表的返回键从页面上撤下（与上一条同批）：站点要求「返回上层只有一个入口」，章节列表左上角原本同时有浮动圆箭头与引擎自己的 levelsBackBtn（站点层把它改成 Start screen 文字药丸），两个控件做同一件事。模板删掉该按钮后，引擎里对它的绑定改为空值保护（与 levelsExitBtn 同款处理，元素不存在时不报错），mountHubLinks 里往该按钮旁边塞「Hub」链接的分支一并删除（那个分支是往引擎返回键旁边加第二个出口，与单一入口的要求冲突）。翻卡逻辑、队列算法、进度存档、章节编号、storeKey 未动；flashcards.css 未动。",
+      "digest": "181e7d135cc5da98a818a9015be22d9eba67af9f95f21a406415ca1bc61cf4ba"
     }
   ]
 }

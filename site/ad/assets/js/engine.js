@@ -616,7 +616,10 @@
   // 删掉它会把学习者已有的「已掌握」记录清空。
 
   $('startBtn').addEventListener('click', startGame);
-  $('levelsBackBtn').addEventListener('click', function(){ refreshHome(); showView(welcomeView); });
+  // 章节列表的返回键可以不存在：页面上只留一个返回入口（浮动返回键）时，
+  // 引擎自己的返回键就不在页面里。
+  const levelsBackBtn = $('levelsBackBtn');
+  if(levelsBackBtn) levelsBackBtn.addEventListener('click', function(){ refreshHome(); showView(welcomeView); });
   // 退出键可以不存在：页面上只留一个返回入口（浮动返回键）时，
   // 引擎自己的退出键就不在页面里，这时由浮动返回键复用同一个弹层。
   const levelsExitBtn = $('levelsExitBtn');
@@ -665,10 +668,6 @@
     }
     // welcome：左上角浮层
     if (welcomeView) welcomeView.appendChild(mk('hub-back hub-back-float', '← Learning Hub'));
-    // levels：顶栏 Back 之后追加
-    if ($('levelsBackBtn') && $('levelsBackBtn').parentNode){
-      $('levelsBackBtn').parentNode.appendChild(mk('hub-back-inline', 'Hub'));
-    }
     // game：标题块上方，不与右上角 Exit 打架
     var wrap = document.querySelector('.game-title-wrap');
     if (wrap) wrap.insertBefore(mk('hub-link', '← Learning Hub'), wrap.firstChild);

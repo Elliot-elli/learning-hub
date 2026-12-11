@@ -93,6 +93,14 @@ CASES = [
         'expect': 'engine exit button is not on the page',
     },
     {
+        'name': 'the chapter list gets a way back of its own',
+        'file': 'templates/flashcards.html',
+        'old': '  <section class="view levels" id="levelsView" aria-label="Choose a chapter">\n',
+        'new': ('  <section class="view levels" id="levelsView" aria-label="Choose a chapter">\n'
+                '    <button class="history back-btn" id="levelsBackBtn" type="button" aria-label="Back"></button>\n'),
+        'expect': 'chapter list has no way back of its own',
+    },
+    {
         'name': 'the trail on the start screen becomes a link again',
         'file': 'assets/js/player.js',
         'old': "      node.className = index === trail.length - 1 ? 'crumb-current' : 'crumb-text';\n",

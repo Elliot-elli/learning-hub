@@ -94,12 +94,12 @@
     link.remove();
   });
 
-  /* The engine's own buttons move between the views inside the game:
-     the chapter list, the round itself, and the summary. They keep the
-     engine's own shape for that -- a short label in a pill -- so they
-     cannot be mistaken for the way out of the page. */
+  /* The engine's own buttons move between the views inside the game, so
+     they carry words rather than an arrow. The chapter list has no such
+     button: it is reached from the start screen and left through the
+     floating control, so a second way back from it would compete with
+     that one control for the same job. */
   var ENGINE_BUTTONS = {
-    levelsBackBtn: { text: 'Start screen', label: 'Back to the start screen' },
     summaryLevelsBtn: { text: 'Chapters', label: 'Back to the chapter list' }
   };
   Object.keys(ENGINE_BUTTONS).forEach(function (id) {

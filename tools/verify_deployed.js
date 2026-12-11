@@ -93,8 +93,12 @@ const check = (n, ok, d) => {
     return out;
   });
   check('the engine buttons carry words, not arrows',
-    labels.levelsBackBtn === 'Start screen' && labels.levelsExitBtn === 'Exit' &&
+    labels.levelsBackBtn === 'Start screen' &&
     labels.summaryLevelsBtn === 'Chapters', JSON.stringify(labels));
+  /* The exit button is not on the page: the floating control is the one
+     way out, and a second one would promise the same thing twice. */
+  check('the engine exit button is not on the page',
+    labels.levelsExitBtn === null, JSON.stringify(labels));
 
   const backHref = await page.locator('.game-back').getAttribute('href');
   check('the way out leads to the section above',

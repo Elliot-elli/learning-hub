@@ -1201,3 +1201,69 @@ Section 2 的成品用 `fx_fc_v1:cnap-social-science-section2b`，站内规矩�
 | 分支 | `feature/iter-2026-12-14-02` |
 | 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
 | 回滚 | `git revert <sha>` 或 `git checkout v1.5.0` |
+
+---
+
+## 附录 · iter-2026-12-14-03（V2.5）改动速查
+
+> 主题：把 CNAP 做好的 Science 两章接进 AP 站。上一轮的 Social Science 已上线。
+
+### 已修改与新增的文件
+
+| 文件 | 要点 |
+|---|---|
+| `content/modules/ap-science-section2.json` | 新增：Science Section 2（79 卡 / 3 章），从 CNAP 成品逐卡转来 |
+| `content/sites/ap.json` | Science 学科下登记 Section 2 |
+| `docs/baseline/content/ap/ap-science-section2.json` | 新增：新牌组的内容基线快照 |
+| `docs/baseline/cnap-sources.json` | 补上 Science Section 2 的来源登记 |
+| `tools/verify_content.py` | 牌组清单扩到 6 个（新增 `ap-science-section2`） |
+| `tools/verify_v25_modules.js` | 新增：本轮专项正向断言（24 项） |
+| `tools/verify_v25_negatives.py` | 新增：本轮专项反向验证（11 组缺陷注入） |
+| `tools/verify_browser.js` | 复习中心的「切换学科」判据改按 `data-subject` 精确选择 |
+| `tools/shots.js` | 增加 Science Section 2 闪卡页截图 |
+| `docs/CONTEXT.md` | §2 新增第 15 条（已在站上的牌组一个字不动）、§7 校验命令 |
+
+### 新增功能
+
+| 变化 | 前后对比 |
+|---|---|
+| **Science 从 1 个章节变成 2 个** | 之前学科页只有 Section 1；现在 Section 1 / 2 两行 |
+| **可学词条从 39 张变成 118 张** | Courses 页 Science 卡片由「1 section · 39 cards」变成「2 sections · 118 cards」 |
+
+### 值得注意的地方
+
+**1. Science Section 1 与站内已有模块逐卡一致（39/39），站内那份一个字没动**
+和上一轮的 Social Science Section 1 一样。存档 key `fx_fc_v1:ap-science-section1`
+与章节切分 [20, 19] 原样保留，学生在这一章的进度不受任何影响。
+
+**2. 成品的存档 key 是 `ap-science-section2b`，站内换成 `ap-science-section2`**
+成品是别的 origin 上的独立产品，进度本来就不互通，改 key 没有损失。
+站内规矩是 `fx_fc_v1:<模块 id>`，与模块 id 一一对应。
+
+**3. 判据自身有 bug（第三次撞上）：`hasText` 会匹配到另一个学科**
+复习中心有一句判据是「点另一个学科的 Tab」，用 `hasText: 'Science'` 定位。
+站内只有 Science 一个学科时它是对的；接入 Social Science 之后它同时匹配
+"Science" 与 "Social Science" 两个 Tab，Playwright 直接抛 strict mode violation，
+整个脚本中断。**这说明判据在内容变多之后会失效 —— 一个只在前两轮成立的判据，
+在第三轮就会崩。**
+→ 改成按 `data-subject` 属性精确选择；同时把「另一个学科」的定义从
+  「第二副牌组的学科」改成「除当前学科之外的第一个学科」——
+  因为现在第二副牌组与第一副同属 Science，点它不会切走。
+
+**4. 反向验证脚本自己撞到了 IndexError**
+「把两章并成一章」这个注入写死了 `levels[2]`，而 Science Section 1 只有两章。
+→ 注入改成「前两章合并，其余章保留」，对任意章数都成立。
+
+### 本轮未做（有意排除）
+
+- **AD 站未动**（用户明确要求本轮只做 CNAP）。归档里 10 份 CNAD 成品已扫到，留到下轮。
+- **`ad-art-history-section1`（5 卡）与归档里的「CNAD Art Sections 1-2」（86 卡 / 3 章）不是同一份**：
+  换掉就动了已有学生的存档，等用户拍板。
+
+### 版本与回滚
+
+| 项 | 值 |
+|---|---|
+| 分支 | `feature/iter-2026-12-14-03` |
+| 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
+| 回滚 | `git revert <sha>` 或 `git checkout v1.5.1` |

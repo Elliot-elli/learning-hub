@@ -21,7 +21,8 @@ const PAGES = [
   { file: 'subject.html?subject=science', name: 'subject' },
   { file: 'subject.html?subject=social-science', name: 'subject-social-science' },
   { file: 'review.html', name: 'review' },
-  { file: 'flashcards.html?m=ap-science-section1', name: 'flashcards' }
+  { file: 'flashcards.html?m=ap-science-section1', name: 'flashcards' },
+  { file: 'flashcards.html?m=ap-science-section2', name: 'flashcards-s2' }
 ];
 
 /* The review pages are captured with a flagged term in the archive, so

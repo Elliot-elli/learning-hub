@@ -119,6 +119,14 @@
       「把卡改名」就能绕过检查** —— 模块一旦对不上成品，必须 FAIL 而不是「找不到对应」。
     - 工具：`tools/import_cnap.py`（成品 → 站内模块）、
       `tools/register_module.py`（模块 → 导航登记）。
+15. **已经在站上的牌组，接成品时一个字都不动**（2026-12-14 定稿）——
+    接一份成品之前，先拿它与站内同名模块**逐卡比对**：
+    - **完全一致 → 站内那份不动**。学生在这门课的进度挂在存档 key 与章节切分上，
+      重新导入等于换掉存档的地址。Science Section 1 就是这样处理的
+      （39/39 逐卡一致，站内文件零改动）。
+    - **不一致 → 先停下报告**，把差异摆出来让人拍板，不自动覆盖。
+    - 判据：`tools/verify_v25_modules.js` 有一条专门盯住
+      「已在站上的牌组是否还从同一个词开始」。
 
 ---
 
@@ -261,7 +269,7 @@ export NODE_PATH=C:/Users/EDY/.workbuddy/binaries/node/workspace/node_modules
 
 "$PY" tools/build.py                       # 构建两个站
 "$PY" tools/build.py ap                    # 只构建 AP（AD 产物逐字节不变）
-"$PY" tools/verify_content.py              # 268 卡逐条对账 + 章节切分 + 站点隔离
+"$PY" tools/verify_content.py              # 347 卡逐条对账 + 章节切分 + 站点隔离
 "$PY" tools/verify_baseline.py             # 游戏资产 sha256
 "$PY" tools/check_css_vars.py              # CSS 变量全部可解析
 "$PY" tools/verify_cnap_sources.py         # 站内模块与 CNAP 成品逐卡一致
@@ -270,8 +278,10 @@ node tools/verify_browser.js               # 浏览器实测（232 项）
 node tools/verify_v22_interactions.js      # V2.2 三项需求专项
 node tools/verify_v23_ui.js                # V2.3 界面简化专项（32 项）
 node tools/verify_v24_modules.js           # V2.4 多章节接入专项（30 项）
+node tools/verify_v25_modules.js           # V2.5 Science 接入专项（24 项）
 "$PY" tools/verify_v23_negatives.py        # V2.3 反向验证（5 组缺陷注入必须被抓）
 "$PY" tools/verify_v24_negatives.py        # V2.4 反向验证（7 组缺陷注入必须被抓）
+"$PY" tools/verify_v25_negatives.py        # V2.5 反向验证（11 组缺陷注入必须被抓）
 node tools/verify_file_mode.js             # file:// 双击打开（23 项）
 node tools/shots.js                        # 截图 → shots/
 ```
@@ -402,7 +412,8 @@ assets/js/{engine,site,player,review-store,review,review-session}.js
 templates/{site,flashcards,404,review-session}.html
 tools/{build.py,import_cnap.py,register_module.py,check_css_vars.py,
       verify_content.py,verify_baseline.py,verify_cnap_sources.py,
-      verify_browser.js,verify_file_mode.js,verify_v24_modules.js,shots.js,
+      verify_browser.js,verify_file_mode.js,verify_v24_modules.js,
+      verify_v25_modules.js,shots.js,
       game-baseline.json}
 ```
 

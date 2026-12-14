@@ -89,6 +89,18 @@
       与 `assets/js/player.js` 里填它的代码即可，
       **后续导入的新闪卡不会自带这一行**（模板与 player.js 都是站点层的共用文件）。
     - `theme-flashcards.css` 里的 `.crumbs-game` 规则同步删掉（已成死代码）。
+13. **界面不写多余的解释文字，入口就是整个胶囊**（2026-12-14 定稿）——
+    - **学科卡只留学科名 + 数字**（`1 section · 39 cards · 0 cleared`），
+      不再显示描述学科特征的句子（如「Animal behaviour, ecology and classification.」）。
+      名字已经说了这是什么，数字说了有多少，这两样之外的话都是重复。
+    - **入口控件就是那张胶囊本身**：学科卡、概览的学科行、学科页的章节行、
+      复习中心的行，全部是 `<a>`，**不再有独立的箭头按钮**，
+      也没有行尾的装饰箭头 —— 要瞄准一个小圆圈才能点开正在读的那一行，
+      是多余的力气。
+    - **这条规则对今后的设计同样成立**：新增界面默认遵守，
+      不用再逐次问「要不要加一句说明」。
+    - 判据：`tools/verify_v23_ui.js`（正向 32 项）、
+      `tools/verify_v23_negatives.py`（反向 5 组缺陷注入）。
 
 ---
 
@@ -237,6 +249,8 @@ export NODE_PATH=C:/Users/EDY/.workbuddy/binaries/node/workspace/node_modules
 "$PY" "C:/Users/EDY/.workbuddy/skills/stop-waffling-skills/scripts/check_copy.py" . --severity P0,P1,P2
 node tools/verify_browser.js               # 浏览器实测（106 项）
 node tools/verify_v22_interactions.js      # 本轮三项需求专项（60 项）
+node tools/verify_v23_ui.js                # 界面简化专项（32 项）
+"$PY" tools/verify_v23_negatives.py        # 反向验证（5 组缺陷注入必须被抓）
 node tools/verify_file_mode.js             # file:// 双击打开（13 项）
 node tools/shots.js                        # 截图 → shots/
 ```

@@ -1267,3 +1267,94 @@ Section 2 的成品用 `fx_fc_v1:cnap-social-science-section2b`，站内规矩�
 | 分支 | `feature/iter-2026-12-14-03` |
 | 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
 | 回滚 | `git revert <sha>` 或 `git checkout v1.5.1` |
+
+---
+
+## 附录 · iter-2026-12-14-03 总结与上线记录（V2.5）
+
+### 一句话
+
+**把做好的 CNAP Science 两章接进 AP 站；已经在站上的那一章一个字没动。**
+
+### 做了什么
+
+| 项 | 之前 | 之后 |
+|---|---|---|
+| Science 学科章节数 | 1（Section 1） | 2（Section 1 / Section 2） |
+| Science 可学词条 | 39 | 118 |
+| Courses 页 Science 卡片 | `1 section · 39 cards` | `2 sections · 118 cards` |
+| 站内模块总数 | 5（AP 4 + AD 1） | 6（AP 5 + AD 1） |
+| 逐卡对账覆盖 | 268 卡 | 347 卡 |
+
+**Section 1（39 卡 / 2 章）** —— 与站内已有模块**逐卡一致（39/39）**，
+存档 key `fx_fc_v1:ap-science-section1` 与章节切分 [20, 19] 原样保留，
+**站内文件零改动**，学生在这一章的进度不受影响。
+
+**Section 2（79 卡 / 3 章）** —— 新增牌组。卡片逐字从成品搬过来，顺序不动；
+成品的样式、脚本、提示语一律不带进站。存档 key 从成品的
+`ap-science-section2b` 换成站内命名 `fx_fc_v1:ap-science-section2`
+（成品是别的 origin 上的独立产品，进度本来就不互通）。
+
+### 三个判断
+
+1. **已在站上的牌组，接成品时一个字都不动。**
+   先逐卡比对，完全一致就跳过；不一致则停下报告，不自动覆盖。
+   这条已写进 `docs/CONTEXT.md` §2 第 15 条。
+
+2. **成品的存档 key 不能直接用。**
+   站内规矩是 `fx_fc_v1:<模块 id>`，与模块 id 一一对应。
+
+3. **章节切分照成品原样保留。**
+   引擎启动时把章节名改写成 `chapter1`、`chapter2`…，那个名字就是存档键，
+   重排等于让学生进度失联。
+
+### 修掉的一个真问题（判据自身）
+
+复习中心有一句判据是「点另一个学科的 Tab」，用 `hasText: 'Science'` 定位。
+站内只有 Science 一个学科时它是对的；**接入 Social Science 之后它同时匹配
+"Science" 与 "Social Science" 两个 Tab**，Playwright 抛 strict mode violation，
+整个脚本中断（不是 FAIL，是崩）。
+
+→ 改按 `data-subject` 属性精确定位；同时把「另一个学科」的定义从
+「第二副牌组的学科」改成「除当前学科之外的第一个学科」——
+因为现在第二副牌组与第一副同属 Science，点它不会切走。
+
+**教训：只在内容变少时成立的判据，内容变多就会崩。**
+写判据要用稳定的标识（属性 / id / key），不要用会跟别人撞的显示文字。
+
+### 校验
+
+| 项目 | 结果 |
+|---|---|
+| `tools/verify_v25_modules.js`（新增） | 24 项全绿 |
+| `tools/verify_v25_negatives.py`（新增） | **11 组缺陷注入全部被抓住**（3 组专门盯已在站上的那一章） |
+| 既有套件 | browser 232 / file-mode 23 / flashcard-back / overview-progress / v22 / v23 / v24 全绿 |
+| 静态 | build / content（347 卡逐条对账）/ baseline / css-vars / cnap-sources 全绿，文案 12 项 PASS |
+| 预览站线上验收 | 两站各 14 项全绿 |
+| 试玩 | S1 / S2 在站内引擎里可玩，最长释义 258 字符不溢出，无 console 错误 |
+
+### 本轮未做（有意排除）
+
+- **AD 站未动**（用户明确要求本轮只做 CNAP）。归档里 10 份 CNAD 成品已扫到，留到下轮。
+- **`ad-art-history-section1`（5 卡）与归档里的「CNAD Art Sections 1-2」（86 卡 / 3 章）
+  不是同一份**：换掉就动了已有学生的存档，等用户拍板。
+
+### 上线记录（已完成）
+
+| 项 | 值 |
+|---|---|
+| 特性分支提交 | `88922e1` |
+| 合并提交 | `8ee7805`（`--no-ff` 合入 main） |
+| 标签 | `v1.5.2` |
+| GitHub 远端 main | `8ee7805` —— 与本地一致，`git status -sb` 无 ahead/behind |
+| 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
+| 生产产物核对 | AP 站含 `ap-science-section1` 与 `ap-science-section2`；AD 站不含任何 AP 牌组 |
+| 线上验收 | `verify_deployed.js` 两站各 14 项全绿 |
+| 回滚 | `git revert <sha>` 或 `git checkout v1.5.1` |
+
+CF Pages 从 main 自动发布（构建命令留空，直接发已入库的 `site/` 成品）。
+
+### 下一轮
+
+- 接 CNAP 剩下的两份成品：FineArts S1-3（71 卡 / 3 章）、Literature S1-3（61 卡 / 3 章）
+- 然后转 CNAD（10 份成品），其中 Art History 那份要先跟用户确认换不换

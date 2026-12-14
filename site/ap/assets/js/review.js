@@ -123,12 +123,6 @@
     return empty;
   }
 
-  function arrow() {
-    var span = el('span', 'row-arrow');
-    span.innerHTML = shell.ICONS.arrow;
-    return span;
-  }
-
   /* ---------- the subject tabs ---------- */
   function buildTabs(subject) {
     var counts = store.bySubject();
@@ -176,7 +170,6 @@
         row.appendChild(el('span', 'row-state', '—'));
       }
 
-      row.appendChild(arrow());
       rows.appendChild(row);
     });
 
@@ -193,7 +186,6 @@
        learner can see at a glance what has been done and what has not. */
     var label = store.labelFor(record);
     row.appendChild(el('span', 'review-term-label is-' + label.kind, label.text));
-    row.appendChild(arrow());
     return row;
   }
 

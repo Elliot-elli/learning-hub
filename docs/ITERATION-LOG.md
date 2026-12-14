@@ -1034,3 +1034,75 @@ Leave 后停在**章节列表**（带 `Resume`），再按一次圆键才离开�
 | 回滚 | `git revert <sha>` 或 `git checkout v1.3.0` |
 
 ---
+
+---
+
+## 附录 · iter-2026-12-14-01（V2.3）改动速查
+
+> 主题：界面自己把话说清楚，辅助说明文字一律撤掉。
+
+### 已修改与新增的文件
+
+| 文件 | 要点 |
+|---|---|
+| `assets/js/site.js` | 学科卡、概览学科行、章节行由 `<article>` 改 `<a>`，整块成为入口；删掉三处独立箭头按钮；学科卡不再渲染描述学科特征的句子；共享图标集里删掉 `arrow` |
+| `assets/js/review.js` | 删掉 `arrow()` 辅助函数与两处调用：复习中心的章节行与词条行不再带行尾装饰箭头 |
+| `assets/css/shell.css` | 删掉 `.icon-cta` / `.tile-arrow` / `.cta-icon` 三组规则；行与卡改链接后补 `color`/`text-decoration`/`focus-visible` 焦点样式 |
+| `assets/css/review.css` | 删掉 `.row-arrow` 规则（已成死代码） |
+| `site/ap`、`site/ad` | 两站产物随本轮改动重新构建并入库 |
+| `tools/verify_browser.js` | 旧的 `.tile-card a.icon-cta` 等选择器改为整卡点击；新增 6 项「无描述、无箭头、整卡是链接」断言 |
+| `tools/verify_file_mode.js` | 同上，选择器改为整卡点击 |
+| `tools/verify_v23_ui.js` | 新增：本轮专项正向断言（32 项，两站各 16 项） |
+| `tools/verify_v23_negatives.py` | 新增：5 组缺陷注入反向验证 |
+| `docs/CONTEXT.md` | §2 新增第 13 条（界面规则）；§7 补两条校验命令 |
+
+### 新增功能
+
+| 变化 | 前后对比 |
+|---|---|
+| **学科卡只留名字和数字** | 之前「Science / Animal behaviour, ecology and classification. / 1 section · 39 cards · 0 cleared」；现在「Science / 1 section · 39 cards · 0 cleared」 |
+| **整卡就是入口** | 之前要点卡片右上角那个小圆箭头；现在点卡片的任何位置都进学科页（含数字那一行） |
+| **章节行、概览学科行、复习行同样处理** | 之前各有各的箭头；现在都是整行可点，行内不再有箭头 |
+| **焦点可见** | 整块可点后补 `:focus-visible` 外框，键盘用户能看见自己在哪一行 |
+
+### 值得注意的地方
+
+**1. 共享图标集里删一个图标，等于删掉另一个页面的一行**
+`ICONS.arrow` 是 `site.js` 与 `review.js` 共用的。上一步把「学科入口不要箭头」做成了「删掉这个图标」，
+结果复习中心的每一行都会渲染出字面量 `undefined`（`innerHTML = undefined`）。
+→ **共享资源里的删除，要先 grep 谁在消费它。**
+
+**2. 「入口是整块」这条规则，一个页面漏改就是不一致**
+学科卡改了，章节行没改，于是同一个站里两套入口方式。
+→ 本轮把概览学科行、学科页章节行、复习中心行一起改掉，并用一条断言覆盖全站：
+  四个页面都不许再出现 `.icon-cta` / `.cta-icon` / `.tile-arrow` / `.row-arrow`。
+
+**3. 断言要证明「点哪儿都能进」，不能只证明「点了会跳」**
+只点卡片标题，点的是文字；真正的风险是数字那一行不在链接里。
+→ 判据点的是 `.card-meta` 的左上角（离标题最远的那个角），能跳才算整卡是入口。
+
+**4. `innerText` 会把 flex 子项拆成多行**
+卡片明明显示一行「1 section · 39 cards · 0 cleared」，`innerText` 却读成四行 ——
+flex 项是块级盒，`innerText` 按块级盒断行。
+→ 断言别用「`innerText` 有几行」，改用「`h3` 的文字 + 各个数字 span 的文字 == 全文」。
+  这是判据自身的 bug，不是产品的 bug。
+
+**5. 描述句还在数据里，只是不再上屏**
+`content/sites/*.json` 的 `description` 字段保留（内容记录），但界面不再渲染它。
+→ 判据直接拿数据里的那句去卡面上找，比「有没有 `<p>`」更硬。
+
+### 本轮未做（有意排除）
+
+- **学科页章节行右侧留白**：去掉箭头后那一行的右半边是空的。
+  没有顺手把「39 cards · 2 chapters」挪到右边 —— 那是版式调整，不是这一轮要的。
+- **闪卡页的「Choose a state after you reveal the term.」提示**：游戏层的操作提示，不属于
+  「入口旁边的辅助说明」，留着。
+- **`<meta name="description">`**：给搜索用的，不是界面上的文字。
+
+### 版本与回滚
+
+| 项 | 值 |
+|---|---|
+| 分支 | `feature/iter-2026-12-14-01` |
+| 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
+| 回滚 | `git revert <sha>` 或 `git checkout v1.4.0` |

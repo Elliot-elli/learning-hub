@@ -42,11 +42,6 @@
   font-variant-numeric:tabular-nums;
 }
 .row-state{font-size:.78rem;font-weight:600;color:var(--muted)}
-.row-arrow{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:26px;height:26px;flex:none;color:var(--muted);
-}
-.row-arrow svg{width:16px;height:16px}
 
 /* ---------- start review ---------- */
 .review-start{

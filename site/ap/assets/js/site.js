@@ -56,8 +56,7 @@
     cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v13"/></svg>',
     layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
-    chapter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7v15H4z"/><path d="M13 5h7v15h-7z"/></svg>',
-    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>'
+    chapter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7v15H4z"/><path d="M13 5h7v15h-7z"/></svg>'
   };
 
   /* ---------- helpers ---------- */
@@ -445,7 +444,11 @@
     courses.appendChild(panelHead('Subjects'));
     var list = el('div', 'course-list');
     subjects.forEach(function (subject) {
-      var row = el('article', 'course-row');
+      /* The whole row is the way in, the same way the cards on Courses
+         are. A separate arrow button beside the name asked the learner
+         to aim at a circle to reach the row they were already reading. */
+      var row = el('a', 'course-row');
+      row.href = subjectHref(subject);
       var thumb = el('span', 'course-thumb');
       thumb.innerHTML = ICONS.layers;
       row.appendChild(thumb);
@@ -462,12 +465,6 @@
       var chapters = subject.sections.reduce(function (sum, s) { return sum + s.chapters; }, 0);
       var pct = chapters ? Math.round((cleared / chapters) * 100) : 0;
       side.appendChild(meter(pct, pct >= 100 ? 'green' : (pct > 0 ? 'amber' : null)));
-      var cta = el('a', 'icon-cta');
-      cta.href = subjectHref(subject);
-      cta.setAttribute('aria-label', 'Open ' + subject.title);
-      cta.title = subject.title;
-      cta.appendChild(icon('arrow', 'cta-icon'));
-      side.appendChild(cta);
       row.appendChild(side);
       list.appendChild(row);
     });
@@ -491,20 +488,21 @@
     subjects.forEach(function (subject) {
       var total = subject.sections.reduce(function (sum, s) { return sum + s.cards; }, 0);
       var cleared = subject.sections.reduce(function (sum, s) { return sum + sectionProgress(s).cleared; }, 0);
-      var card = el('article', 'tile-card');
+      /* The whole card is the way in. A small arrow button beside the
+         name asked the learner to aim at a circle to reach the card they
+         were already reading. */
+      var card = el('a', 'tile-card');
+      card.href = subjectHref(subject);
       var top = el('div', 'tile-top');
       var tileIcon = el('span', 'tile-icon');
       tileIcon.innerHTML = ICONS.layers;
       top.appendChild(tileIcon);
       top.appendChild(el('h3', null, subject.title));
-      var arrow = el('a', 'icon-cta tile-arrow');
-      arrow.href = subjectHref(subject);
-      arrow.setAttribute('aria-label', 'Open ' + subject.title);
-      arrow.title = subject.title;
-      arrow.appendChild(icon('arrow', 'cta-icon'));
-      top.appendChild(arrow);
       card.appendChild(top);
-      card.appendChild(el('p', null, subject.description));
+      /* The subject's own name is the label. A sentence describing what
+         the subject covers repeats what the name already says, so it is
+         not shown here. The counts stay: they say how much there is and
+         how far along the learner is, which the name cannot. */
       var meta = el('div', 'card-meta');
       meta.appendChild(el('span', null, plural(subject.sections.length, 'section')));
       meta.appendChild(el('span', null, plural(total, 'card')));
@@ -539,7 +537,11 @@
     var named = param('section');
     subject.sections.forEach(function (section) {
       var p = sectionProgress(section);
-      var row = el('article', 'section-row');
+      /* The whole row is the target. A separate arrow button beside the
+         title asked the learner to aim at a small circle to get at the
+         row they were already looking at. */
+      var row = el('a', 'section-row');
+      row.href = sectionHref(section);
       if (named && section.id === named) row.classList.add('is-current');
       var grow = el('div', 'grow');
       grow.appendChild(el('h3', null, section.title));
@@ -547,13 +549,6 @@
         plural(section.cards, 'card') + ' · ' + plural(section.chapters, 'chapter')
         + (p.cleared ? ' · ' + p.cleared + ' cleared' : '')));
       row.appendChild(grow);
-
-      var cta = el('a', 'icon-cta');
-      cta.href = sectionHref(section);
-      cta.setAttribute('aria-label', 'Open ' + section.title);
-      cta.title = section.title;
-      cta.appendChild(icon('arrow', 'cta-icon'));
-      row.appendChild(cta);
       rows.appendChild(row);
     });
     panel.appendChild(rows);

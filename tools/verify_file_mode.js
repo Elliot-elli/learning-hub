@@ -59,12 +59,12 @@ function url(site, file) {
     check(site + ': the courses page renders from disk',
       (await page.locator('.tile-card').count()) > 0);
 
-    await page.locator('.tile-card a.icon-cta').first().click();
+    await page.locator('.tile-card').first().click();
     await page.waitForSelector('.section-row');
     check(site + ': the subject page renders from disk',
       (await page.locator('.section-row').count()) > 0);
 
-    await page.locator('.section-row a.icon-cta').first().click();
+    await page.locator('.section-row').first().click();
     await page.waitForSelector('#startBtn');
     await page.locator('#startBtn').click();
     await page.waitForSelector('.level-btn');

@@ -93,6 +93,14 @@ async function testSite(browser, site, expectedSubjects) {
     activeOnOverview.length === 1 && activeOnOverview[0].startsWith('Overview'),
     activeOnOverview.join(','));
 
+  /* ---- the subject row on the overview is the way in too ----
+     No arrow to aim at, and the row itself is the link. */
+  check(site + ': the overview subject row has no arrow button',
+    (await page.locator('.course-row .icon-cta').count()) === 0);
+  check(site + ': the overview subject row is itself the link',
+    (await page.locator('.course-row a').count()) === 0 &&
+    (await page.locator('.course-row').first().evaluate((n) => n.tagName)) === 'A');
+
   /* ---- the performance panel holds the whole picture ----
      One panel: the site at the top, each subject below it. The
      separate cards-by-subject panel is gone. */
@@ -159,8 +167,20 @@ async function testSite(browser, site, expectedSubjects) {
     activeOnCourses.length === 1 && activeOnCourses[0].startsWith('Courses'),
     activeOnCourses.join(','));
 
+  /* ---- the subject card is the way in ----
+     The card carries the name and the figures and nothing else: no
+     sentence describing what the subject is about, and no separate
+     arrow to aim at. The whole card is the link. */
+  check(site + ': the subject card has no description paragraph',
+    (await page.locator('.tile-card p').count()) === 0);
+  check(site + ': the subject card has no arrow button',
+    (await page.locator('.tile-card .icon-cta, .tile-card .tile-arrow').count()) === 0);
+  check(site + ': the subject card is itself the link',
+    (await page.locator('.tile-card a').count()) === 0 &&
+    (await page.locator('.tile-card').first().evaluate((n) => n.tagName)) === 'A');
+
   /* ---- subject page: it sits under Courses ---- */
-  await page.locator('.tile-card a.icon-cta').first().click();
+  await page.locator('.tile-card').first().click();
   await page.waitForSelector('.section-row');
   const subjectCrumb = await crumbText(page);
   check(site + ': subject page breadcrumb reads Courses / subject',
@@ -181,12 +201,20 @@ async function testSite(browser, site, expectedSubjects) {
     activeOnSubject.length === 1 && activeOnSubject[0].startsWith('Courses'),
     activeOnSubject.join(','));
 
-  const sectionHref = await page.locator('.section-row a.icon-cta').first().getAttribute('href');
+  const sectionHref = await page.locator('.section-row').first().getAttribute('href');
   check(site + ': a section links straight to flashcards',
     /^flashcards\.html\?m=/.test(sectionHref || ''), sectionHref || '');
 
+  /* The section row is the way in as well: no arrow to aim at, and
+     the row itself is the link. */
+  check(site + ': the section row has no arrow button',
+    (await page.locator('.section-row .icon-cta').count()) === 0);
+  check(site + ': the section row is itself the link',
+    (await page.locator('.section-row a').count()) === 0 &&
+    (await page.locator('.section-row').first().evaluate((n) => n.tagName)) === 'A');
+
   /* ---- the flashcards page opens with a way back ---- */
-  await page.locator('.section-row a.icon-cta').first().click();
+  await page.locator('.section-row').first().click();
   await page.waitForSelector('#startBtn');
   /* The start screen carries the deck's own title and nothing above
      it: a path line above the title says where the learner is, but the
@@ -479,7 +507,7 @@ async function testSite(browser, site, expectedSubjects) {
   const before = await tallPage.evaluate(() => window.scrollY);
   check(site + ': the list was scrolled before leaving', before > 0, 'scrollY=' + before);
 
-  await tallPage.locator('.section-row a.icon-cta').first().click();
+  await tallPage.locator('.section-row').first().click();
   await tallPage.waitForSelector('#startBtn');
   await tallPage.goBack();
   await tallPage.waitForSelector('.section-row');
@@ -560,6 +588,11 @@ async function testReview(browser, site, subjectIds) {
   check(site + ': the review page shows the subjects as tabs',
     (await page.locator('.review-tab').count()) === subjectIds.length,
     String(await page.locator('.review-tab').count()));
+
+  /* The review rows are links in their own right, so they carry no
+     arrow to aim at either. */
+  check(site + ': the review section row has no arrow',
+    (await page.locator('.review-row .row-arrow').count()) === 0);
   check(site + ': the subject tabs are laid out in a row',
     await page.evaluate(() => {
       var tabs = Array.prototype.slice.call(document.querySelectorAll('.review-tab'));
@@ -919,7 +952,7 @@ async function testReview(browser, site, subjectIds) {
 
   await page.goto(siteUrl(site, 'subject.html?subject=' + deckA.subjectId));
   await page.waitForSelector('.section-row');
-  await page.locator('.section-row a.icon-cta').first().click();
+  await page.locator('.section-row').first().click();
   await page.waitForSelector('#startBtn');
   await page.goBack();
   await page.waitForSelector('.section-row');
@@ -941,7 +974,7 @@ async function testReview(browser, site, subjectIds) {
   await page.waitForSelector('.section-row');
   check(site + ': the subject page still leads to the flashcards',
     /^flashcards\.html\?m=/.test(
-      await page.locator('.section-row a.icon-cta').first().getAttribute('href')));
+      await page.locator('.section-row').first().getAttribute('href')));
 
   check(site + ': the review centre raised no console errors',
     errors.length === 0, errors.slice(0, 3).join(' | '));

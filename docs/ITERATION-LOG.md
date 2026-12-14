@@ -1103,6 +1103,7 @@ flex 项是块级盒，`innerText` 按块级盒断行。
 
 | 项 | 值 |
 |---|---|
-| 分支 | `feature/iter-2026-12-14-01` |
+| 提交 | `f79d209`（特性分支）→ `1cb153d`（main 合并） |
+| 标签 | `v1.5.0` |
 | 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
 | 回滚 | `git revert <sha>` 或 `git checkout v1.4.0` |

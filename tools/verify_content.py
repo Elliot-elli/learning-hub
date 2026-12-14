@@ -80,13 +80,15 @@ BASELINE = find_baseline()
 
 # Which decks belong to which site, and which belong to the other site.
 SITE_DECKS = {
-    'ap': ['ap-science-section1', 'ap-social-science-section1',
+    'ap': ['ap-science-section1', 'ap-science-section2',
+           'ap-social-science-section1',
            'ap-social-science-section2', 'ap-social-science-section3'],
     'ad': ['ad-art-history-section1'],
 }
 
 DECK_FILES = {
     'ap-science-section1': 'ap/ap-science-section1.json',
+    'ap-science-section2': 'ap/ap-science-section2.json',
     'ap-social-science-section1': 'ap/ap-social-science-section1.json',
     'ap-social-science-section2': 'ap/ap-social-science-section2.json',
     'ap-social-science-section3': 'ap/ap-social-science-section3.json',

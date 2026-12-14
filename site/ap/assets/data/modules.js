@@ -182,6 +182,352 @@ window.AP_MODULES = {
       }
     ]
   },
+  "ap-science-section2": {
+    "id": "ap-science-section2",
+    "type": "flashcards",
+    "title": "AP Science",
+    "subjectLine": "AP Science Section 2",
+    "storeKey": "fx_fc_v1:ap-science-section2",
+    "sections": [
+      {
+        "num": 1,
+        "label": "Section 1",
+        "levels": [
+          {
+            "id": "1.1",
+            "cards": [
+              {
+                "term": "Nervous System",
+                "definition": "A network of specialized cells and tissues that receives information, transmits messages, and coordinates an animal\\'s responses to its surroundings."
+              },
+              {
+                "term": "Neuron",
+                "definition": "An individual specialized cell that sends information through electrical impulses and communicates with other such cells using chemical messengers."
+              },
+              {
+                "term": "Neurotransmitter",
+                "definition": "A small chemical messenger released by a nerve cell to communicate with another cell across a tiny gap."
+              },
+              {
+                "term": "Nerve",
+                "definition": "A bundle of long extensions of specialized cells that carries messages between the body and its main processing centers."
+              },
+              {
+                "term": "Sensation",
+                "definition": "The physical detection of a change or stimulus inside or outside an animal\\'s body by specialized receptors."
+              },
+              {
+                "term": "Perception",
+                "definition": "The interpretation of detected information using the brain, prior experience, and other inputs to guide an animal\\'s response."
+              },
+              {
+                "term": "Stimulus",
+                "definition": "A change or event inside or outside the body that can be detected and potentially produce a response."
+              },
+              {
+                "term": "Rods and Cones",
+                "definition": "Two types of specialized cells in the eye that detect light and send visual information toward the brain."
+              },
+              {
+                "term": "Vertebrate",
+                "definition": "An animal with a spinal column that supports the body and protects an important pathway for communication with the brain."
+              },
+              {
+                "term": "Spinal Cord",
+                "definition": "A bundle of nerve tissue protected by the backbone that transmits messages between the brain and body and coordinates some rapid reflexes."
+              },
+              {
+                "term": "Central Nervous System",
+                "definition": "The main information-processing division of a vertebrate\\'s neural network, consisting of the brain and spinal cord."
+              },
+              {
+                "term": "Peripheral Nervous System",
+                "definition": "The division of a vertebrate\\'s neural network outside the brain and spinal cord that carries messages between the body and its main processing centers."
+              },
+              {
+                "term": "Sensory Neuron",
+                "definition": "A specialized cell that detects changes and carries information from receptors toward the brain or spinal cord."
+              },
+              {
+                "term": "Reflex",
+                "definition": "A rapid, relatively automatic response that can be coordinated through the spinal cord without detailed processing in the brain."
+              },
+              {
+                "term": "Somatosensory System",
+                "definition": "The body\\'s network for detecting touch, pressure, temperature, pain, and related physical information."
+              },
+              {
+                "term": "Nociceptor",
+                "definition": "A specialized receptor that detects potentially damaging stimulation and contributes to the experience of pain."
+              },
+              {
+                "term": "Autonomic Nervous System",
+                "definition": "The involuntary system of the body\\'s neural network that is responsible for sustaining the unconscious bodily processes such as breathing and heart rate."
+              },
+              {
+                "term": "Sympathetic Nervous System",
+                "definition": "The involuntary division that raises alertness, heart rate, and readiness to act when danger is detected."
+              },
+              {
+                "term": "Parasympathetic Nervous System",
+                "definition": "The involuntary division that helps the body recover after a threat by slowing heart rate and supporting digestion."
+              },
+              {
+                "term": "Brainstem",
+                "definition": "The region connecting the brain to the spinal cord that relays messages important for automatic body functions."
+              },
+              {
+                "term": "Blood-Brain Barrier",
+                "definition": "A selective protective layer around the brain\\'s blood supply that limits which substances can enter its tissues."
+              },
+              {
+                "term": "Ganglion",
+                "definition": "A cluster of nerve cells that can process information in parts of an invertebrate\\'s body."
+              },
+              {
+                "term": "Cephalopod",
+                "definition": "A group of marine invertebrates, including squid and octopuses, with especially complex neural organization."
+              },
+              {
+                "term": "Hormone",
+                "definition": "A chemical messenger released into the body, often traveling through the bloodstream to act on particular tissues."
+              },
+              {
+                "term": "Endocrine Gland",
+                "definition": "A specialized organ or tissue that releases chemical messengers into the body to influence development, physiology, or activity."
+              },
+              {
+                "term": "Endogenous Hormone",
+                "definition": "A body-regulating chemical messenger produced within the animal itself rather than obtained from an outside source."
+              },
+              {
+                "term": "Exogenous Hormone",
+                "definition": "A body-regulating chemical messenger introduced from outside an animal rather than made inside its own body."
+              }
+            ]
+          },
+          {
+            "id": "1.2",
+            "cards": [
+              {
+                "term": "Receptor",
+                "definition": "A structure on or inside a target cell that binds a particular messenger molecule and helps trigger a response."
+              },
+              {
+                "term": "Adrenal Gland",
+                "definition": "An organ located above a kidney that releases chemicals involved in the body\\'s response to threatening situations."
+              },
+              {
+                "term": "Pituitary Gland",
+                "definition": "A small organ in the brain that releases chemical messengers which influence other organs and body processes."
+              },
+              {
+                "term": "Ghrelin",
+                "definition": "A chemical messenger that indicates a need for nutrients and helps trigger food-seeking activity."
+              },
+              {
+                "term": "Leptin",
+                "definition": "A chemical messenger that signals that an animal should stop seeking food."
+              },
+              {
+                "term": "Testosterone",
+                "definition": "A chemical messenger associated with reproductive development, muscle and bone development, and some aggressive actions."
+              },
+              {
+                "term": "Homeostasis",
+                "definition": "The maintenance of internal conditions near the levels needed for an animal to survive and function."
+              },
+              {
+                "term": "Stressor",
+                "definition": "An internal or external factor that disrupts an animal\\'s bodily balance and prompts a protective response."
+              },
+              {
+                "term": "Abnormal Repetitive Behavior",
+                "definition": "A persistent, frequently repeated action with no obvious function, such as pacing in a barren enclosure."
+              },
+              {
+                "term": "Hypothalamic-Pituitary-Adrenal (HPA) Axis",
+                "definition": "A hormonal negative feedback loop between the hypothalamus and pituitary in the brain and the adrenal glands, which are located on top of the kidneys, that triggers the body to respond to a stressor."
+              },
+              {
+                "term": "Cortisol",
+                "definition": "A chemical released by organs above the kidneys during challenging situations that also helps shut down its own release through feedback."
+              },
+              {
+                "term": "Negative Feedback Loop",
+                "definition": "A regulatory process in which increasing levels of a product reduce or stop the activity that creates more of it."
+              },
+              {
+                "term": "Biological Rhythm",
+                "definition": "An internally regulated cycle that influences when an animal performs activities such as sleeping, feeding, or reproducing."
+              },
+              {
+                "term": "Circadian Rhythm",
+                "definition": "An internally generated cycle of approximately twenty-four hours that continues without outside timing cues and can adjust to local conditions."
+              },
+              {
+                "term": "Chronobiology",
+                "definition": "The scientific study of regularly recurring timing patterns in living organisms."
+              },
+              {
+                "term": "Suprachiasmatic Nucleus (SCN)",
+                "definition": "A small brain region in vertebrates that coordinates daily timing using information such as light signals."
+              },
+              {
+                "term": "Zeitgeber",
+                "definition": "An outside cue, such as daylight, that helps an animal reset its internal timing to match the environment."
+              },
+              {
+                "term": "Jet Lag",
+                "definition": "A temporary mismatch between the body\\'s internal daily timing and the local day-night cycle after travel across time zones."
+              },
+              {
+                "term": "Diurnal",
+                "definition": "Describes an animal that is generally active in daylight and rests during the night."
+              },
+              {
+                "term": "Nocturnal",
+                "definition": "Describes an animal that is generally active at night and rests during daylight."
+              },
+              {
+                "term": "Crepuscular",
+                "definition": "Describes an animal whose activity is concentrated around dawn and dusk."
+              },
+              {
+                "term": "Seasonal Rhythm",
+                "definition": "A recurring pattern of activity associated with the time of year and environmental cues such as day length or temperature."
+              },
+              {
+                "term": "Instinctual Behavior",
+                "definition": "An action an animal is born able to perform through inherited biological mechanisms, rather than first acquiring the ability through experience."
+              },
+              {
+                "term": "Fixed-Motor Pattern",
+                "definition": "A largely predetermined sequence of movements that continues even when environmental conditions change."
+              },
+              {
+                "term": "Learned Behavior",
+                "definition": "A relatively lasting change in how an animal acts that results from experience rather than being present fully at birth."
+              },
+              {
+                "term": "Nonassociative Learning",
+                "definition": "A change in responsiveness resulting from exposure to a single kind of stimulus, without linking it to another event."
+              }
+            ]
+          },
+          {
+            "id": "1.3",
+            "cards": [
+              {
+                "term": "Habituation",
+                "definition": "A reduced response after harmless stimulation is encountered repeatedly, unrelated to fatigue."
+              },
+              {
+                "term": "Sensitization",
+                "definition": "A form of non-associative learning where an animal increases its response to a stimulus over time."
+              },
+              {
+                "term": "Synaptic Plasticity",
+                "definition": "The ability of connections between nerve cells to change their strength or function through experience."
+              },
+              {
+                "term": "Associative Learning",
+                "definition": "Acquiring a connection between events, or between an action and its consequences, so future outcomes can be predicted."
+              },
+              {
+                "term": "Classical Conditioning",
+                "definition": "A process in which a previously neutral cue comes to trigger a response after repeatedly occurring shortly before another meaningful event."
+              },
+              {
+                "term": "Neutral Stimulus",
+                "definition": "A cue that initially does not produce the particular automatic response being studied."
+              },
+              {
+                "term": "Unconditioned Stimulus",
+                "definition": "An event, such as the presentation of food, that naturally produces a particular response without prior training."
+              },
+              {
+                "term": "Unconditioned Response",
+                "definition": "An automatic reaction that occurs naturally when a meaningful event is presented, before any training."
+              },
+              {
+                "term": "Conditioned Stimulus",
+                "definition": "A formerly neutral cue that has acquired the ability to trigger a response after being paired with another event."
+              },
+              {
+                "term": "Conditioned Response",
+                "definition": "An acquired reaction to a cue that previously did not produce that reaction."
+              },
+              {
+                "term": "Generalization",
+                "definition": "Responding to a new cue because it resembles one already connected with a particular outcome."
+              },
+              {
+                "term": "Operant Conditioning",
+                "definition": "A process in which an animal changes a voluntary action after discovering that the action has predictable consequences."
+              },
+              {
+                "term": "Positive Reinforcement",
+                "definition": "Providing something desirable after an action so that the action becomes more likely in the future."
+              },
+              {
+                "term": "Negative Reinforcement",
+                "definition": "Removing something unpleasant after an action so that the action becomes more likely in the future."
+              },
+              {
+                "term": "Positive Punishment",
+                "definition": "Adding an unpleasant consequence after an action to make that action less likely to occur again."
+              },
+              {
+                "term": "Negative Punishment",
+                "definition": "Taking away something desirable after an action to make that action less likely to occur again."
+              },
+              {
+                "term": "Neurogenesis",
+                "definition": "The formation of new nerve cells, which can occur in certain brain regions during an animal\\'s life."
+              },
+              {
+                "term": "Complex Learning",
+                "definition": "Using several kinds of information and previous experience to adjust actions in familiar or unfamiliar situations."
+              },
+              {
+                "term": "Spatial Cognition",
+                "definition": "The ability to understand locations and use information about surrounding places to find destinations and navigate."
+              },
+              {
+                "term": "Landmark",
+                "definition": "A recognizable object or feature used by an animal to identify a particular place or help find its way."
+              },
+              {
+                "term": "Route",
+                "definition": "A remembered path followed through repeated experience to move between places."
+              },
+              {
+                "term": "Cognitive Map",
+                "definition": "An internal representation of where locations are in relation to one another, used to guide movement."
+              },
+              {
+                "term": "Social Learning",
+                "definition": "Acquiring a way of acting by watching other animals and adjusting one\\'s own actions accordingly."
+              },
+              {
+                "term": "Critical Period",
+                "definition": "A limited developmental window when exposure to certain experiences is necessary for an ability to develop normally."
+              },
+              {
+                "term": "Intergenerational Effect",
+                "definition": "An influence of a parent\\'s conditions or experiences on the development or actions of its offspring."
+              },
+              {
+                "term": "Epigenetic Effect",
+                "definition": "A change in how inherited instructions are used, without directly changing the underlying DNA sequence."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "ap-social-science-section1": {
     "id": "ap-social-science-section1",
     "type": "flashcards",

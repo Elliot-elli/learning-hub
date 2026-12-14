@@ -599,7 +599,6 @@ async function testReview(browser, site, subjectIds) {
   });
 
   const deckA = decks[0];
-  const deckB = decks[1] || null;
   const unsureTerm = deckA.terms[0];
   const unknownTerm = deckA.terms[1];
   const learnedTerm = deckA.terms[2];
@@ -754,9 +753,21 @@ async function testReview(browser, site, subjectIds) {
     activeTab.length === 1 && activeTab[0] === deckA.subjectTitle,
     activeTab.join(','));
 
-  /* ---- picking a subject shows its sections ---- */
-  if (deckB) {
-    await page.locator('.review-tab', { hasText: deckB.subjectTitle }).click();
+  /* ---- picking a subject shows its sections ----
+     The subject to pick has to be a different one from the subject the
+     words were marked in: the empty state only shows for a subject with
+     nothing waiting. The tab is picked by its own attribute, because a
+     name that is part of another name ("Science" inside "Social
+     Science") would match two tabs. */
+  const otherSubject = await page.evaluate((activeId) => {
+    var subjects = (window.LH_SITE.subjects || []).filter(function (subject) {
+      return subject.id !== activeId;
+    });
+    return subjects.length ? subjects[0].id : null;
+  }, deckA.subjectId);
+
+  if (otherSubject) {
+    await page.locator('.review-tab[data-subject="' + otherSubject + '"]').click();
     await page.waitForTimeout(200);
     check(site + ': picking a subject keeps the page in the review path',
       !/flashcards/.test(page.url()), page.url());

@@ -101,6 +101,24 @@
       不用再逐次问「要不要加一句说明」。
     - 判据：`tools/verify_v23_ui.js`（正向 32 项）、
       `tools/verify_v23_negatives.py`（反向 5 组缺陷注入）。
+14. **成品闪卡从 CNAP 归档接入，站内设计说了算**（2026-12-14 定稿）——
+    归档位置：桌面 `产品侧/学术备战支持/闪卡html/`（`AP_Flashcards/` 与 `AD_Flashcards/`）。
+    - **接入 = 一次重塑，不是一次重写**：从成品的 `const GAME` 块取卡，
+      转成站内模块形状（`sections[].levels[].cards[]`），
+      **卡片内容逐字不动，顺序不动**。成品的样式、脚本、提示语一律不带进站——
+      站内的界面与引擎说了算。
+    - **模块 id = `ap-<学科slug>-section<N>`**，
+      `storeKey = fx_fc_v1:<模块 id>`（成品的 key 可能带 `cnap-` 前缀与批次字母，
+      **接站时一律换成站内命名**；站内没有 CNAP 这个概念，标题里也不留这个前缀）。
+    - **章节切分照成品原样保留**：成品按 20–30 张/章切好了，站内不重排
+      （引擎启动时会把章节改写成 `chapter1`、`chapter2`…，那是存档键，改了会让学生进度失联）。
+    - **章节数是契约的一部分**：`verify_content.py` 现在拿基线比对
+      **每章张数**，只比对卡数是不够的。
+    - **来源要登记**：`docs/baseline/cnap-sources.json` 写明每个模块是从哪份成品来的，
+      `verify_cnap_sources.py` 据此逐卡核对。**没有这张登记表，
+      「把卡改名」就能绕过检查** —— 模块一旦对不上成品，必须 FAIL 而不是「找不到对应」。
+    - 工具：`tools/import_cnap.py`（成品 → 站内模块）、
+      `tools/register_module.py`（模块 → 导航登记）。
 
 ---
 
@@ -243,15 +261,18 @@ export NODE_PATH=C:/Users/EDY/.workbuddy/binaries/node/workspace/node_modules
 
 "$PY" tools/build.py                       # 构建两个站
 "$PY" tools/build.py ap                    # 只构建 AP（AD 产物逐字节不变）
-"$PY" tools/verify_content.py              # 128 卡逐条对账 + 站点隔离
+"$PY" tools/verify_content.py              # 268 卡逐条对账 + 章节切分 + 站点隔离
 "$PY" tools/verify_baseline.py             # 游戏资产 sha256
 "$PY" tools/check_css_vars.py              # CSS 变量全部可解析
+"$PY" tools/verify_cnap_sources.py         # 站内模块与 CNAP 成品逐卡一致
 "$PY" "C:/Users/EDY/.workbuddy/skills/stop-waffling-skills/scripts/check_copy.py" . --severity P0,P1,P2
-node tools/verify_browser.js               # 浏览器实测（106 项）
-node tools/verify_v22_interactions.js      # 本轮三项需求专项（60 项）
-node tools/verify_v23_ui.js                # 界面简化专项（32 项）
-"$PY" tools/verify_v23_negatives.py        # 反向验证（5 组缺陷注入必须被抓）
-node tools/verify_file_mode.js             # file:// 双击打开（13 项）
+node tools/verify_browser.js               # 浏览器实测（232 项）
+node tools/verify_v22_interactions.js      # V2.2 三项需求专项
+node tools/verify_v23_ui.js                # V2.3 界面简化专项（32 项）
+node tools/verify_v24_modules.js           # V2.4 多章节接入专项（30 项）
+"$PY" tools/verify_v23_negatives.py        # V2.3 反向验证（5 组缺陷注入必须被抓）
+"$PY" tools/verify_v24_negatives.py        # V2.4 反向验证（7 组缺陷注入必须被抓）
+node tools/verify_file_mode.js             # file:// 双击打开（23 项）
 node tools/shots.js                        # 截图 → shots/
 ```
 
@@ -345,6 +366,8 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
 
 ## 10. 加新学科
 
+> 2026-12-14 起，成品闪卡一律走 CNAP 归档接入，流程见 §2 第 14 条。
+
 1. 在 `content/modules/` 放题库 JSON，`storeKey` 用新命名空间
 2. 在 `content/sites/<site>.json` 登记学科与章节
 3. `python tools/build.py <site>`
@@ -377,7 +400,10 @@ content/modules/*.json
 assets/css/{tokens,shell,flashcards,theme-flashcards,review}.css
 assets/js/{engine,site,player,review-store,review,review-session}.js
 templates/{site,flashcards,404,review-session}.html
-tools/{build.py,check_css_vars.py,verify_content.py,verify_baseline.py,verify_browser.js,verify_file_mode.js,shots.js,game-baseline.json}
+tools/{build.py,import_cnap.py,register_module.py,check_css_vars.py,
+      verify_content.py,verify_baseline.py,verify_cnap_sources.py,
+      verify_browser.js,verify_file_mode.js,verify_v24_modules.js,shots.js,
+      game-baseline.json}
 ```
 
 **产物（构建生成，勿手改）**
@@ -391,5 +417,7 @@ shots/  截图
 **基线（只读）**
 
 ```
-tools/game-baseline.json   引擎与闪卡样式的 sha256
+tools/game-baseline.json        引擎与闪卡样式的 sha256
+docs/baseline/content/         上一次验收通过的内容（逐卡比对的依据）
+docs/baseline/cnap-sources.json 每个模块是从哪份成品来的
 ```

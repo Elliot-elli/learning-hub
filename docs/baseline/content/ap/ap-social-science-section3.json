@@ -1,0 +1,338 @@
+{
+  "id": "ap-social-science-section3",
+  "type": "flashcards",
+  "title": "AP Social Science",
+  "subjectLine": "AP Social Science Section 3",
+  "storeKey": "fx_fc_v1:ap-social-science-section3",
+  "sections": [
+    {
+      "num": 1,
+      "label": "Section 1",
+      "levels": [
+        {
+          "id": "1.1",
+          "cards": [
+            {
+              "term": "Population distribution",
+              "definition": "The pattern of where people live across geographic space, shaped by environmental and human factors."
+            },
+            {
+              "term": "Population cluster",
+              "definition": "A relatively large concentration of people living within a particular geographic area."
+            },
+            {
+              "term": "Midlatitudes",
+              "definition": "The broad zones between tropical and polar regions where many settlements benefit from relatively moderate climates."
+            },
+            {
+              "term": "Urbanization",
+              "definition": "The process through which an increasing share of people live in towns and cities."
+            },
+            {
+              "term": "Migration network",
+              "definition": "Family and community connections that make a destination attractive to additional people who move there."
+            },
+            {
+              "term": "Chain migration",
+              "definition": "A pattern in which people relocate to join relatives or an established community at their destination."
+            },
+            {
+              "term": "Arithmetic density",
+              "definition": "A measure calculated by dividing the total number of people living in a place by its total land area."
+            },
+            {
+              "term": "Physiological density",
+              "definition": "A measure calculated by dividing the total number of people living in a place by its farmable land area."
+            },
+            {
+              "term": "Agricultural density",
+              "definition": "A measure calculated by dividing the number of farmers in a place by its farmable land area."
+            },
+            {
+              "term": "Arable land",
+              "definition": "Land suitable for growing crops and supporting farming."
+            },
+            {
+              "term": "Subsistence farming",
+              "definition": "Producing crops or raising livestock primarily to feed the farmer and the farmer’s family."
+            },
+            {
+              "term": "Mechanized agriculture",
+              "definition": "Food production that relies heavily on machinery, allowing relatively few farmers to cultivate large areas."
+            },
+            {
+              "term": "Rural-urban migration",
+              "definition": "Movement from the countryside to towns or cities, often in search of jobs and services."
+            },
+            {
+              "term": "Ethnic enclave",
+              "definition": "An area where people sharing a particular ethnic or cultural identity live close together."
+            },
+            {
+              "term": "Dependency ratio",
+              "definition": "The number of people generally considered too young or too old to work, compared with every 100 working-age people."
+            },
+            {
+              "term": "Carrying capacity",
+              "definition": "The number of people an area can support over time without exhausting its natural resources."
+            },
+            {
+              "term": "Population composition",
+              "definition": "The characteristics of residents in a place, including their ages, sexes, incomes, education, and occupations."
+            },
+            {
+              "term": "Age-sex distribution",
+              "definition": "The breakdown of a population by age groups and by the number of males and females."
+            },
+            {
+              "term": "Sex ratio",
+              "definition": "The number of males for every 100 females in a population."
+            },
+            {
+              "term": "Young dependents",
+              "definition": "People aged 0–14 who commonly require support such as education, childcare, and healthcare."
+            },
+            {
+              "term": "Working-age population",
+              "definition": "People aged 15–64, a group that provides much of the workforce and economic output."
+            },
+            {
+              "term": "Aging dependents",
+              "definition": "People aged 65 and older who may need retirement income, healthcare, and other support."
+            },
+            {
+              "term": "Population pyramid",
+              "definition": "A diagram showing the proportions of males and females across age groups, often revealing changes in births and longevity."
+            },
+            {
+              "term": "Life expectancy",
+              "definition": "The average length of life anticipated for members of a population under prevailing mortality conditions."
+            },
+            {
+              "term": "Inverted population pyramid",
+              "definition": "An age-and-sex diagram with a relatively narrow base and a wider upper portion, suggesting low births and a large older cohort."
+            },
+            {
+              "term": "Population dynamics",
+              "definition": "The study of changes in the size and makeup of a group of people caused by births, deaths, and movement."
+            }
+          ]
+        },
+        {
+          "id": "1.2",
+          "cards": [
+            {
+              "term": "Demographics",
+              "definition": "Statistical information about people in a specific place and time, such as age, household structure, education, and income."
+            },
+            {
+              "term": "Total fertility rate (TFR)",
+              "definition": "The average number of children a woman would bear over her childbearing years."
+            },
+            {
+              "term": "Crude birth rate (CBR)",
+              "definition": "The number of live births during one year for every 1,000 people in a population."
+            },
+            {
+              "term": "Crude death rate (CDR)",
+              "definition": "The number of deaths during one year for every 1,000 people in a population."
+            },
+            {
+              "term": "Infant mortality rate (IMR)",
+              "definition": "The percentage of children in a population who do not survive their first year of life."
+            },
+            {
+              "term": "Natural increase rate (NIR)",
+              "definition": "Population growth from births minus deaths, excluding movement into or out of the area; calculated using the difference between annual birth and death rates."
+            },
+            {
+              "term": "Doubling time",
+              "definition": "The estimated number of years required for a population to become twice as large at a given growth rate."
+            },
+            {
+              "term": "Rule of 70",
+              "definition": "A shortcut for estimating years until a population doubles by dividing 70 by its annual growth percentage."
+            },
+            {
+              "term": "Net migration",
+              "definition": "The number of people moving into an area minus the number leaving it during a specified period."
+            },
+            {
+              "term": "Net in-migration",
+              "definition": "A positive balance in which more people arrive in an area than depart from it."
+            },
+            {
+              "term": "Net out-migration",
+              "definition": "A negative balance in which more people depart from an area than arrive."
+            },
+            {
+              "term": "Net migration rate",
+              "definition": "The balance of arrivals and departures relative to the total population, usually expressed per 1,000 people."
+            },
+            {
+              "term": "Push factor",
+              "definition": "An unfavorable condition at the place of origin, such as conflict or poverty, that encourages departure."
+            },
+            {
+              "term": "Pull factor",
+              "definition": "An attractive condition at a destination, such as employment or greater safety, that encourages people to move there."
+            },
+            {
+              "term": "Forced migration",
+              "definition": "Relocation against a person’s wishes, often under threats to safety or survival."
+            },
+            {
+              "term": "Voluntary migration",
+              "definition": "Relocation that people choose to undertake rather than being directly compelled to make."
+            },
+            {
+              "term": "International migration",
+              "definition": "Relocation from one country to another."
+            },
+            {
+              "term": "Internal migration",
+              "definition": "Relocation between places within the borders of a single country."
+            },
+            {
+              "term": "Interregional migration",
+              "definition": "Relocation from one major region of a country to a different region in that same country."
+            },
+            {
+              "term": "Intraregional migration",
+              "definition": "Relocation between places located within the same region of a country."
+            },
+            {
+              "term": "Demographic Transition Model (DTM)",
+              "definition": "A five-stage framework showing how birth and death rates typically change as societies develop."
+            },
+            {
+              "term": "High stationary stage",
+              "definition": "The first phase of a birth-and-death framework, characterized by high rates of both and little overall growth."
+            },
+            {
+              "term": "Early expanding stage",
+              "definition": "The second phase of a birth-and-death framework, with births remaining high while deaths begin to fall rapidly."
+            },
+            {
+              "term": "Late expanding stage",
+              "definition": "The third phase of a birth-and-death framework, with births declining and deaths remaining relatively low."
+            },
+            {
+              "term": "Low stationary stage",
+              "definition": "The fourth phase of a birth-and-death framework, with both rates low and growth slow or stable."
+            },
+            {
+              "term": "Declining stage",
+              "definition": "The fifth phase of a birth-and-death framework, with very low births, an aging population, and possible natural decrease."
+            }
+          ]
+        },
+        {
+          "id": "1.3",
+          "cards": [
+            {
+              "term": "Epidemiological Transition Model (ETM)",
+              "definition": "A five-stage framework describing shifts in the main causes and levels of death as health and living conditions change."
+            },
+            {
+              "term": "Pestilence and famine stage",
+              "definition": "The first phase of a disease-and-death framework, marked by very high deaths from infections and severe shortages of food."
+            },
+            {
+              "term": "Receding pandemics stage",
+              "definition": "The second phase of a disease-and-death framework, when deaths from infectious illnesses fall with better sanitation, food, and healthcare."
+            },
+            {
+              "term": "Degenerative and human-created diseases stage",
+              "definition": "The third phase of a disease-and-death framework, when chronic and lifestyle-related conditions become leading causes of death."
+            },
+            {
+              "term": "Delayed degenerative diseases stage",
+              "definition": "The fourth phase of a disease-and-death framework, when medical improvements help people live longer despite chronic illness."
+            },
+            {
+              "term": "Reemerging infectious diseases stage",
+              "definition": "The fifth phase of a disease-and-death framework, in which evolving pathogens and other pressures may cause infectious illnesses to rise again."
+            },
+            {
+              "term": "Antibacterial resistance",
+              "definition": "A reduction in how effectively medicines designed to kill or inhibit bacteria work as bacteria become less susceptible."
+            },
+            {
+              "term": "Malthusian theory",
+              "definition": "The argument that human numbers can increase faster than food supplies, eventually leading to shortages and limits on growth."
+            },
+            {
+              "term": "Exponential growth",
+              "definition": "An increase by a constant percentage over time, producing progressively larger numerical gains."
+            },
+            {
+              "term": "Linear growth",
+              "definition": "An increase by approximately the same numerical amount in each successive period."
+            },
+            {
+              "term": "Preventative checks",
+              "definition": "Deliberate choices, such as delaying childbirth, intended to slow increases in human numbers."
+            },
+            {
+              "term": "Positive checks",
+              "definition": "Crises such as war, famine, or disease that raise deaths and constrain the size of a human population."
+            },
+            {
+              "term": "Overpopulation",
+              "definition": "A condition in which an area does not have enough available resources to support all its residents sustainably."
+            },
+            {
+              "term": "Green Revolution",
+              "definition": "A period of major farming advances involving improved seeds, fertilizers, pesticides, and irrigation that greatly increased food production."
+            },
+            {
+              "term": "Neo-Malthusian movement",
+              "definition": "A twentieth-century revival of concerns that rapid increases in human numbers threaten resources and environmental sustainability."
+            },
+            {
+              "term": "Cornucopians",
+              "definition": "Thinkers who argue that human creativity and new technology can overcome resource shortages linked to growing populations."
+            },
+            {
+              "term": "Population policies",
+              "definition": "Government laws and programs intended to influence births, family size, or the movement of people."
+            },
+            {
+              "term": "Pronatalist policies",
+              "definition": "Government measures intended to encourage families to have more children, often through benefits or parental support."
+            },
+            {
+              "term": "Replacement fertility rate",
+              "definition": "The average number of children per woman, commonly about 2.1, needed for a population to replace itself over generations without movement."
+            },
+            {
+              "term": "Antinatalist policies",
+              "definition": "Government measures intended to discourage births or slow increases in human numbers."
+            },
+            {
+              "term": "Migration policies",
+              "definition": "Government laws and programs that affect entry into and departure from a country."
+            },
+            {
+              "term": "Child mortality rate (CMR)",
+              "definition": "The likelihood of a child dying between the first and fifth birthdays."
+            },
+            {
+              "term": "Maternal mortality rate (MMR)",
+              "definition": "The number of deaths from pregnancy-related causes per 100,000 live births."
+            },
+            {
+              "term": "Aging population",
+              "definition": "A society in which older adults make up an increasing proportion of residents, creating greater demand for retirement and healthcare support."
+            },
+            {
+              "term": "Old-age dependency ratio",
+              "definition": "The number of older people generally considered dependent compared with the number of working-age people."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1107,3 +1107,97 @@ flex 项是块级盒，`innerText` 按块级盒断行。
 | 标签 | `v1.5.0` |
 | 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
 | 回滚 | `git revert <sha>` 或 `git checkout v1.4.0` |
+
+---
+
+## 附录 · iter-2026-12-14-02（V2.4）改动速查
+
+> 主题：把 CNAP 做好的 Social Science 闪卡接进 AP 站，一个学科一个学科地接。
+
+### 已修改与新增的文件
+
+| 文件 | 要点 |
+|---|---|
+| `content/modules/ap-social-science-section2.json` | 新增：Social Science Section 2（63 卡 / 3 章），从 CNAP 成品逐卡转来 |
+| `content/modules/ap-social-science-section3.json` | 新增：Social Science Section 3（77 卡 / 3 章），同上 |
+| `content/sites/ap.json` | Social Science 学科下登记 Section 2 与 Section 3 |
+| `tools/import_cnap.py` | 新增：成品 HTML → 站内模块。认得两种数据形状，校验词条，写 4 个顶层字段 |
+| `tools/register_module.py` | 新增：把模块登记进导航，登记格式始终一致 |
+| `tools/verify_cnap_sources.py` | 新增：站内模块与成品逐卡核对 |
+| `tools/verify_v24_modules.js` | 新增：本轮专项正向断言（30 项） |
+| `tools/verify_v24_negatives.py` | 新增：本轮专项反向验证（7 组缺陷注入） |
+| `tools/verify_content.py` | **补上章节切分比对**（原来只比卡数与存档 key）；基线改用 `docs/baseline/`；牌组清单扩到 5 个 |
+| `tools/verify_browser.js` | 滚动位置判据改为按「点击瞬间」的偏移比对；新增一条「写入的偏移与点击瞬间一致」 |
+| `tools/shots.js` | 增加 Social Science 学科页截图 |
+| `docs/baseline/content/{ap,ad}/*.json` | 新增：上一次验收通过的内容，作为逐卡比对的依据 |
+| `docs/baseline/cnap-sources.json` | 新增：每个模块来自哪份成品的登记表 |
+| `docs/baseline/README.md` | 新增：基线的用途与更新时机 |
+| `docs/CONTEXT.md` | §2 新增第 14 条（CNAP 接入规则）、§7 校验命令、§10 与 §12 同步 |
+
+### 新增功能
+
+| 变化 | 前后对比 |
+|---|---|
+| **Social Science 从 1 个章节变成 3 个** | 之前学科页只有 Section 1；现在 Section 1 / 2 / 3 三行 |
+| **可学词条从 84 张变成 224 张** | Courses 页 Social Science 卡片由「1 section · 84 cards」变成「3 sections · 224 cards」 |
+| **接入流程可复用** | 下一份成品只要一条导入命令 + 一条登记命令，不用再手写 JSON |
+
+### 值得注意的地方
+
+**1. Section 1 与站内已有模块逐卡一致（84/84），所以站内那份一个字没动**
+成品与站内模块逐卡比对 84/84 全等 → **存档 key、章节切分、词条全部保持原样**，
+学生在这一章的进度不受任何影响。这是本轮最重要的一条结论。
+
+**2. 成品的存档 key 不能直接用**
+Section 2 的成品用 `fx_fc_v1:cnap-social-science-section2b`，站内规矩是
+`fx_fc_v1:<模块 id>`（`ap-social-science-section2`）。站内没有 CNAP 这个概念，
+标题里也不留这个前缀 —— 接站时一律换成站内命名。
+成品是别的 origin 上的独立产品，进度本来就不互通，改 key 没有损失。
+
+**3. 章节切分是契约的一部分，原样保留**
+成品按 20–30 张/章切好了，站内不重排。引擎启动时会把章节名改写成
+`chapter1`、`chapter2`…，那个名字就是存档键 —— 改切分等于让学生进度失联。
+→ `verify_content.py` 原来只比卡数与存档 key，**章节数没比**。
+本轮补上「每章张数」的比对（把两章并成一章，原来查不出来）。
+
+**4. 没有来源登记表，「改卡改名」就能绕过检查**
+第一版 `verify_cnap_sources.py` 的判据是「在归档里找一份逐卡一致的成品」，
+找不到就 FAIL。这有个洞：把一张卡的词改掉，就再也找不到一致的成品了，
+于是变成「没有对应」而不是「对不上」。
+→ 改成**先登记来源**（`docs/baseline/cnap-sources.json`），再按登记逐卡核对；
+  没有登记的模块只作提示，不算失败。
+
+**5. 判据自身是 bug（第二次撞上）**
+`verify_browser.js` 的滚动恢复判据，拿「滚到底的偏移」去比「回来后的偏移」。
+上一轮把点击目标从小圆箭头换成整行之后，Playwright 会先把整行滚进视口再点，
+于是点击瞬间的偏移已经不是滚到底那个数了。
+探针量到的实际时序：滚到底 279 → 滚进视口 101 → **站点存 101** → 回来 101，
+存取完全一致，是判据比错了对象。
+→ 判据改成按「点击瞬间」的偏移比对，并补一条「写入的值与点击瞬间一致」。
+
+**6. 反向验证第一次跑，5 组没被抓住 —— 两组是判据的洞，三组是脚本自己的错**
+- 章节合并没被抓住 → 判据缺章节比对（已补）
+- 「改名后与成品对不上」其实 FAIL 了，是我写的期望串与实际文案不一致
+- 三组浏览器判据全部通过 → **脚本跑浏览器判据前没重新构建**，读的是上一次的产物
+- 「重复词」那一组注入写错了：把 A 牌组的词抄进 B 牌组，**跨牌组重名是合法的**
+  （复习主键含学科与章节）→ build 放行是对的，改成同一牌组内重复才抓得住
+
+**7. 反向验证脚本读的是构建产物，判据却读源码 —— 两者必须一致**
+浏览器判据看的是 `site/` 里的产物，内容判据看的是 `content/`。
+注入改的是源码。所以**跑浏览器判据前必须重建**，否则改了什么它都不知道。
+
+### 本轮未做（有意排除）
+
+- **AD 站未动**（用户明确要求本轮只做 CNAP）。AD 的归档成品已扫到，
+  10 份待接入，留到下一轮。
+- **站内 `content/sites/*.json` 里学科的 `description` 字段**：V2.3 起界面不再渲染它，
+  字段留着无害，本轮不动。
+- **学科页章节行右侧的留白**：去掉箭头后那半边是空的，属版式调整，未顺手改。
+
+### 版本与回滚
+
+| 项 | 值 |
+|---|---|
+| 分支 | `feature/iter-2026-12-14-02` |
+| 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
+| 回滚 | `git revert <sha>` 或 `git checkout v1.5.0` |

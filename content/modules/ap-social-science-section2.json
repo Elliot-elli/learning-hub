@@ -1,0 +1,282 @@
+{
+  "id": "ap-social-science-section2",
+  "type": "flashcards",
+  "title": "AP Social Science",
+  "subjectLine": "AP Social Science Section 2",
+  "storeKey": "fx_fc_v1:ap-social-science-section2",
+  "sections": [
+    {
+      "num": 1,
+      "label": "Section 1",
+      "levels": [
+        {
+          "id": "1.1",
+          "cards": [
+            {
+              "term": "Cultural geography",
+              "definition": "The branch of human geography that examines how shared ways of life vary between places, change over time, and spread across space."
+            },
+            {
+              "term": "Culture",
+              "definition": "The shared customs, beliefs, traditions, and ways of life of a group of people."
+            },
+            {
+              "term": "Material culture",
+              "definition": "Physical objects made or used by people that express their shared ways of life, such as clothing, tools, buildings, and artwork."
+            },
+            {
+              "term": "Nonmaterial culture",
+              "definition": "Intangible parts of a society’s way of life, including beliefs, values, language, and ideas."
+            },
+            {
+              "term": "Cultural hearth",
+              "definition": "A geographic place where a particular society’s way of life or a distinctive practice first developed."
+            },
+            {
+              "term": "Cultural trait",
+              "definition": "A single identifiable element of a group’s way of life, such as a food, language, or style of clothing."
+            },
+            {
+              "term": "Cultural complex",
+              "definition": "A collection of related practices or features that together form a broader tradition, such as those involved in a wedding."
+            },
+            {
+              "term": "Cultural system",
+              "definition": "A broad arrangement of related traditions and practices that helps organize major areas of society, including education and government."
+            },
+            {
+              "term": "Habit",
+              "definition": "A personal action or routine that an individual performs repeatedly."
+            },
+            {
+              "term": "Custom",
+              "definition": "A shared behavior or practice that members of a group regularly follow."
+            },
+            {
+              "term": "Folk culture",
+              "definition": "Locally rooted traditions and practices that usually change gradually and remain closely tied to particular communities and environments."
+            },
+            {
+              "term": "Popular culture",
+              "definition": "Widely shared trends and practices that often spread quickly through mass media, technology, and global connections."
+            },
+            {
+              "term": "Globalization",
+              "definition": "The increasing interconnectedness of countries and societies through trade, communication, travel, and technology."
+            },
+            {
+              "term": "homogenization",
+              "definition": "The process by which differences among societies diminish as their practices, products, or appearances become more alike."
+            },
+            {
+              "term": "Ethnocentrism",
+              "definition": "The practice of evaluating another society’s beliefs and behavior using the standards of one’s own group."
+            },
+            {
+              "term": "Cultural relativism",
+              "definition": "An approach to understanding another society’s beliefs and practices in terms of that society’s own values and context."
+            },
+            {
+              "term": "Cultural landscape",
+              "definition": "A geographic area whose natural and human-made features reflect how people have used and shaped it over time."
+            },
+            {
+              "term": "Traditional architecture",
+              "definition": "Building designs that reflect longstanding local practices, materials, and styles associated with a particular place."
+            },
+            {
+              "term": "Postmodern architecture",
+              "definition": "A building approach characterized by inventive, symbolic, and sometimes deliberately unconventional designs."
+            },
+            {
+              "term": "Sequent occupancy",
+              "definition": "The successive layers of marks that different societies leave on the same place over time."
+            },
+            {
+              "term": "Symbolic landscape",
+              "definition": "A place whose importance comes from deep shared religious, historical, or other meanings attached to it."
+            }
+          ]
+        },
+        {
+          "id": "1.2",
+          "cards": [
+            {
+              "term": "Gender roles",
+              "definition": "Social expectations about how people should behave or what responsibilities they should have based on gender."
+            },
+            {
+              "term": "Feminism",
+              "definition": "The advocacy of equal rights and opportunities for women and men."
+            },
+            {
+              "term": "Patriarchy",
+              "definition": "A social arrangement in which men hold more power and authority than women."
+            },
+            {
+              "term": "Ethnic neighborhood",
+              "definition": "An area where a community with a shared heritage is concentrated and visibly expresses its traditions and identity."
+            },
+            {
+              "term": "Toponyms",
+              "definition": "Names assigned to geographic places that may preserve evidence of language, history, and shared identity."
+            },
+            {
+              "term": "Cultural ecology",
+              "definition": "The study of how communities respond to and interact with their natural surroundings through shared practices."
+            },
+            {
+              "term": "Adaptive strategies",
+              "definition": "Ways that communities adjust their livelihoods and practices to the conditions of their environment."
+            },
+            {
+              "term": "Survey systems",
+              "definition": "Organized methods for dividing land and describing the boundaries of properties."
+            },
+            {
+              "term": "Long lot surveying",
+              "definition": "A land-division method that creates long, narrow properties extending outward from a river or other waterway."
+            },
+            {
+              "term": "Metes and bounds surveying",
+              "definition": "A method of describing property boundaries by referring to natural features and recognizable landmarks."
+            },
+            {
+              "term": "Township and range survey system",
+              "definition": "A land-division method that uses a regular grid to establish property boundaries."
+            },
+            {
+              "term": "Rectangular survey system",
+              "definition": "A standardized public land-division method using a grid of regularly shaped parcels, widely applied in the United States."
+            },
+            {
+              "term": "Placelessness",
+              "definition": "The loss of a location’s distinctive identity as its buildings and other features come to resemble those elsewhere."
+            },
+            {
+              "term": "Cultural patterns",
+              "definition": "Recurring shared beliefs, values, social norms, and behaviors that can be identified across a society."
+            },
+            {
+              "term": "Centripetal forces",
+              "definition": "Conditions that draw a state’s population together and strengthen unity, such as shared history or language."
+            },
+            {
+              "term": "Placemaking",
+              "definition": "The use of shared rituals, art, buildings, or public monuments to give a location meaning and support collective identity."
+            },
+            {
+              "term": "Language family",
+              "definition": "A group of tongues descended from a common ancestral source."
+            },
+            {
+              "term": "Indo-European language family",
+              "definition": "A major group of related tongues that includes English, Spanish, Hindi, and many others across Europe and parts of Asia."
+            },
+            {
+              "term": "Sino-Tibetan language family",
+              "definition": "A major group of related tongues spoken across East, South, and Southeast Asia, including Chinese and Tibetan varieties."
+            },
+            {
+              "term": "Lingua franca",
+              "definition": "A shared means of communication used by people who have different native languages."
+            },
+            {
+              "term": "Endangered language",
+              "definition": "A living tongue at risk of falling out of use as its speakers decline or adopt another tongue."
+            }
+          ]
+        },
+        {
+          "id": "1.3",
+          "cards": [
+            {
+              "term": "Extinct language",
+              "definition": "A tongue with no remaining fluent speakers, even if it survives in texts or ceremonial use."
+            },
+            {
+              "term": "Universalizing religions",
+              "definition": "Faith traditions that seek followers from many communities worldwide and actively encourage conversion."
+            },
+            {
+              "term": "Ethnic religions",
+              "definition": "Faith traditions closely associated with a particular people, heritage, or place and generally not focused on worldwide conversion."
+            },
+            {
+              "term": "Ethnicity",
+              "definition": "A shared identity associated with common ancestry, heritage, traditions, or other group characteristics."
+            },
+            {
+              "term": "Segregation",
+              "definition": "The separation of populations into different spaces along racial, ethnic, religious, or social lines."
+            },
+            {
+              "term": "Cultural diffusion",
+              "definition": "The transmission of shared beliefs, practices, or other social features between people, communities, or places."
+            },
+            {
+              "term": "Relocation diffusion",
+              "definition": "The spread of practices or ideas when people physically move from one place to another."
+            },
+            {
+              "term": "Expansion diffusion",
+              "definition": "The outward spread of ideas or practices from an originating center to new areas."
+            },
+            {
+              "term": "Contagious diffusion",
+              "definition": "The rapid person-to-person spread of an idea or practice across a broad population."
+            },
+            {
+              "term": "Hierarchical diffusion",
+              "definition": "The spread of ideas or trends from influential people or major centers to less influential groups or places."
+            },
+            {
+              "term": "Stimulus diffusion",
+              "definition": "The spread of an underlying idea to another society, where it is adopted in a modified form."
+            },
+            {
+              "term": "Maladaptive diffusion",
+              "definition": "The adoption of practices in a new environment where they are inefficient, unsuitable, or harmful."
+            },
+            {
+              "term": "Diffusion S curve",
+              "definition": "A model of cultural diffusion over time showing a slow beginning, rapid increase, and eventual leveling off."
+            },
+            {
+              "term": "Creolization",
+              "definition": "The formation of distinctive new hybrid traditions when previously different groups interact and combine aspects of their ways of life."
+            },
+            {
+              "term": "Syncretism",
+              "definition": "The blending of elements from different religious traditions, belief systems, or societies into a combined form."
+            },
+            {
+              "term": "Cultural assimilation",
+              "definition": "A process in which a minority group adopts a dominant society’s ways, often losing much of its original identity."
+            },
+            {
+              "term": "Lagging diffusion",
+              "definition": "A delay between the introduction of a new practice or innovation and its widespread adoption."
+            },
+            {
+              "term": "Acculturation",
+              "definition": "The adoption of practices from another, often dominant, society while retaining at least some features of one’s original heritage."
+            },
+            {
+              "term": "Multiculturalism",
+              "definition": "The coexistence of several distinct ethnic or heritage groups within a society, with their identities remaining recognizable."
+            },
+            {
+              "term": "Transculturation",
+              "definition": "A process in which contact between societies produces new hybrid expressions through mutual interaction rather than simple replacement."
+            },
+            {
+              "term": "Cultural appropriation",
+              "definition": "The adoption of features from a marginalized group by a dominant group, often without regard for their original context or meaning."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -6,8 +6,8 @@ Usage:
 Two questions are answered separately:
 
   1. Did any card, answer or definition change? The decks in
-     content/modules/ are compared card by card with the snapshot taken
-     before this iteration.
+     content/modules/ are compared card by card with the snapshot of
+     the last accepted state.
   2. Did any site's archive key or chapter order change? Those are
      contract with the learner's existing progress.
 
@@ -30,9 +30,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODULES = os.path.join(ROOT, 'content', 'modules')
 DIST = os.path.join(ROOT, 'site')
 
-# The archived baseline holds the decks under content/<programme>/, so
-# the search looks for that shape rather than for a fixed path.
+# The content contract lives in docs/baseline: it holds the last
+# accepted state of every deck. The older archive is searched too, so
+# the script still works in a checkout that predates the contract.
 BASELINE_CANDIDATES = [
+    os.path.join(ROOT, 'docs', 'baseline'),
     os.path.join(ROOT, 'docs', 'archive', 'iter-01', '_baseline', 'learning-hub-v2'),
     os.path.join(ROOT, '..', 'iterations', 'iter-01', '_baseline', 'learning-hub-v2'),
     os.path.join(ROOT, '..', '_baseline', 'learning-hub-v2'),
@@ -78,13 +80,16 @@ BASELINE = find_baseline()
 
 # Which decks belong to which site, and which belong to the other site.
 SITE_DECKS = {
-    'ap': ['ap-science-section1', 'ap-social-science-section1'],
+    'ap': ['ap-science-section1', 'ap-social-science-section1',
+           'ap-social-science-section2', 'ap-social-science-section3'],
     'ad': ['ad-art-history-section1'],
 }
 
 DECK_FILES = {
     'ap-science-section1': 'ap/ap-science-section1.json',
     'ap-social-science-section1': 'ap/ap-social-science-section1.json',
+    'ap-social-science-section2': 'ap/ap-social-science-section2.json',
+    'ap-social-science-section3': 'ap/ap-social-science-section3.json',
     'ad-art-history-section1': 'ad/ad-art-history-section1.json',
 }
 
@@ -122,6 +127,22 @@ def deck_cards(path):
     return data, cards
 
 
+def chapter_layout(data):
+    """How the cards are cut into chapters.
+
+    The engine renumbers the chapters when it boots (chapter1,
+    chapter2 ...) and that name is what the archive is filed under, so
+    the cut is part of the contract. Moving a card from one chapter to
+    another changes nothing for the learner but moves every chapter
+    after it, and the learner comes back to a chapter that has moved.
+    """
+    layout = []
+    for section in data.get('sections', []):
+        for level in section.get('levels', []):
+            layout.append(len(level.get('cards', [])))
+    return layout
+
+
 def check_cards(problems):
     """Every card must match the archived deck exactly."""
     checked = 0
@@ -141,6 +162,13 @@ def check_cards(problems):
         if base_data.get('storeKey') != new_data.get('storeKey'):
             problems.append('%s storeKey changed: %s -> %s'
                             % (deck_id, base_data.get('storeKey'), new_data.get('storeKey')))
+
+        base_layout = chapter_layout(base_data)
+        new_layout = chapter_layout(new_data)
+        if base_layout != new_layout:
+            problems.append('%s chapter layout changed: %s -> %s'
+                            % (deck_id, base_layout, new_layout))
+
         if len(base_cards) != len(new_cards):
             problems.append('%s card count changed: %d -> %d'
                             % (deck_id, len(base_cards), len(new_cards)))
@@ -231,7 +259,7 @@ def main():
         return 1
 
     print('%d cards match the baseline deck by deck' % checked)
-    print('store keys and chapter counts unchanged')
+    print('store keys and chapter layouts unchanged')
     print('each site loads only its own decks')
     return 0
 

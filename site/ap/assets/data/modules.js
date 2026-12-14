@@ -552,5 +552,625 @@ window.AP_MODULES = {
         ]
       }
     ]
+  },
+  "ap-social-science-section2": {
+    "id": "ap-social-science-section2",
+    "type": "flashcards",
+    "title": "AP Social Science",
+    "subjectLine": "AP Social Science Section 2",
+    "storeKey": "fx_fc_v1:ap-social-science-section2",
+    "sections": [
+      {
+        "num": 1,
+        "label": "Section 1",
+        "levels": [
+          {
+            "id": "1.1",
+            "cards": [
+              {
+                "term": "Cultural geography",
+                "definition": "The branch of human geography that examines how shared ways of life vary between places, change over time, and spread across space."
+              },
+              {
+                "term": "Culture",
+                "definition": "The shared customs, beliefs, traditions, and ways of life of a group of people."
+              },
+              {
+                "term": "Material culture",
+                "definition": "Physical objects made or used by people that express their shared ways of life, such as clothing, tools, buildings, and artwork."
+              },
+              {
+                "term": "Nonmaterial culture",
+                "definition": "Intangible parts of a society’s way of life, including beliefs, values, language, and ideas."
+              },
+              {
+                "term": "Cultural hearth",
+                "definition": "A geographic place where a particular society’s way of life or a distinctive practice first developed."
+              },
+              {
+                "term": "Cultural trait",
+                "definition": "A single identifiable element of a group’s way of life, such as a food, language, or style of clothing."
+              },
+              {
+                "term": "Cultural complex",
+                "definition": "A collection of related practices or features that together form a broader tradition, such as those involved in a wedding."
+              },
+              {
+                "term": "Cultural system",
+                "definition": "A broad arrangement of related traditions and practices that helps organize major areas of society, including education and government."
+              },
+              {
+                "term": "Habit",
+                "definition": "A personal action or routine that an individual performs repeatedly."
+              },
+              {
+                "term": "Custom",
+                "definition": "A shared behavior or practice that members of a group regularly follow."
+              },
+              {
+                "term": "Folk culture",
+                "definition": "Locally rooted traditions and practices that usually change gradually and remain closely tied to particular communities and environments."
+              },
+              {
+                "term": "Popular culture",
+                "definition": "Widely shared trends and practices that often spread quickly through mass media, technology, and global connections."
+              },
+              {
+                "term": "Globalization",
+                "definition": "The increasing interconnectedness of countries and societies through trade, communication, travel, and technology."
+              },
+              {
+                "term": "homogenization",
+                "definition": "The process by which differences among societies diminish as their practices, products, or appearances become more alike."
+              },
+              {
+                "term": "Ethnocentrism",
+                "definition": "The practice of evaluating another society’s beliefs and behavior using the standards of one’s own group."
+              },
+              {
+                "term": "Cultural relativism",
+                "definition": "An approach to understanding another society’s beliefs and practices in terms of that society’s own values and context."
+              },
+              {
+                "term": "Cultural landscape",
+                "definition": "A geographic area whose natural and human-made features reflect how people have used and shaped it over time."
+              },
+              {
+                "term": "Traditional architecture",
+                "definition": "Building designs that reflect longstanding local practices, materials, and styles associated with a particular place."
+              },
+              {
+                "term": "Postmodern architecture",
+                "definition": "A building approach characterized by inventive, symbolic, and sometimes deliberately unconventional designs."
+              },
+              {
+                "term": "Sequent occupancy",
+                "definition": "The successive layers of marks that different societies leave on the same place over time."
+              },
+              {
+                "term": "Symbolic landscape",
+                "definition": "A place whose importance comes from deep shared religious, historical, or other meanings attached to it."
+              }
+            ]
+          },
+          {
+            "id": "1.2",
+            "cards": [
+              {
+                "term": "Gender roles",
+                "definition": "Social expectations about how people should behave or what responsibilities they should have based on gender."
+              },
+              {
+                "term": "Feminism",
+                "definition": "The advocacy of equal rights and opportunities for women and men."
+              },
+              {
+                "term": "Patriarchy",
+                "definition": "A social arrangement in which men hold more power and authority than women."
+              },
+              {
+                "term": "Ethnic neighborhood",
+                "definition": "An area where a community with a shared heritage is concentrated and visibly expresses its traditions and identity."
+              },
+              {
+                "term": "Toponyms",
+                "definition": "Names assigned to geographic places that may preserve evidence of language, history, and shared identity."
+              },
+              {
+                "term": "Cultural ecology",
+                "definition": "The study of how communities respond to and interact with their natural surroundings through shared practices."
+              },
+              {
+                "term": "Adaptive strategies",
+                "definition": "Ways that communities adjust their livelihoods and practices to the conditions of their environment."
+              },
+              {
+                "term": "Survey systems",
+                "definition": "Organized methods for dividing land and describing the boundaries of properties."
+              },
+              {
+                "term": "Long lot surveying",
+                "definition": "A land-division method that creates long, narrow properties extending outward from a river or other waterway."
+              },
+              {
+                "term": "Metes and bounds surveying",
+                "definition": "A method of describing property boundaries by referring to natural features and recognizable landmarks."
+              },
+              {
+                "term": "Township and range survey system",
+                "definition": "A land-division method that uses a regular grid to establish property boundaries."
+              },
+              {
+                "term": "Rectangular survey system",
+                "definition": "A standardized public land-division method using a grid of regularly shaped parcels, widely applied in the United States."
+              },
+              {
+                "term": "Placelessness",
+                "definition": "The loss of a location’s distinctive identity as its buildings and other features come to resemble those elsewhere."
+              },
+              {
+                "term": "Cultural patterns",
+                "definition": "Recurring shared beliefs, values, social norms, and behaviors that can be identified across a society."
+              },
+              {
+                "term": "Centripetal forces",
+                "definition": "Conditions that draw a state’s population together and strengthen unity, such as shared history or language."
+              },
+              {
+                "term": "Placemaking",
+                "definition": "The use of shared rituals, art, buildings, or public monuments to give a location meaning and support collective identity."
+              },
+              {
+                "term": "Language family",
+                "definition": "A group of tongues descended from a common ancestral source."
+              },
+              {
+                "term": "Indo-European language family",
+                "definition": "A major group of related tongues that includes English, Spanish, Hindi, and many others across Europe and parts of Asia."
+              },
+              {
+                "term": "Sino-Tibetan language family",
+                "definition": "A major group of related tongues spoken across East, South, and Southeast Asia, including Chinese and Tibetan varieties."
+              },
+              {
+                "term": "Lingua franca",
+                "definition": "A shared means of communication used by people who have different native languages."
+              },
+              {
+                "term": "Endangered language",
+                "definition": "A living tongue at risk of falling out of use as its speakers decline or adopt another tongue."
+              }
+            ]
+          },
+          {
+            "id": "1.3",
+            "cards": [
+              {
+                "term": "Extinct language",
+                "definition": "A tongue with no remaining fluent speakers, even if it survives in texts or ceremonial use."
+              },
+              {
+                "term": "Universalizing religions",
+                "definition": "Faith traditions that seek followers from many communities worldwide and actively encourage conversion."
+              },
+              {
+                "term": "Ethnic religions",
+                "definition": "Faith traditions closely associated with a particular people, heritage, or place and generally not focused on worldwide conversion."
+              },
+              {
+                "term": "Ethnicity",
+                "definition": "A shared identity associated with common ancestry, heritage, traditions, or other group characteristics."
+              },
+              {
+                "term": "Segregation",
+                "definition": "The separation of populations into different spaces along racial, ethnic, religious, or social lines."
+              },
+              {
+                "term": "Cultural diffusion",
+                "definition": "The transmission of shared beliefs, practices, or other social features between people, communities, or places."
+              },
+              {
+                "term": "Relocation diffusion",
+                "definition": "The spread of practices or ideas when people physically move from one place to another."
+              },
+              {
+                "term": "Expansion diffusion",
+                "definition": "The outward spread of ideas or practices from an originating center to new areas."
+              },
+              {
+                "term": "Contagious diffusion",
+                "definition": "The rapid person-to-person spread of an idea or practice across a broad population."
+              },
+              {
+                "term": "Hierarchical diffusion",
+                "definition": "The spread of ideas or trends from influential people or major centers to less influential groups or places."
+              },
+              {
+                "term": "Stimulus diffusion",
+                "definition": "The spread of an underlying idea to another society, where it is adopted in a modified form."
+              },
+              {
+                "term": "Maladaptive diffusion",
+                "definition": "The adoption of practices in a new environment where they are inefficient, unsuitable, or harmful."
+              },
+              {
+                "term": "Diffusion S curve",
+                "definition": "A model of cultural diffusion over time showing a slow beginning, rapid increase, and eventual leveling off."
+              },
+              {
+                "term": "Creolization",
+                "definition": "The formation of distinctive new hybrid traditions when previously different groups interact and combine aspects of their ways of life."
+              },
+              {
+                "term": "Syncretism",
+                "definition": "The blending of elements from different religious traditions, belief systems, or societies into a combined form."
+              },
+              {
+                "term": "Cultural assimilation",
+                "definition": "A process in which a minority group adopts a dominant society’s ways, often losing much of its original identity."
+              },
+              {
+                "term": "Lagging diffusion",
+                "definition": "A delay between the introduction of a new practice or innovation and its widespread adoption."
+              },
+              {
+                "term": "Acculturation",
+                "definition": "The adoption of practices from another, often dominant, society while retaining at least some features of one’s original heritage."
+              },
+              {
+                "term": "Multiculturalism",
+                "definition": "The coexistence of several distinct ethnic or heritage groups within a society, with their identities remaining recognizable."
+              },
+              {
+                "term": "Transculturation",
+                "definition": "A process in which contact between societies produces new hybrid expressions through mutual interaction rather than simple replacement."
+              },
+              {
+                "term": "Cultural appropriation",
+                "definition": "The adoption of features from a marginalized group by a dominant group, often without regard for their original context or meaning."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "ap-social-science-section3": {
+    "id": "ap-social-science-section3",
+    "type": "flashcards",
+    "title": "AP Social Science",
+    "subjectLine": "AP Social Science Section 3",
+    "storeKey": "fx_fc_v1:ap-social-science-section3",
+    "sections": [
+      {
+        "num": 1,
+        "label": "Section 1",
+        "levels": [
+          {
+            "id": "1.1",
+            "cards": [
+              {
+                "term": "Population distribution",
+                "definition": "The pattern of where people live across geographic space, shaped by environmental and human factors."
+              },
+              {
+                "term": "Population cluster",
+                "definition": "A relatively large concentration of people living within a particular geographic area."
+              },
+              {
+                "term": "Midlatitudes",
+                "definition": "The broad zones between tropical and polar regions where many settlements benefit from relatively moderate climates."
+              },
+              {
+                "term": "Urbanization",
+                "definition": "The process through which an increasing share of people live in towns and cities."
+              },
+              {
+                "term": "Migration network",
+                "definition": "Family and community connections that make a destination attractive to additional people who move there."
+              },
+              {
+                "term": "Chain migration",
+                "definition": "A pattern in which people relocate to join relatives or an established community at their destination."
+              },
+              {
+                "term": "Arithmetic density",
+                "definition": "A measure calculated by dividing the total number of people living in a place by its total land area."
+              },
+              {
+                "term": "Physiological density",
+                "definition": "A measure calculated by dividing the total number of people living in a place by its farmable land area."
+              },
+              {
+                "term": "Agricultural density",
+                "definition": "A measure calculated by dividing the number of farmers in a place by its farmable land area."
+              },
+              {
+                "term": "Arable land",
+                "definition": "Land suitable for growing crops and supporting farming."
+              },
+              {
+                "term": "Subsistence farming",
+                "definition": "Producing crops or raising livestock primarily to feed the farmer and the farmer’s family."
+              },
+              {
+                "term": "Mechanized agriculture",
+                "definition": "Food production that relies heavily on machinery, allowing relatively few farmers to cultivate large areas."
+              },
+              {
+                "term": "Rural-urban migration",
+                "definition": "Movement from the countryside to towns or cities, often in search of jobs and services."
+              },
+              {
+                "term": "Ethnic enclave",
+                "definition": "An area where people sharing a particular ethnic or cultural identity live close together."
+              },
+              {
+                "term": "Dependency ratio",
+                "definition": "The number of people generally considered too young or too old to work, compared with every 100 working-age people."
+              },
+              {
+                "term": "Carrying capacity",
+                "definition": "The number of people an area can support over time without exhausting its natural resources."
+              },
+              {
+                "term": "Population composition",
+                "definition": "The characteristics of residents in a place, including their ages, sexes, incomes, education, and occupations."
+              },
+              {
+                "term": "Age-sex distribution",
+                "definition": "The breakdown of a population by age groups and by the number of males and females."
+              },
+              {
+                "term": "Sex ratio",
+                "definition": "The number of males for every 100 females in a population."
+              },
+              {
+                "term": "Young dependents",
+                "definition": "People aged 0–14 who commonly require support such as education, childcare, and healthcare."
+              },
+              {
+                "term": "Working-age population",
+                "definition": "People aged 15–64, a group that provides much of the workforce and economic output."
+              },
+              {
+                "term": "Aging dependents",
+                "definition": "People aged 65 and older who may need retirement income, healthcare, and other support."
+              },
+              {
+                "term": "Population pyramid",
+                "definition": "A diagram showing the proportions of males and females across age groups, often revealing changes in births and longevity."
+              },
+              {
+                "term": "Life expectancy",
+                "definition": "The average length of life anticipated for members of a population under prevailing mortality conditions."
+              },
+              {
+                "term": "Inverted population pyramid",
+                "definition": "An age-and-sex diagram with a relatively narrow base and a wider upper portion, suggesting low births and a large older cohort."
+              },
+              {
+                "term": "Population dynamics",
+                "definition": "The study of changes in the size and makeup of a group of people caused by births, deaths, and movement."
+              }
+            ]
+          },
+          {
+            "id": "1.2",
+            "cards": [
+              {
+                "term": "Demographics",
+                "definition": "Statistical information about people in a specific place and time, such as age, household structure, education, and income."
+              },
+              {
+                "term": "Total fertility rate (TFR)",
+                "definition": "The average number of children a woman would bear over her childbearing years."
+              },
+              {
+                "term": "Crude birth rate (CBR)",
+                "definition": "The number of live births during one year for every 1,000 people in a population."
+              },
+              {
+                "term": "Crude death rate (CDR)",
+                "definition": "The number of deaths during one year for every 1,000 people in a population."
+              },
+              {
+                "term": "Infant mortality rate (IMR)",
+                "definition": "The percentage of children in a population who do not survive their first year of life."
+              },
+              {
+                "term": "Natural increase rate (NIR)",
+                "definition": "Population growth from births minus deaths, excluding movement into or out of the area; calculated using the difference between annual birth and death rates."
+              },
+              {
+                "term": "Doubling time",
+                "definition": "The estimated number of years required for a population to become twice as large at a given growth rate."
+              },
+              {
+                "term": "Rule of 70",
+                "definition": "A shortcut for estimating years until a population doubles by dividing 70 by its annual growth percentage."
+              },
+              {
+                "term": "Net migration",
+                "definition": "The number of people moving into an area minus the number leaving it during a specified period."
+              },
+              {
+                "term": "Net in-migration",
+                "definition": "A positive balance in which more people arrive in an area than depart from it."
+              },
+              {
+                "term": "Net out-migration",
+                "definition": "A negative balance in which more people depart from an area than arrive."
+              },
+              {
+                "term": "Net migration rate",
+                "definition": "The balance of arrivals and departures relative to the total population, usually expressed per 1,000 people."
+              },
+              {
+                "term": "Push factor",
+                "definition": "An unfavorable condition at the place of origin, such as conflict or poverty, that encourages departure."
+              },
+              {
+                "term": "Pull factor",
+                "definition": "An attractive condition at a destination, such as employment or greater safety, that encourages people to move there."
+              },
+              {
+                "term": "Forced migration",
+                "definition": "Relocation against a person’s wishes, often under threats to safety or survival."
+              },
+              {
+                "term": "Voluntary migration",
+                "definition": "Relocation that people choose to undertake rather than being directly compelled to make."
+              },
+              {
+                "term": "International migration",
+                "definition": "Relocation from one country to another."
+              },
+              {
+                "term": "Internal migration",
+                "definition": "Relocation between places within the borders of a single country."
+              },
+              {
+                "term": "Interregional migration",
+                "definition": "Relocation from one major region of a country to a different region in that same country."
+              },
+              {
+                "term": "Intraregional migration",
+                "definition": "Relocation between places located within the same region of a country."
+              },
+              {
+                "term": "Demographic Transition Model (DTM)",
+                "definition": "A five-stage framework showing how birth and death rates typically change as societies develop."
+              },
+              {
+                "term": "High stationary stage",
+                "definition": "The first phase of a birth-and-death framework, characterized by high rates of both and little overall growth."
+              },
+              {
+                "term": "Early expanding stage",
+                "definition": "The second phase of a birth-and-death framework, with births remaining high while deaths begin to fall rapidly."
+              },
+              {
+                "term": "Late expanding stage",
+                "definition": "The third phase of a birth-and-death framework, with births declining and deaths remaining relatively low."
+              },
+              {
+                "term": "Low stationary stage",
+                "definition": "The fourth phase of a birth-and-death framework, with both rates low and growth slow or stable."
+              },
+              {
+                "term": "Declining stage",
+                "definition": "The fifth phase of a birth-and-death framework, with very low births, an aging population, and possible natural decrease."
+              }
+            ]
+          },
+          {
+            "id": "1.3",
+            "cards": [
+              {
+                "term": "Epidemiological Transition Model (ETM)",
+                "definition": "A five-stage framework describing shifts in the main causes and levels of death as health and living conditions change."
+              },
+              {
+                "term": "Pestilence and famine stage",
+                "definition": "The first phase of a disease-and-death framework, marked by very high deaths from infections and severe shortages of food."
+              },
+              {
+                "term": "Receding pandemics stage",
+                "definition": "The second phase of a disease-and-death framework, when deaths from infectious illnesses fall with better sanitation, food, and healthcare."
+              },
+              {
+                "term": "Degenerative and human-created diseases stage",
+                "definition": "The third phase of a disease-and-death framework, when chronic and lifestyle-related conditions become leading causes of death."
+              },
+              {
+                "term": "Delayed degenerative diseases stage",
+                "definition": "The fourth phase of a disease-and-death framework, when medical improvements help people live longer despite chronic illness."
+              },
+              {
+                "term": "Reemerging infectious diseases stage",
+                "definition": "The fifth phase of a disease-and-death framework, in which evolving pathogens and other pressures may cause infectious illnesses to rise again."
+              },
+              {
+                "term": "Antibacterial resistance",
+                "definition": "A reduction in how effectively medicines designed to kill or inhibit bacteria work as bacteria become less susceptible."
+              },
+              {
+                "term": "Malthusian theory",
+                "definition": "The argument that human numbers can increase faster than food supplies, eventually leading to shortages and limits on growth."
+              },
+              {
+                "term": "Exponential growth",
+                "definition": "An increase by a constant percentage over time, producing progressively larger numerical gains."
+              },
+              {
+                "term": "Linear growth",
+                "definition": "An increase by approximately the same numerical amount in each successive period."
+              },
+              {
+                "term": "Preventative checks",
+                "definition": "Deliberate choices, such as delaying childbirth, intended to slow increases in human numbers."
+              },
+              {
+                "term": "Positive checks",
+                "definition": "Crises such as war, famine, or disease that raise deaths and constrain the size of a human population."
+              },
+              {
+                "term": "Overpopulation",
+                "definition": "A condition in which an area does not have enough available resources to support all its residents sustainably."
+              },
+              {
+                "term": "Green Revolution",
+                "definition": "A period of major farming advances involving improved seeds, fertilizers, pesticides, and irrigation that greatly increased food production."
+              },
+              {
+                "term": "Neo-Malthusian movement",
+                "definition": "A twentieth-century revival of concerns that rapid increases in human numbers threaten resources and environmental sustainability."
+              },
+              {
+                "term": "Cornucopians",
+                "definition": "Thinkers who argue that human creativity and new technology can overcome resource shortages linked to growing populations."
+              },
+              {
+                "term": "Population policies",
+                "definition": "Government laws and programs intended to influence births, family size, or the movement of people."
+              },
+              {
+                "term": "Pronatalist policies",
+                "definition": "Government measures intended to encourage families to have more children, often through benefits or parental support."
+              },
+              {
+                "term": "Replacement fertility rate",
+                "definition": "The average number of children per woman, commonly about 2.1, needed for a population to replace itself over generations without movement."
+              },
+              {
+                "term": "Antinatalist policies",
+                "definition": "Government measures intended to discourage births or slow increases in human numbers."
+              },
+              {
+                "term": "Migration policies",
+                "definition": "Government laws and programs that affect entry into and departure from a country."
+              },
+              {
+                "term": "Child mortality rate (CMR)",
+                "definition": "The likelihood of a child dying between the first and fifth birthdays."
+              },
+              {
+                "term": "Maternal mortality rate (MMR)",
+                "definition": "The number of deaths from pregnancy-related causes per 100,000 live births."
+              },
+              {
+                "term": "Aging population",
+                "definition": "A society in which older adults make up an increasing proportion of residents, creating greater demand for retirement and healthcare support."
+              },
+              {
+                "term": "Old-age dependency ratio",
+                "definition": "The number of older people generally considered dependent compared with the number of working-age people."
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 };

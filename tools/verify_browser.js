@@ -504,11 +504,32 @@ async function testSite(browser, site, expectedSubjects) {
 
   await tallPage.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await tallPage.waitForTimeout(150);
-  const before = await tallPage.evaluate(() => window.scrollY);
-  check(site + ': the list was scrolled before leaving', before > 0, 'scrollY=' + before);
+  const scrolled = await tallPage.evaluate(() => window.scrollY);
+  check(site + ': the list was scrolled before leaving', scrolled > 0, 'scrollY=' + scrolled);
 
-  await tallPage.locator('.section-row').first().click();
+  /* The page saves the offset at the moment the link is followed, so
+     the offset to compare with is the one from that moment. The click
+     may bring the row into view first -- it does when the row is
+     taller than what is left of the viewport -- so the row is brought
+     into view here and the offset is read after that. */
+  const row = tallPage.locator('.section-row').first();
+  await row.scrollIntoViewIfNeeded();
+  await tallPage.waitForTimeout(150);
+  const before = await tallPage.evaluate(() => window.scrollY);
+  await row.click();
   await tallPage.waitForSelector('#startBtn');
+
+  /* What the page wrote down is the thing that has to come back. */
+  const saved = await tallPage.evaluate(() => {
+    var key = Object.keys(sessionStorage).find(function (k) {
+      return k.indexOf('lh-scroll:') === 0;
+    });
+    return key ? sessionStorage.getItem(key) : null;
+  });
+  check(site + ': the offset was written down when the link was followed',
+    saved !== null && Math.abs(Number(saved) - before) <= 2,
+    'saved=' + saved + ' before=' + before);
+
   await tallPage.goBack();
   await tallPage.waitForSelector('.section-row');
   await tallPage.waitForTimeout(300);

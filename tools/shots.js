@@ -19,6 +19,7 @@ const PAGES = [
   { file: 'index.html', name: 'overview' },
   { file: 'courses.html', name: 'courses' },
   { file: 'subject.html?subject=science', name: 'subject' },
+  { file: 'subject.html?subject=social-science', name: 'subject-social-science' },
   { file: 'review.html', name: 'review' },
   { file: 'flashcards.html?m=ap-science-section1', name: 'flashcards' }
 ];

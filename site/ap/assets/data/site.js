@@ -48,6 +48,36 @@ window.LH_SITE = {
           ],
           "deckTitle": "AP Social Science",
           "subjectLine": "AP Social Science Section 1"
+        },
+        {
+          "id": "social-science-section2",
+          "title": "Section 2",
+          "module": "ap-social-science-section2",
+          "storeKey": "fx_fc_v1:ap-social-science-section2",
+          "cards": 63,
+          "chapters": 3,
+          "chapterCards": [
+            21,
+            21,
+            21
+          ],
+          "deckTitle": "AP Social Science",
+          "subjectLine": "AP Social Science Section 2"
+        },
+        {
+          "id": "social-science-section3",
+          "title": "Section 3",
+          "module": "ap-social-science-section3",
+          "storeKey": "fx_fc_v1:ap-social-science-section3",
+          "cards": 77,
+          "chapters": 3,
+          "chapterCards": [
+            26,
+            26,
+            25
+          ],
+          "deckTitle": "AP Social Science",
+          "subjectLine": "AP Social Science Section 3"
         }
       ]
     }

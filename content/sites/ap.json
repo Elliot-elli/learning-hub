@@ -26,6 +26,16 @@
           "id": "social-science-section1",
           "title": "Section 1",
           "module": "ap-social-science-section1"
+        },
+        {
+          "id": "social-science-section2",
+          "title": "Section 2",
+          "module": "ap-social-science-section2"
+        },
+        {
+          "id": "social-science-section3",
+          "title": "Section 3",
+          "module": "ap-social-science-section3"
         }
       ]
     }

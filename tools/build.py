@@ -23,6 +23,7 @@ when opened straight from disk.
 """
 import json
 import os
+import re
 import shutil
 import sys
 
@@ -64,6 +65,18 @@ REVIEW_SCRIPTS = (
 SITE_CSS = ''
 REVIEW_CSS = '<link rel="stylesheet" href="assets/css/review.css">'
 
+# A row's title says which course sections it covers. "Section 1" is one
+# of them; "Sections 1-3" is three of them. A row can hold more than one
+# course section: the Fine Arts and Literature products each arrive as
+# one file holding Sections 1-3, and the site keeps each in one deck.
+#
+# The number the site shows for a subject is read from these titles, so
+# the count on the tile and the title on the subject page are the same
+# fact read twice, and they cannot drift apart.
+SECTION_TITLE = re.compile(
+    r'^\s*Sections?\s+(\d+)\s*(?:[-‐‑‒–—―]|\s+to\s+)?\s*(\d+)?\s*$',
+    re.IGNORECASE)
+
 SITE_PAGES = [
     ('index.html', 'overview', SITE_SCRIPTS, SITE_CSS),
     ('courses.html', 'courses', SITE_SCRIPTS, SITE_CSS),
@@ -75,6 +88,30 @@ SITE_PAGES = [
 def load_json(path):
     with open(path, encoding='utf-8') as fh:
         return json.load(fh)
+
+
+def course_section_count(title):
+    """How many course sections a row covers, read from the row's title.
+
+    "Section 2" covers one of them. "Sections 1-3" covers three.
+
+    None means the title does not say, and the caller refuses to build:
+    a row that does not say how many course sections it holds has no
+    number that can be shown next to its title.
+    """
+    m = SECTION_TITLE.match(title or '')
+    if not m:
+        return None
+    first = int(m.group(1))
+    last = int(m.group(2)) if m.group(2) else first
+    if last < first:
+        return None
+    # A range has to start at the first one: the deck's chapters run
+    # 1..N, so a title counting from 2 would describe chapters that are
+    # not in the deck.
+    if m.group(2) and first != 1:
+        return None
+    return last - first + 1
 
 
 def deck_stats(deck):
@@ -146,6 +183,10 @@ def validate(sites, decks):
                 if deck.get('id') != mid:
                     problems.append('deck id mismatch: %s != %s'
                                     % (deck.get('id'), mid))
+                if course_section_count(section.get('title')) is None:
+                    problems.append('row title does not say how many course '
+                                    'sections it covers: %s in %s'
+                                    % (section.get('title'), sid))
                 key = deck.get('storeKey')
                 if not key:
                     problems.append('deck without storeKey: ' + mid)
@@ -200,6 +241,7 @@ def build_site_data(site, decks):
                 'cards': info['cards'],
                 'chapters': info['chapters'],
                 'chapterCards': info['chapterCards'],
+                'courseSections': course_section_count(section['title']),
                 'deckTitle': deck.get('title', ''),
                 'subjectLine': deck.get('subjectLine', ''),
             })

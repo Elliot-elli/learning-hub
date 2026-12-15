@@ -23,6 +23,7 @@ window.LH_SITE = {
             20,
             19
           ],
+          "courseSections": 1,
           "deckTitle": "AP Science",
           "subjectLine": "AP Science Section 1"
         },
@@ -38,6 +39,7 @@ window.LH_SITE = {
             26,
             26
           ],
+          "courseSections": 1,
           "deckTitle": "AP Science",
           "subjectLine": "AP Science Section 2"
         }
@@ -61,6 +63,7 @@ window.LH_SITE = {
             22,
             20
           ],
+          "courseSections": 1,
           "deckTitle": "AP Social Science",
           "subjectLine": "AP Social Science Section 1"
         },
@@ -76,6 +79,7 @@ window.LH_SITE = {
             21,
             21
           ],
+          "courseSections": 1,
           "deckTitle": "AP Social Science",
           "subjectLine": "AP Social Science Section 2"
         },
@@ -91,8 +95,55 @@ window.LH_SITE = {
             26,
             25
           ],
+          "courseSections": 1,
           "deckTitle": "AP Social Science",
           "subjectLine": "AP Social Science Section 3"
+        }
+      ]
+    },
+    {
+      "id": "fine-arts",
+      "title": "Fine Arts",
+      "description": "Art terms and history.",
+      "sections": [
+        {
+          "id": "fine-arts-sections1-3",
+          "title": "Sections 1-3",
+          "module": "ap-fine-arts-sections1-3",
+          "storeKey": "fx_fc_v1:ap-fine-arts-sections1-3",
+          "cards": 71,
+          "chapters": 3,
+          "chapterCards": [
+            24,
+            24,
+            23
+          ],
+          "courseSections": 3,
+          "deckTitle": "AP Fine Arts",
+          "subjectLine": "AP Fine Arts Sections 1-3"
+        }
+      ]
+    },
+    {
+      "id": "literature",
+      "title": "Literature",
+      "description": "Reading and literary terms.",
+      "sections": [
+        {
+          "id": "literature-sections1-3",
+          "title": "Sections 1-3",
+          "module": "ap-literature-sections1-3",
+          "storeKey": "fx_fc_v1:ap-literature-sections1-3",
+          "cards": 61,
+          "chapters": 3,
+          "chapterCards": [
+            21,
+            21,
+            19
+          ],
+          "courseSections": 3,
+          "deckTitle": "AP Literature",
+          "subjectLine": "AP Literature Sections 1-3"
         }
       ]
     }

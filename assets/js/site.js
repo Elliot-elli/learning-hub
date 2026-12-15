@@ -77,6 +77,20 @@
     return n + ' ' + word + (n === 1 ? '' : 's');
   }
 
+  /* How many course sections a subject covers.
+     A row can hold more than one: the Fine Arts and Literature products
+     arrive as one file holding Sections 1-3, so their one row on the
+     subject page covers three course sections and holds one deck.
+
+     The count comes from the row's own title, so the number on the tile
+     and the title on the subject page are one fact read twice and cannot
+     disagree. Counting the rows instead would call that one section. */
+  function courseSections(subject) {
+    return (subject.sections || []).reduce(function (sum, section) {
+      return sum + (section.courseSections || 1);
+    }, 0);
+  }
+
   function param(name) {
     return new URLSearchParams(location.search).get(name) || '';
   }
@@ -457,7 +471,7 @@
       rowBody.appendChild(el('h3', 'course-title', subject.title));
       var total = subject.sections.reduce(function (sum, s) { return sum + s.cards; }, 0);
       rowBody.appendChild(el('p', 'course-sub',
-        plural(subject.sections.length, 'section') + ' · ' + plural(total, 'card')));
+        plural(courseSections(subject), 'section') + ' · ' + plural(total, 'card')));
       row.appendChild(rowBody);
 
       var side = el('div', 'course-side');
@@ -504,7 +518,7 @@
          not shown here. The counts stay: they say how much there is and
          how far along the learner is, which the name cannot. */
       var meta = el('div', 'card-meta');
-      meta.appendChild(el('span', null, plural(subject.sections.length, 'section')));
+      meta.appendChild(el('span', null, plural(courseSections(subject), 'section')));
       meta.appendChild(el('span', null, plural(total, 'card')));
       meta.appendChild(el('span', null, cleared + ' cleared'));
       card.appendChild(meta);

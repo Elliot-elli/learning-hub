@@ -21,6 +21,20 @@ site's design is the one that counts.
 
 The module id decides the archive key. The default is
 fx_fc_v1:<module id>, which is the rule the whole site follows.
+
+Some products hold several course sections in one file: their chapters
+are the sections. The site keeps them in one module, so the chapters
+become the levels of that module and the learner gets one row on the
+subject page with one chapter button per section.
+
+The module's own ``sections`` layer is one group of chapters. Its label
+names what the group covers, so a product holding Sections 1-3 is
+labelled "Sections 1-3"; it is not shown on the page, because a deck with
+one group shows no group heading.
+
+How many course sections a subject covers is a question about the site,
+not about the deck: it is read from the row's own title on the subject
+page. See ``course_section_count`` in tools/build.py.
 """
 import argparse
 import io
@@ -130,7 +144,7 @@ def check_cards(cards, game_id):
         raise SystemExit('[FAIL] %s\n  - %s' % (game_id, '\n  - '.join(problems)))
 
 
-def build_module(game_id, title, subject_line, store_key, chapters):
+def build_module(game_id, title, subject_line, store_key, chapters, label):
     """The site module shape."""
     levels = []
     for index, (_, cards) in enumerate(chapters):
@@ -147,11 +161,17 @@ def build_module(game_id, title, subject_line, store_key, chapters):
         'sections': [
             {
                 'num': 1,
-                'label': 'Section 1',
+                'label': label,
                 'levels': levels,
             }
         ],
     }
+
+
+def write_module(path, module):
+    text = json.dumps(module, ensure_ascii=False, indent=2) + '\n'
+    with io.open(path, 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write(text)
 
 
 def main():
@@ -167,6 +187,8 @@ def main():
                         help='输出路径，缺省 content/modules/<模块 id>.json')
     parser.add_argument('--force', action='store_true',
                         help='覆盖已存在的模块')
+    parser.add_argument('--label', default='Section 1',
+                        help='牌组内部那一组的标题：写它覆盖了哪些 course section，站内不显示')
     args = parser.parse_args()
 
     if not re.match(r'^[a-z0-9-]+$', args.game_id):
@@ -183,15 +205,13 @@ def main():
 
     store_key = args.store_key or ('fx_fc_v1:' + args.game_id)
     module = build_module(args.game_id, args.title, args.subject_line,
-                           store_key, chapters)
+                           store_key, chapters, args.label)
 
     out = args.out or os.path.join(MODULES, args.game_id + '.json')
     if os.path.exists(out) and not args.force:
         raise SystemExit('[FAIL] 模块已存在，要覆盖加 --force：' + out)
 
-    text = json.dumps(module, ensure_ascii=False, indent=2) + '\n'
-    with io.open(out, 'w', encoding='utf-8', newline='\n') as fh:
-        fh.write(text)
+    write_module(out, module)
 
     per_chapter = [len(deck) for _, deck in chapters]
     print('[OK] %s -> %s' % (os.path.basename(args.source), out))

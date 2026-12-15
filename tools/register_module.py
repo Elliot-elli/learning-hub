@@ -5,6 +5,12 @@ Usage:
         --section-id social-science-section2 --title "Section 2" \
         --module ap-social-science-section2
 
+A subject that is not in the file yet can be created in the same
+command with --create-subject, which takes the subject's title and
+description. Writing the entry by hand is how the file drifts: the
+same subject ends up with two different spellings, or a module is
+registered under a subject that does not exist.
+
 The navigation file content/sites/<site>.json is the only truth about
 what the site shows. This script edits it, so the entry is written the
 same way every time and the file keeps its shape.
@@ -44,6 +50,12 @@ def main():
     parser.add_argument('--section-id', required=True, help='章节 id')
     parser.add_argument('--title', required=True, help='章节显示标题')
     parser.add_argument('--module', required=True, help='模块 id')
+    parser.add_argument('--create-subject', action='store_true',
+                        help='学科不存在时新建它')
+    parser.add_argument('--subject-title', default=None,
+                        help='新建学科的显示标题')
+    parser.add_argument('--subject-description', default='',
+                        help='新建学科的描述')
     args = parser.parse_args()
 
     path = os.path.join(SITES, args.site + '.json')
@@ -56,8 +68,22 @@ def main():
 
     site = json.loads(read(path))
     subject = find_subject(site, args.subject)
+
     if subject is None:
-        raise SystemExit('[FAIL] 站里没有这个学科：' + args.subject)
+        if not args.create_subject:
+            raise SystemExit('[FAIL] 站里没有这个学科：%s（要新建加 --create-subject）'
+                             % args.subject)
+        if not args.subject_title:
+            raise SystemExit('[FAIL] 新建学科要给 --subject-title')
+        subject = {
+            'id': args.subject,
+            'title': args.subject_title,
+            'description': args.subject_description,
+            'sections': [],
+        }
+        site.setdefault('subjects', []).append(subject)
+        print('[OK] %s 新建学科 %s（%s）'
+              % (args.site, args.subject, args.subject_title))
 
     for section in subject.get('sections', []):
         if section.get('id') == args.section_id:

@@ -41,6 +41,11 @@
           "id": "social-science-section3",
           "title": "Section 3",
           "module": "ap-social-science-section3"
+        },
+        {
+          "id": "social-science-section4",
+          "title": "Section 4",
+          "module": "ap-social-science-section4"
         }
       ]
     },

@@ -149,6 +149,27 @@
       于是每组只有一个按钮，还多一行「SECTION 1 / chapter1」的重复说明 ——
       既是多余的解释文字（违 V2.3），又把一行三个按钮的版式拉散。
       实测过，不采用。
+17. **词库可以直接从 txt 接入，不必先做成 HTML 成品**（2026-12-15 定稿）——
+    上一条说的是「成品怎么进站」。这一条说的是**没成品时怎么进站**：
+    - **源文件逐字保留**：txt 原样存进 `docs/sources/<模块 id>.txt`，
+      一行一个「Term: definition」，包括源文里的换行与标点原样。
+      站内模块是它的重塑，不是重写。
+    - **只做三项排版清理，一字不改**：① 释义跨行时接回一行
+      （词表会折行，卡片只有一行）；② 去掉释义开头遗留的分隔破折号；
+      ③ 释义首字母大写、句末补句号 —— 全站卡片都这么读。
+      实测 67 条里动了 5 条，其余 62 条一字未动。
+    - **章节切分是决定，写进登记**：txt 没有章节结构，
+      切分由 `--chapter-sizes` 指定，并记在 `docs/baseline/txt-sources.json`，
+      校验脚本据此复核。**章节数是存档契约的一部分**（引擎按
+      `chapter1..N` 记进度），改切分 = 改存档地址。
+    - **来源必须登记**：没有登记表，「把卡改名」就能绕过检查。
+      `tools/verify_txt_sources.py` 拿站内模块与源 txt 逐卡核对，
+      源文件缺失 = FAIL（不是「找不到对应」）。
+    - 工具：`tools/import_txt.py`（txt → 站内模块）、
+      `tools/verify_txt_sources.py`（逐卡核对）、
+      `tools/verify_txt_negatives.py`（反向验证 6 组）。
+    - 与 CNAP 路径**互不影响**：txt 牌组不进 `cnap-sources.json`，
+      CNAP 牌组不进 `txt-sources.json`，两张表各管一路。
 
 ---
 
@@ -188,12 +209,19 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
 
 ## 4. 内容与存档契约（🔴 改了就是让学生的进度失联）
 
-| 牌组 | storeKey | 卡片 | 章节 |
-|---|---|---|---|
-| AP Science | `fx_fc_v1:ap-science-section1` | 39 | 2 |
-| AP Social Science | `fx_fc_v1:ap-social-science-section1` | 84 | 4 |
-| AD Art History | `fx_fc_v1:ad-art-history-section1` | 5 | 1 |
+| 牌组 | storeKey | 卡片 | 章节 | 来源 |
+|---|---|---|---|---|
+| AP Science | `fx_fc_v1:ap-science-section1` | 39 | 2 | CNAP 成品 |
+| AP Science | `fx_fc_v1:ap-science-section2` | 79 | 3 | CNAP 成品 |
+| AP Social Science | `fx_fc_v1:ap-social-science-section1` | 84 | 4 | CNAP 成品 |
+| AP Social Science | `fx_fc_v1:ap-social-science-section2` | 63 | 3 | CNAP 成品 |
+| AP Social Science | `fx_fc_v1:ap-social-science-section3` | 77 | 3 | CNAP 成品 |
+| AP Social Science | `fx_fc_v1:ap-social-science-section4` | 67 | 4 | **txt 词库**（2026-12-15） |
+| AP Fine Arts | `fx_fc_v1:ap-fine-arts-sections1-3` | 71 | 3 | CNAP 成品（Sections 1-3 合体） |
+| AP Literature | `fx_fc_v1:ap-literature-sections1-3` | 61 | 3 | CNAP 成品（Sections 1-3 合体） |
+| AD Art History | `fx_fc_v1:ad-art-history-section1` | 5 | 1 | 早期产物（与 CNAD 归档那份不是同一份） |
 
+- 合计 **546 张卡**（AP 站 541 + AD 站 5）。
 - 章节编号**全局按牌组顺序** `chapter1`、`chapter2`……，**不是** `2.1` / `2.2`。
 - 三个 storeKey 与 v2 逐字符相同 → v2 时期学生的复习进度直接可用。
 
@@ -291,10 +319,11 @@ export NODE_PATH=C:/Users/EDY/.workbuddy/binaries/node/workspace/node_modules
 
 "$PY" tools/build.py                       # 构建两个站
 "$PY" tools/build.py ap                    # 只构建 AP（AD 产物逐字节不变）
-"$PY" tools/verify_content.py              # 479 卡逐条对账 + 章节切分 + 站点隔离 + section 数口径
+"$PY" tools/verify_content.py              # 546 卡逐条对账 + 章节切分 + 站点隔离 + section 数口径
 "$PY" tools/verify_baseline.py             # 游戏资产 sha256
 "$PY" tools/check_css_vars.py              # CSS 变量全部可解析
 "$PY" tools/verify_cnap_sources.py         # 站内模块与 CNAP 成品逐卡一致
+"$PY" tools/verify_txt_sources.py          # 站内模块与源 txt 逐卡一致
 "$PY" "C:/Users/EDY/.workbuddy/skills/stop-waffling-skills/scripts/check_copy.py" . --severity P0,P1,P2
 node tools/verify_browser.js               # 浏览器实测（232 项）
 node tools/verify_v22_interactions.js      # V2.2 三项需求专项
@@ -302,10 +331,13 @@ node tools/verify_v23_ui.js                # V2.3 界面简化专项（32 项）
 node tools/verify_v24_modules.js           # V2.4 多章节接入专项（30 项）
 node tools/verify_v25_modules.js           # V2.5 Science 接入专项（24 项）
 node tools/verify_v26_modules.js           # V2.6 Fine Arts / Literature 接入专项（37 项）
+node tools/verify_v27_modules.js           # V2.7 Social Science Section 4（txt 接入）专项（19 项）
 "$PY" tools/verify_v23_negatives.py        # V2.3 反向验证（5 组缺陷注入必须被抓）
-"$PY" tools/verify_v24_negatives.py        # V2.4 反向验证（7 组缺陷注入必须被抓）
+"$PY" tools/verify_v24_negatives.py        # V2.4 反向验证（10 组缺陷注入必须被抓）
 "$PY" tools/verify_v25_negatives.py        # V2.5 反向验证（11 组缺陷注入必须被抓）
 "$PY" tools/verify_v26_negatives.py        # V2.6 反向验证（12 组缺陷注入必须被抓）
+"$PY" tools/verify_v27_negatives.py        # V2.7 反向验证（10 组缺陷注入必须被抓）
+"$PY" tools/verify_txt_negatives.py        # txt 来源反向验证（6 组缺陷注入必须被抓）
 node tools/verify_file_mode.js             # file:// 双击打开（23 项）
 node tools/shots.js                        # 截图 → shots/
 ```
@@ -384,6 +416,26 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
     → 撤临时改动用**文件内备份**（先 `cp` 一份再改），不用 `git checkout`；
       已提交的改动要还原才用 `git checkout`。
     → 撤完必须**重算 sha256 与基线比对**，摘要对不上就是撤错了。
+19. **判据写死了「行数」就会随内容变多而崩**（第三次同类坑，V2.7）——
+    `verify_v24_modules.js` 断言「学科页正好三个 section」，
+    加了第四个就 FAIL 了 5 项。
+    但它打印的 `4 sections` / `291 cards` **恰恰是正确的新值** ——
+    站点层是现算的，从没写死过数字，过时的只是判据。
+    → 判据不说「有几个」，说「这几个在，且标题与链接都对」。
+    → **但只改这一句不够**：反向验证立刻抓出，把 Section 2 改名成
+      「Part Two」时新判据没抓住（它只在找标题文本）。
+    → 根治：给行加**稳定标识**（`data-section`），判据按 id 逐行核对。
+    → 这是第 17 条的完整版：**写判据要用稳定的标识，不要用会跟别人撞的显示文字。**
+20. **反向验证里「构建先拦下」也算抓住** —— 注入「行标题改成读不出数量」时，
+    构建阶段就报 `row title does not say how many course sections it covers`，
+    浏览器检查根本没机会跑。
+    判定脚本的期望串只写了浏览器那条消息，就报成「没抓住」——
+    其实是被抓住的，只是判据写窄了。
+    → 期望串写成**列表**：任一环节报出预期消息即算抓住。
+21. **期望串的语言要与检查器一致**（本轮第三次「判据自身是 bug」）——
+    检查器输出中文，期望串写成英文，于是 6 组注入全报「没抓住」，
+    而检查器其实每次都报了 FAIL。
+    → 写期望串前先看一眼检查器的实际输出，别凭印象写。
 
 ---
 
@@ -401,6 +453,7 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
 ## 10. 加新学科
 
 > 2026-12-14 起，成品闪卡一律走 CNAP 归档接入，流程见 §2 第 14 条。
+> 2026-12-15 起，**没有成品时**走 txt 词库接入，流程见 §2 第 17 条。
 
 1. 在 `content/modules/` 放题库 JSON，`storeKey` 用新命名空间
 2. 在 `content/sites/<site>.json` 登记学科与章节
@@ -408,6 +461,21 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
 
 构建会校验：storeKey 不重复、同学科内 term 不重复、每个 Section 指向存在的题库。
 校验不过就中止，不写文件。
+
+**从 txt 词库接入（无成品时）**：
+
+```bash
+# 1. 源 txt 逐字存进 docs/sources/<模块 id>.txt
+# 2. 导入（章节张数按主题切分，写进来源登记）
+"$PY" tools/import_txt.py docs/sources/<模块 id>.txt \
+    --game-id <模块 id> --title "<学科名>" --subject-line "<学科名> Section N" \
+    --label "Section N" --chapter-sizes 16,17,21,13
+# 3. 登记导航
+"$PY" tools/register_module.py --site ap --subject <学科 id> \
+    --section-id <章节 id> --title "Section N" --module <模块 id>
+# 4. 构建 + 校验
+"$PY" tools/build.py ap && "$PY" tools/verify_content.py && "$PY" tools/verify_txt_sources.py
+```
 
 **加学科后复习中心不用改**：学科 Tab、Section 列表、待复习数量都是从
 `LH_SITE` 与题库现算的。唯一要求是**同一个 Section 的 term 不能重名**
@@ -434,10 +502,10 @@ content/modules/*.json
 assets/css/{tokens,shell,flashcards,theme-flashcards,review}.css
 assets/js/{engine,site,player,review-store,review,review-session}.js
 templates/{site,flashcards,404,review-session}.html
-tools/{build.py,import_cnap.py,register_module.py,check_css_vars.py,
-      verify_content.py,verify_baseline.py,verify_cnap_sources.py,
-      verify_browser.js,verify_file_mode.js,verify_v24_modules.js,
-      verify_v25_modules.js,shots.js,
+tools/{build.py,import_cnap.py,import_txt.py,register_module.py,check_css_vars.py,
+      verify_content.py,verify_baseline.py,verify_cnap_sources.py,verify_txt_sources.py,
+      verify_txt_negatives.py,verify_browser.js,verify_file_mode.js,verify_v24_modules.js,
+      verify_v25_modules.js,verify_v27_modules.js,shots.js,
       game-baseline.json}
 ```
 
@@ -454,5 +522,12 @@ shots/  截图
 ```
 tools/game-baseline.json        引擎与闪卡样式的 sha256
 docs/baseline/content/         上一次验收通过的内容（逐卡比对的依据）
-docs/baseline/cnap-sources.json 每个模块是从哪份成品来的
+docs/baseline/cnap-sources.json 每个模块是从哪份 CNAP 成品来的
+docs/baseline/txt-sources.json  每个模块是从哪份 txt 词库来的（含章节切分）
+```
+
+**源材料（只读）**
+
+```
+docs/sources/*.txt              词库原件，逐字保留，供 txt 牌组逐卡核对
 ```

@@ -28,7 +28,13 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODULES = os.path.join(ROOT, 'content', 'modules')
+SITES = os.path.join(ROOT, 'content', 'sites')
 DIST = os.path.join(ROOT, 'site')
+
+# The rule for reading a course section count out of a row title lives in
+# the build, so it is read from there rather than written a second time.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build  # noqa: E402
 
 # The content contract lives in docs/baseline: it holds the last
 # accepted state of every deck. The older archive is searched too, so
@@ -82,7 +88,8 @@ BASELINE = find_baseline()
 SITE_DECKS = {
     'ap': ['ap-science-section1', 'ap-science-section2',
            'ap-social-science-section1',
-           'ap-social-science-section2', 'ap-social-science-section3'],
+           'ap-social-science-section2', 'ap-social-science-section3',
+           'ap-fine-arts-sections1-3', 'ap-literature-sections1-3'],
     'ad': ['ad-art-history-section1'],
 }
 
@@ -92,6 +99,8 @@ DECK_FILES = {
     'ap-social-science-section1': 'ap/ap-social-science-section1.json',
     'ap-social-science-section2': 'ap/ap-social-science-section2.json',
     'ap-social-science-section3': 'ap/ap-social-science-section3.json',
+    'ap-fine-arts-sections1-3': 'ap/ap-fine-arts-sections1-3.json',
+    'ap-literature-sections1-3': 'ap/ap-literature-sections1-3.json',
     'ad-art-history-section1': 'ad/ad-art-history-section1.json',
 }
 
@@ -248,11 +257,73 @@ def check_isolation(problems):
                                         % (site, word, os.path.relpath(path, DIST)))
 
 
+def check_section_counts(problems):
+    """The course section count must agree with the row title it is read
+    from.
+
+    The site shows that count on the Courses card and on the overview
+    row, and the subject page shows the title it came from. A row can
+    hold more than one course section -- the Fine Arts and Literature
+    products each arrive holding Sections 1-3 -- so counting the rows
+    would say "1 section" beside a title that says "Sections 1-3".
+    """
+    for site in sorted(os.listdir(SITES)):
+        if not site.endswith('.json'):
+            continue
+        sid = site[:-5]
+        config = json.loads(read(os.path.join(SITES, site)))
+
+        built_path = os.path.join(DIST, sid, 'assets', 'data', 'site.js')
+        if not os.path.exists(built_path):
+            problems.append('site not built: site/' + sid)
+            continue
+        text = read(built_path)
+        data = json.loads(text[text.index('{'):text.rindex('};') + 1])
+        built = dict((s['id'], s) for s in data.get('subjects', []))
+
+        for subject in config.get('subjects', []):
+            rows = built.get(subject['id'], {}).get('sections', [])
+            if len(rows) != len(subject.get('sections', [])):
+                problems.append('%s: built rows differ from the config'
+                                % subject['id'])
+                continue
+            for row, source in zip(rows, subject['sections']):
+                expected = build.course_section_count(source['title'])
+                if expected is None:
+                    problems.append('%s: row title %r does not say how many '
+                                    'course sections it covers'
+                                    % (subject['id'], source['title']))
+                    continue
+                if row.get('courseSections') != expected:
+                    problems.append('%s: row %s carries %s course sections, '
+                                    'its title says %d'
+                                    % (subject['id'], row.get('id'),
+                                       row.get('courseSections'), expected))
+
+    # The front end must count what the titles say. Counting the rows
+    # instead is the mistake this check exists to catch.
+    for site in sorted(os.listdir(SITES)):
+        if not site.endswith('.json'):
+            continue
+        sid = site[:-5]
+        path = os.path.join(DIST, sid, 'assets', 'js', 'site.js')
+        if not os.path.exists(path):
+            continue
+        text = read(path)
+        if 'subject.sections.length' in text:
+            problems.append('%s: site.js counts rows instead of course '
+                            'sections' % sid)
+        if 'courseSections(subject)' not in text:
+            problems.append('%s: site.js does not read the course section '
+                            'count' % sid)
+
+
 def main():
     problems = []
     checked = check_cards(problems)
     check_contracts(problems)
     check_isolation(problems)
+    check_section_counts(problems)
 
     if problems:
         print('FAIL: %d problem(s)' % len(problems))
@@ -263,6 +334,7 @@ def main():
     print('%d cards match the baseline deck by deck' % checked)
     print('store keys and chapter layouts unchanged')
     print('each site loads only its own decks')
+    print('course section counts agree with their row titles')
     return 0
 
 

@@ -1027,8 +1027,14 @@ async function testReview(browser, site, subjectIds) {
   });
 
   try {
-    await testSite(browser, 'ap', ['Science', 'Social Science']);
-    await testReview(browser, 'ap', ['science', 'social-science']);
+    /* The subjects of the AP site, in the order the site file lists
+       them. The order is checked on purpose: the Overview panel shows
+       the subjects in that order, and a site that lists them in a
+       different order shows its progress in a different order. */
+    await testSite(browser, 'ap',
+      ['Science', 'Social Science', 'Fine Arts', 'Literature']);
+    await testReview(browser, 'ap',
+      ['science', 'social-science', 'fine-arts', 'literature']);
     await testSite(browser, 'ad', ['Art History']);
     await testReview(browser, 'ad', ['art-history']);
   } finally {

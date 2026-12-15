@@ -1358,3 +1358,87 @@ CF Pages 从 main 自动发布（构建命令留空，直接发已入库的 `sit
 
 - 接 CNAP 剩下的两份成品：FineArts S1-3（71 卡 / 3 章）、Literature S1-3（61 卡 / 3 章）
 - 然后转 CNAD（10 份成品），其中 Art History 那份要先跟用户确认换不换
+
+---
+
+## 附录 · iter-2026-12-15-01（V2.6）改动速查
+
+> 主题：把 CNAP 做好的 FineArts 与 Literature 两份「Sections 1-3 合体」成品接进 AP 站。
+> 上一轮的 Science 已上线。
+
+### 已修改与新增的文件
+
+| 文件 | 要点 |
+|---|---|
+| `content/modules/ap-fine-arts-sections1-3.json` | 新增：Fine Arts Sections 1-3（71 卡 / 3 章），从 CNAP 成品逐卡转来 |
+| `content/modules/ap-literature-sections1-3.json` | 新增：Literature Sections 1-3（61 卡 / 3 章），同上 |
+| `content/sites/ap.json` | Fine Arts、Literature 两个学科各登记一行「Sections 1-3」 |
+| `docs/baseline/content/ap/ap-*.json` | 新增：两份新牌组的内容基线快照 |
+| `docs/baseline/cnap-sources.json` | 补上两份成品的来源登记 |
+| `tools/build.py` | 新增 `course_section_count()`：从行标题读出它覆盖几个 course section，并在构建时拒绝读不出的标题；产物每行多带 `courseSections` |
+| `assets/js/site.js` | 新增 `courseSections(subject)`：Courses 卡与 Overview 行改按 course section 求和，不再按导航行数 |
+| `tools/import_cnap.py` | `--label` 改为「牌组覆盖哪些 course section」；文档补充合体成品的接法 |
+| `tools/register_module.py` | 新增 `--create-subject/--subject-title/--subject-description`：一条命令建学科并登记 |
+| `tools/verify_content.py` | 牌组清单扩到 7 个；新增 section 计数口径校验 |
+| `tools/verify_v26_modules.js` | 新增：本轮专项正向断言（37 项） |
+| `tools/verify_v26_negatives.py` | 新增：本轮专项反向验证（12 组缺陷注入） |
+| `tools/shots.js` | 增加两学科页与两副牌组的截图 |
+| `docs/CONTEXT.md` | §2 新增第 16 条（合体成品只给一个入口）、§7 校验命令 |
+
+### 新增功能
+
+| 变化 | 前后对比 |
+|---|---|
+| **AP 站从 5 个牌组变成 7 个** | Fine Arts 与 Literature 各以一副牌组入场，学科页各一行 |
+| **可学词条从 347 张变成 479 张** | Fine Arts 71 张 + Literature 61 张 |
+| **Courses 卡不再自相矛盾** | Fine Arts 由「1 section · 71 cards」改成「3 sections · 71 cards」，与学科页那行「Sections 1-3」对上 |
+
+### 值得注意的地方
+
+**1. 「section」在站内有两个含义，这一轮它们第一次背离**
+导航行（一个牌组入口、一份存档）与 course Section（课程的大节）
+在旧数据里恰好 1:1：Science 两行 ↔ Sections 1-2，Social Science 三行 ↔ Sections 1-3。
+所以 `subject.sections.length` 数出来的「section 数」一直是对的。
+**这两份成品打破了 1:1** —— 一个入口装着三个 course section，
+Courses 页于是数出「1 section」，学科页那行却写着「Sections 1-3」：
+同一件事，两种说法。
+
+**2. 定案：数字从行标题读出来，不再从行数数出来**
+行标题本来就是站内对「这门课覆盖哪几个 course section」的说法，
+所以「Sections 1-3」= 3、「Section 1」= 1。
+推导放在 `tools/build.py` 的 `course_section_count()`，
+站点层只做求和 —— **数字与标题成了同一件事读两遍，不可能互相矛盾**。
+构建时还会拒绝说不出几个 course section 的行标题（没有数字可显示就别发布）。
+
+**3. 试过「把牌组内部拆成 3 个 section」，不采用**
+数据上更「真」：模块内部 3 个 section，每 section 1 章。
+但引擎在 `GAME.sections.length > 1` 时会显示分组标题，于是每组只有一个按钮，
+还多一行「SECTION 1 / chapter1」的重复说明 —— 既违反 V2.3「不写多余解释文字」，
+又把一行三个按钮的版式拉散成三行单按钮。截图看过，放弃。
+**存档键不受影响**（两种结构下都是 `chapter1..3`），但界面明显更差。
+
+**4. 引擎的 `migrateLegacyIds` 对新牌组无影响**
+它按 `sectionNum.全局序号` 推算旧键，合体拆开会算成 `1.1 / 2.2 / 3.3`。
+这两副牌组是新的，从来没有旧格式存档，推出来的键查无此档，不发生迁移。
+（已在站上的四副牌组一个字没动，它们的存档键仍与此前完全一致。）
+
+**5. 反向验证跟着长了一组**
+原来「Fine Arts 那行被改名」是靠页面断言抓住的；
+现在改名有两种情况，各要一组注入：
+改名成仍然能读出数量的另一个标题（页面抓住），
+以及改成一个根本不说有几个 section 的标题（构建直接拒绝）。
+**判据会随设计变严而变细，不能只补一半。**
+
+### 本轮未做（有意排除）
+
+- **AD 站未动**（用户明确要求本轮只做 CNAP）。归档里 10 份 CNAD 成品已扫到，留到下轮。
+- **`ad-art-history-section1`（5 卡）与归档里的「CNAD Art Sections 1-2」（86 卡 / 3 章）不是同一份**：
+  换掉就动了已有学生的存档，仍等用户拍板。
+
+### 版本与回滚
+
+| 项 | 值 |
+|---|---|
+| 分支 | `feature/iter-2026-12-15-01` |
+| 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
+| 回滚 | `git revert <sha>` 或 `git checkout v1.5.2` |

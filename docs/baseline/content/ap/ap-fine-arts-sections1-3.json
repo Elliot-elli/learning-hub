@@ -1,0 +1,314 @@
+{
+  "id": "ap-fine-arts-sections1-3",
+  "type": "flashcards",
+  "title": "AP Fine Arts",
+  "subjectLine": "AP Fine Arts Sections 1-3",
+  "storeKey": "fx_fc_v1:ap-fine-arts-sections1-3",
+  "sections": [
+    {
+      "num": 1,
+      "label": "Section 1",
+      "levels": [
+        {
+          "id": "1.1",
+          "cards": [
+            {
+              "term": "Frequency",
+              "definition": "The number of repeated vibrations in one second; higher values usually correspond to higher sounds."
+            },
+            {
+              "term": "Amplitude",
+              "definition": "The strength or size of a sound wave, often heard as greater or lesser loudness."
+            },
+            {
+              "term": "Chordophones",
+              "definition": "Instruments in which one or more vibrating strings create the sound."
+            },
+            {
+              "term": "Aerophones",
+              "definition": "Instruments that create sound through a vibrating column of air."
+            },
+            {
+              "term": "Membranophones",
+              "definition": "Instruments in which a stretched membrane vibrates when struck, while the supporting frame does not."
+            },
+            {
+              "term": "Idiophones",
+              "definition": "Instruments whose own body vibrates when struck to create sound."
+            },
+            {
+              "term": "Electrophones",
+              "definition": "Instruments that create sound waves with an electronic oscillator and depend on electricity."
+            },
+            {
+              "term": "Timbre",
+              "definition": "The quality that lets listeners distinguish sounds with the same pitch and loudness when different instruments produce them."
+            },
+            {
+              "term": "Pitch",
+              "definition": "The perceived highness or lowness of a sound; it is a basic building block for tunes and harmonic relationships."
+            },
+            {
+              "term": "Octave",
+              "definition": "The span between two notes with the same letter name in different registers; the higher note has twice the frequency."
+            },
+            {
+              "term": "Interval",
+              "definition": "The distance in pitch separating two notes, such as a step or a larger span."
+            },
+            {
+              "term": "Musical scale",
+              "definition": "A set of seven different notes arranged in a specific pattern of whole and half steps within one octave."
+            },
+            {
+              "term": "Melody",
+              "definition": "A coherent succession of notes perceived as a whole, with a beginning, middle, and end."
+            },
+            {
+              "term": "Beat",
+              "definition": "The steady, regular pulse that underlies most music, whether or not listeners can hear it clearly."
+            },
+            {
+              "term": "Tempo",
+              "definition": "The speed of the steady pulse underlying a piece of music."
+            },
+            {
+              "term": "Meter",
+              "definition": "The pattern of strong and weak emphasis placed on groups of beats."
+            },
+            {
+              "term": "Rhythm",
+              "definition": "The series of musical durations of different lengths that unfolds over the underlying pulse."
+            },
+            {
+              "term": "Harmony",
+              "definition": "The musical effect created when two or more notes sound at the same time."
+            },
+            {
+              "term": "Chord",
+              "definition": "Three or more notes sounding simultaneously; the notes do not have to be adjacent on a keyboard."
+            },
+            {
+              "term": "Musical key",
+              "definition": "The system of pitch relationships that organizes a piece or substantial section, centered on a home note and its related notes."
+            },
+            {
+              "term": "Musical form",
+              "definition": "The way sound-based units are combined into larger structures over time."
+            },
+            {
+              "term": "Motive",
+              "definition": "The smallest identifiable recurring musical idea, with a distinctive melodic and rhythmic profile."
+            },
+            {
+              "term": "Ostinato",
+              "definition": "A short melodic or rhythmic idea repeated many times in immediate succession."
+            },
+            {
+              "term": "Phrase",
+              "definition": "A cohesive musical thought with a beginning and an ending, often followed by a brief pause."
+            }
+          ]
+        },
+        {
+          "id": "1.2",
+          "cards": [
+            {
+              "term": "Theme",
+              "definition": "A set of phrases that forms a complete melody and plays a prominent role in a longer composition."
+            },
+            {
+              "term": "Repetition",
+              "definition": "The reuse of identical or nearly identical musical material, including notes, durations, and harmonies."
+            },
+            {
+              "term": "Sequence",
+              "definition": "A short musical idea repeated at a different pitch level."
+            },
+            {
+              "term": "Variation",
+              "definition": "The reuse of musical material with enough changes for listeners to hear both continuity and contrast."
+            },
+            {
+              "term": "Art history",
+              "definition": "The academic study of visual works in their social, cultural, and economic settings, including their meaning and original function."
+            },
+            {
+              "term": "Formal analysis",
+              "definition": "Careful observation and description of a visual work\\'s basic components, such as line, shape, space, color, and texture."
+            },
+            {
+              "term": "Perspective",
+              "definition": "A method for creating the illusion of depth and spatial distance on a flat surface."
+            },
+            {
+              "term": "Texture",
+              "definition": "The way a surface feels or appears to feel."
+            },
+            {
+              "term": "Composition",
+              "definition": "The arrangement of visual elements within a work of art."
+            },
+            {
+              "term": "Printmaking",
+              "definition": "A group of mechanically aided processes that use a prepared surface to produce multiple versions of an image."
+            },
+            {
+              "term": "Relief print",
+              "definition": "An image-making process in which ink is applied to raised areas of a prepared surface; recessed areas do not transfer ink."
+            },
+            {
+              "term": "Intaglio",
+              "definition": "An image-making process in which cut or etched lines below a surface hold ink and transfer it to paper."
+            },
+            {
+              "term": "Wayfinding",
+              "definition": "The use of learned knowledge, senses, landmarks, stories, and natural features to orient oneself and reach a place."
+            },
+            {
+              "term": "Oral history",
+              "definition": "An account of past events shared by speaking from one person or generation to another rather than through written records."
+            },
+            {
+              "term": "Cartography",
+              "definition": "The art and practice of making maps."
+            },
+            {
+              "term": "Stick chart",
+              "definition": "A Marshall Islands navigation aid made from bound plant ribs and shells that encodes knowledge about islands and sea movement."
+            },
+            {
+              "term": "Dunung",
+              "definition": "Patterns of ocean movement that skilled island navigators learn to feel through a canoe\\'s hull and use to guide travel."
+            },
+            {
+              "term": "Mattang chart",
+              "definition": "A teaching diagram that shows how ocean movement radiates from islands and introduces basic navigation principles."
+            },
+            {
+              "term": "Meddo chart",
+              "definition": "A Marshall Islands navigation aid showing a small, particular group of islands and the sea patterns used for nearby journeys."
+            },
+            {
+              "term": "Rebbilib chart",
+              "definition": "A Marshall Islands navigation aid covering a large area; its curved elements represent sea movement, wind, and currents over long distances."
+            },
+            {
+              "term": "Self-emancipation",
+              "definition": "A term used by Henry Bibb for enslaved people seeking freedom through their own escape, rather than being described as criminals."
+            },
+            {
+              "term": "Underground Railroad",
+              "definition": "A shifting network of trusted contacts, safe houses, and routes that helped enslaved people escape to free states or Canada."
+            },
+            {
+              "term": "Land art",
+              "definition": "A practice involving physical changes to a natural site so visitors experience the place differently; photographs or writing may record temporary traces."
+            },
+            {
+              "term": "Conceptual art",
+              "definition": "An approach in which the central idea or planned process matters more than the finished physical object."
+            }
+          ]
+        },
+        {
+          "id": "1.3",
+          "cards": [
+            {
+              "term": "Portolan chart",
+              "definition": "A sailor\\'s navigation guide that shows the outline of a coastal area."
+            },
+            {
+              "term": "Toponym",
+              "definition": "A geographic place name that can carry historical and cultural meanings."
+            },
+            {
+              "term": "Domestication",
+              "definition": "The process of adapting animals for human use, including riding them or having them carry heavy loads."
+            },
+            {
+              "term": "Beast of burden",
+              "definition": "An animal used to carry heavy loads or pull a vehicle."
+            },
+            {
+              "term": "Draisine",
+              "definition": "An early two-wheeled vehicle without pedals; the rider pushed it with their feet and then coasted."
+            },
+            {
+              "term": "Vélocipède",
+              "definition": "A French name for a two-wheeled pedal vehicle developed in the 1860s; its hard wheels made rough roads uncomfortable."
+            },
+            {
+              "term": "Penny-farthing",
+              "definition": "A late nineteenth-century two-wheeled vehicle with an exceptionally large front wheel and a much smaller rear wheel."
+            },
+            {
+              "term": "Safety bicycle",
+              "definition": "A later two-wheeled design with wheels of equal size, developed after high-seated designs caused dangerous falls."
+            },
+            {
+              "term": "Tandem bicycle",
+              "definition": "A two-person cycle with two saddles; some early models placed the rider who did not steer in front."
+            },
+            {
+              "term": "Pneumatic tire",
+              "definition": "An air-filled rubber covering introduced in the 1890s that made cycling more comfortable than hard wooden or iron wheels."
+            },
+            {
+              "term": "Speech synthesis",
+              "definition": "A computer process demonstrated in 1961 when an IBM 704 produced a sung version of a familiar song using electronic sounds."
+            },
+            {
+              "term": "Vocoder",
+              "definition": "An electronic device that compresses and synthesizes the voice of a person."
+            },
+            {
+              "term": "Syllabic text setting",
+              "definition": "A vocal approach that assigns one note to each unit of sung text."
+            },
+            {
+              "term": "Melismatic text setting",
+              "definition": "A vocal approach that sets one syllable to several notes."
+            },
+            {
+              "term": "Vibrato",
+              "definition": "A small oscillation in a sustained sound that can make a synthetic voice seem more human."
+            },
+            {
+              "term": "Fermata",
+              "definition": "A musical direction to prolong a sound or silence while the regular pulse comes to a halt."
+            },
+            {
+              "term": "Internal combustion motor",
+              "definition": "A vehicle power source used from the 1880s; the guide identifies Carl Benz\\'s 1886 three-wheeled model as the first practical example."
+            },
+            {
+              "term": "Polymeter",
+              "definition": "An effect in which recurring patterns conflict with a work\\'s main beat grouping, creating the impression of different groupings at once."
+            },
+            {
+              "term": "Gating",
+              "definition": "A technique in which multiple notes are changed simultaneously."
+            },
+            {
+              "term": "Steam locomotive",
+              "definition": "A rail vehicle whose engine uses heated water vapor as its power source; passenger service began in 1825."
+            },
+            {
+              "term": "Programmatic music",
+              "definition": "A composition that represents or evokes something outside the sounds themselves; examples include a lighthouse signal and a stormy sea."
+            },
+            {
+              "term": "Break-strain",
+              "definition": "A contrasting section in a march, often stormy in character; the guide uses fast chromatic runs and sliding tones to suggest churning waves."
+            },
+            {
+              "term": "Stinger",
+              "definition": "A sudden, loud note or chord played at the very end of a march."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -20,9 +20,13 @@ const PAGES = [
   { file: 'courses.html', name: 'courses' },
   { file: 'subject.html?subject=science', name: 'subject' },
   { file: 'subject.html?subject=social-science', name: 'subject-social-science' },
+  { file: 'subject.html?subject=fine-arts', name: 'subject-fine-arts' },
+  { file: 'subject.html?subject=literature', name: 'subject-literature' },
   { file: 'review.html', name: 'review' },
   { file: 'flashcards.html?m=ap-science-section1', name: 'flashcards' },
-  { file: 'flashcards.html?m=ap-science-section2', name: 'flashcards-s2' }
+  { file: 'flashcards.html?m=ap-science-section2', name: 'flashcards-s2' },
+  { file: 'flashcards.html?m=ap-fine-arts-sections1-3', name: 'flashcards-fa' },
+  { file: 'flashcards.html?m=ap-literature-sections1-3', name: 'flashcards-lit' }
 ];
 
 /* The review pages are captured with a flagged term in the archive, so
@@ -85,7 +89,13 @@ function url(site, file) {
       });
 
       for (const target of PAGES) {
-        if (site === 'ad' && target.file.includes('science')) continue;
+        /* The AD site has no AP subject, so a page that names one is
+           skipped there rather than captured as a redirect. */
+        if (site === 'ad' && !target.file.includes('art-history')) {
+          const namesApSubject = ['science', 'social-science', 'fine-arts',
+            'literature', 'ap-science', 'ap-fine-arts', 'ap-literature'];
+          if (namesApSubject.some((id) => target.file.includes(id))) continue;
+        }
         await page.goto(url(site, target.file));
         await page.waitForTimeout(320);
         const name = site + '-' + target.name + '-' + viewport.name + '.png';

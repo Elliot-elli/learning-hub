@@ -1,0 +1,274 @@
+{
+  "id": "ap-literature-sections1-3",
+  "type": "flashcards",
+  "title": "AP Literature",
+  "subjectLine": "AP Literature Sections 1-3",
+  "storeKey": "fx_fc_v1:ap-literature-sections1-3",
+  "sections": [
+    {
+      "num": 1,
+      "label": "Section 1",
+      "levels": [
+        {
+          "id": "1.1",
+          "cards": [
+            {
+              "term": "Critical Reading",
+              "definition": "The careful examination of a text to understand what it communicates and how the writer produces meaning."
+            },
+            {
+              "term": "Genre",
+              "definition": "A category of writing identified by shared features, such as fiction, letters, speeches, or essays."
+            },
+            {
+              "term": "Reading for Meaning",
+              "definition": "An approach to understanding what a passage says, including its central message and supporting details."
+            },
+            {
+              "term": "Reading for Analysis",
+              "definition": "An approach that examines how a writer uses organization, language, and other techniques to communicate ideas."
+            },
+            {
+              "term": "Main Idea",
+              "definition": "The central point or message that best summarizes what a passage is about."
+            },
+            {
+              "term": "Author’s Purpose",
+              "definition": "The reason a writer creates a text, such as to inform, persuade, entertain, or develop a character."
+            },
+            {
+              "term": "Inference",
+              "definition": "A conclusion reached by combining clues in a text with reasoning rather than relying on a direct statement."
+            },
+            {
+              "term": "Supporting Evidence",
+              "definition": "Details from a passage used to justify an interpretation or conclusion."
+            },
+            {
+              "term": "Chronological Organization",
+              "definition": "An arrangement of information according to the order in which events happen."
+            },
+            {
+              "term": "Spatial Organization",
+              "definition": "An arrangement of descriptions based on where things are located in relation to one another."
+            },
+            {
+              "term": "Compare and Contrast",
+              "definition": "An approach to examining both similarities and differences between subjects or ideas."
+            },
+            {
+              "term": "Transition",
+              "definition": "A word, phrase, or connection that helps readers move smoothly between ideas or paragraphs."
+            },
+            {
+              "term": "Tone",
+              "definition": "The attitude a writer communicates toward a subject through language and style."
+            },
+            {
+              "term": "Irony",
+              "definition": "A contrast between what is stated or expected and what is actually meant or happens."
+            },
+            {
+              "term": "Persona",
+              "definition": "A voice or character adopted by a writer, particularly when speaking through a fictional narrator."
+            },
+            {
+              "term": "Point of View",
+              "definition": "The position or perspective from which the events of a story are presented."
+            },
+            {
+              "term": "First-Person Point of View",
+              "definition": "A way of telling a story through a participant who refers to themselves as “I.”"
+            },
+            {
+              "term": "Syntax",
+              "definition": "The arrangement of words and phrases into sentences and the effects of those arrangements."
+            },
+            {
+              "term": "Diction",
+              "definition": "A writer’s selection of words to express meaning and establish a particular style or attitude."
+            },
+            {
+              "term": "Jargon",
+              "definition": "Specialized language used by people within a particular field or group."
+            },
+            {
+              "term": "Imagery",
+              "definition": "Descriptive language that appeals to the senses and helps readers picture or experience what is described."
+            }
+          ]
+        },
+        {
+          "id": "1.2",
+          "cards": [
+            {
+              "term": "Figurative Language",
+              "definition": "Expression that goes beyond the ordinary literal meanings of words to suggest comparisons or associations."
+            },
+            {
+              "term": "Allusion",
+              "definition": "A brief reference to another text, event, person, or cultural idea that adds meaning."
+            },
+            {
+              "term": "Symbol",
+              "definition": "An object, character, place, or image that represents a larger idea beyond its direct meaning."
+            },
+            {
+              "term": "Vocabulary in Context",
+              "definition": "The interpretation of a word’s meaning by examining how it is used in a particular passage."
+            },
+            {
+              "term": "Process of Elimination",
+              "definition": "A test-taking strategy that removes options contradicted by a passage or less well supported by it."
+            },
+            {
+              "term": "Hero’s Journey",
+              "definition": "A recurring story pattern in which a central character leaves ordinary life, faces challenges, and returns changed."
+            },
+            {
+              "term": "Monomyth",
+              "definition": "Joseph Campbell’s name for a shared adventure pattern he identified in myths from different cultures."
+            },
+            {
+              "term": "Separation",
+              "definition": "The opening stage of a heroic adventure, when the central character leaves a familiar life behind."
+            },
+            {
+              "term": "Call to Adventure",
+              "definition": "An event or invitation that begins the central character’s departure from ordinary life."
+            },
+            {
+              "term": "Refusal of the Call",
+              "definition": "The initial hesitation or unwillingness of an adventurer to accept a dangerous new task."
+            },
+            {
+              "term": "Supernatural Aid",
+              "definition": "Help, wisdom, or special equipment provided by an extraordinary guide before a dangerous undertaking."
+            },
+            {
+              "term": "Mentor",
+              "definition": "An experienced figure who guides the central character and offers knowledge or resources."
+            },
+            {
+              "term": "First Threshold",
+              "definition": "The boundary crossed when an adventurer leaves familiar surroundings and enters an unfamiliar world of challenges."
+            },
+            {
+              "term": "Initiation",
+              "definition": "The middle stage of an adventure in which tests and confrontations produce personal growth."
+            },
+            {
+              "term": "Road of Trials",
+              "definition": "A series of tests and struggles that strengthens a central character during an adventure."
+            },
+            {
+              "term": "Atonement with the Father",
+              "definition": "A pivotal confrontation with a powerful parental or authority figure through which an adventurer proves their worth."
+            },
+            {
+              "term": "Climax",
+              "definition": "The decisive high point of a story or adventure when its central struggle reaches a turning point."
+            },
+            {
+              "term": "Ultimate Boon",
+              "definition": "The important reward, discovery, or solution gained after the central character overcomes major challenges."
+            },
+            {
+              "term": "Return",
+              "definition": "The final stage of an adventure, when the central character brings new knowledge or power back to familiar life."
+            },
+            {
+              "term": "Magic Flight",
+              "definition": "A difficult or extraordinary escape made by the central character after gaining a valuable prize."
+            },
+            {
+              "term": "Master of Two Worlds",
+              "definition": "A condition in which a transformed adventurer can function in both ordinary life and an extraordinary realm."
+            }
+          ]
+        },
+        {
+          "id": "1.3",
+          "cards": [
+            {
+              "term": "Self-Discovery",
+              "definition": "The process of learning one’s own identity, strengths, and values through experience."
+            },
+            {
+              "term": "Protagonist",
+              "definition": "The principal character whose actions and decisions drive a story."
+            },
+            {
+              "term": "Demigod",
+              "definition": "A figure born of one divine parent and one human parent, as in the novel’s central characters."
+            },
+            {
+              "term": "Quest",
+              "definition": "A difficult mission or search that requires travel and the overcoming of obstacles."
+            },
+            {
+              "term": "Prophecy",
+              "definition": "A prediction about future events that influences characters’ choices and expectations."
+            },
+            {
+              "term": "The Mist",
+              "definition": "A magical force in the novel that changes how ordinary humans perceive gods, monsters, and supernatural events."
+            },
+            {
+              "term": "Ambrosia",
+              "definition": "A divine food used at the camp to help heal injured young heroes."
+            },
+            {
+              "term": "Celestial Bronze",
+              "definition": "A special metal used for weapons that can harm monsters while generally passing through ordinary humans."
+            },
+            {
+              "term": "The Underworld",
+              "definition": "The realm ruled by Hades where the souls of the dead are found."
+            },
+            {
+              "term": "Tartarus",
+              "definition": "A deep and threatening pit beneath the realm of the dead, associated with ancient evil and the Titans."
+            },
+            {
+              "term": "Fields of Asphodel",
+              "definition": "An area of the realm of the dead occupied by souls who were neither notably good nor evil."
+            },
+            {
+              "term": "Betrayal",
+              "definition": "An act of violating another person’s trust, especially important to the novel’s final revelation."
+            },
+            {
+              "term": "Sacrifice",
+              "definition": "The decision to give up something personally valuable for a greater responsibility or another person’s welfare."
+            },
+            {
+              "term": "Agency",
+              "definition": "The ability to make one’s own meaningful choices and take responsibility for the consequences."
+            },
+            {
+              "term": "Character Development",
+              "definition": "The change in a fictional person’s understanding, behavior, or identity across a story."
+            },
+            {
+              "term": "Comic Relief",
+              "definition": "A humorous moment included in a serious or tense story to ease the audience’s feelings."
+            },
+            {
+              "term": "Foreshadowing",
+              "definition": "An earlier hint that prepares readers for an event or revelation later in a story."
+            },
+            {
+              "term": "Internal Conflict",
+              "definition": "A struggle within a character, often involving opposing desires, beliefs, or responsibilities."
+            },
+            {
+              "term": "External Conflict",
+              "definition": "A struggle between a character and another person, group, force, or environment."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

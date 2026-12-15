@@ -127,6 +127,28 @@
     - **不一致 → 先停下报告**，把差异摆出来让人拍板，不自动覆盖。
     - 判据：`tools/verify_v25_modules.js` 有一条专门盯住
       「已在站上的牌组是否还从同一个词开始」。
+16. **一份成品装多个 course section 时，站内只给一个入口**（2026-12-15 定稿）——
+    FineArts 与 Literature 的 CNAP 成品各自把 Sections 1-3 合在一个文件里，
+    站内就做成**一个 module、一行导航、一个存档键**：
+    - **入口是一个**：学科页上就一行「Sections 1-3」，点进去是那副牌组。
+      拆成三行 = 三个入口 = 三份存档，等于把一个成品说成三个。
+    - **章节照成品的章来**：成品的 3 章就是站内的 3 章（`chapter1..3`），
+      每章各自记完成进度 —— 引擎的进度本来就是按章记的，
+      一个牌组三章，站内就显示「3 chapters」，学到哪一章记到哪一章。
+    - **站内显示的 section 数 = course section 数，不是行数**：
+      这个数字从**行标题**读出来（`Sections 1-3` → 3，`Section 1` → 1），
+      所以「Courses 卡上的 3 sections」与「学科页那行的 Sections 1-3」
+      是同一件事读两遍，不可能互相矛盾。
+      - 推导在 `tools/build.py` 的 `course_section_count()`；
+        构建时会**拒绝说不出几个 course section 的行标题**。
+      - 站点层用 `assets/js/site.js` 的 `courseSections(subject)` 求和。
+      - 判据：`tools/verify_content.py`（行标题与产物里的数字一致 +
+        站点层没有退回按行数数）、`tools/verify_v26_modules.js`（卡面数字与行标题一致）。
+    - ⚠️ **不要为了让数据「更真」把牌组内部拆成 3 个 section**：
+      引擎在 `GAME.sections.length > 1` 时会显示分组标题，
+      于是每组只有一个按钮，还多一行「SECTION 1 / chapter1」的重复说明 ——
+      既是多余的解释文字（违 V2.3），又把一行三个按钮的版式拉散。
+      实测过，不采用。
 
 ---
 
@@ -269,7 +291,7 @@ export NODE_PATH=C:/Users/EDY/.workbuddy/binaries/node/workspace/node_modules
 
 "$PY" tools/build.py                       # 构建两个站
 "$PY" tools/build.py ap                    # 只构建 AP（AD 产物逐字节不变）
-"$PY" tools/verify_content.py              # 347 卡逐条对账 + 章节切分 + 站点隔离
+"$PY" tools/verify_content.py              # 479 卡逐条对账 + 章节切分 + 站点隔离 + section 数口径
 "$PY" tools/verify_baseline.py             # 游戏资产 sha256
 "$PY" tools/check_css_vars.py              # CSS 变量全部可解析
 "$PY" tools/verify_cnap_sources.py         # 站内模块与 CNAP 成品逐卡一致
@@ -279,9 +301,11 @@ node tools/verify_v22_interactions.js      # V2.2 三项需求专项
 node tools/verify_v23_ui.js                # V2.3 界面简化专项（32 项）
 node tools/verify_v24_modules.js           # V2.4 多章节接入专项（30 项）
 node tools/verify_v25_modules.js           # V2.5 Science 接入专项（24 项）
+node tools/verify_v26_modules.js           # V2.6 Fine Arts / Literature 接入专项（37 项）
 "$PY" tools/verify_v23_negatives.py        # V2.3 反向验证（5 组缺陷注入必须被抓）
 "$PY" tools/verify_v24_negatives.py        # V2.4 反向验证（7 组缺陷注入必须被抓）
 "$PY" tools/verify_v25_negatives.py        # V2.5 反向验证（11 组缺陷注入必须被抓）
+"$PY" tools/verify_v26_negatives.py        # V2.6 反向验证（12 组缺陷注入必须被抓）
 node tools/verify_file_mode.js             # file:// 双击打开（23 项）
 node tools/shots.js                        # 截图 → shots/
 ```

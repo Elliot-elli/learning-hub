@@ -22,6 +22,7 @@ window.LH_SITE = {
           "chapterCards": [
             5
           ],
+          "courseSections": 1,
           "deckTitle": "Art History",
           "subjectLine": "AD Art History Section 1"
         }

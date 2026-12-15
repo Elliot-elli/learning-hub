@@ -1518,5 +1518,593 @@ window.AP_MODULES = {
         ]
       }
     ]
+  },
+  "ap-fine-arts-sections1-3": {
+    "id": "ap-fine-arts-sections1-3",
+    "type": "flashcards",
+    "title": "AP Fine Arts",
+    "subjectLine": "AP Fine Arts Sections 1-3",
+    "storeKey": "fx_fc_v1:ap-fine-arts-sections1-3",
+    "sections": [
+      {
+        "num": 1,
+        "label": "Sections 1-3",
+        "levels": [
+          {
+            "id": "1.1",
+            "cards": [
+              {
+                "term": "Frequency",
+                "definition": "The number of repeated vibrations in one second; higher values usually correspond to higher sounds."
+              },
+              {
+                "term": "Amplitude",
+                "definition": "The strength or size of a sound wave, often heard as greater or lesser loudness."
+              },
+              {
+                "term": "Chordophones",
+                "definition": "Instruments in which one or more vibrating strings create the sound."
+              },
+              {
+                "term": "Aerophones",
+                "definition": "Instruments that create sound through a vibrating column of air."
+              },
+              {
+                "term": "Membranophones",
+                "definition": "Instruments in which a stretched membrane vibrates when struck, while the supporting frame does not."
+              },
+              {
+                "term": "Idiophones",
+                "definition": "Instruments whose own body vibrates when struck to create sound."
+              },
+              {
+                "term": "Electrophones",
+                "definition": "Instruments that create sound waves with an electronic oscillator and depend on electricity."
+              },
+              {
+                "term": "Timbre",
+                "definition": "The quality that lets listeners distinguish sounds with the same pitch and loudness when different instruments produce them."
+              },
+              {
+                "term": "Pitch",
+                "definition": "The perceived highness or lowness of a sound; it is a basic building block for tunes and harmonic relationships."
+              },
+              {
+                "term": "Octave",
+                "definition": "The span between two notes with the same letter name in different registers; the higher note has twice the frequency."
+              },
+              {
+                "term": "Interval",
+                "definition": "The distance in pitch separating two notes, such as a step or a larger span."
+              },
+              {
+                "term": "Musical scale",
+                "definition": "A set of seven different notes arranged in a specific pattern of whole and half steps within one octave."
+              },
+              {
+                "term": "Melody",
+                "definition": "A coherent succession of notes perceived as a whole, with a beginning, middle, and end."
+              },
+              {
+                "term": "Beat",
+                "definition": "The steady, regular pulse that underlies most music, whether or not listeners can hear it clearly."
+              },
+              {
+                "term": "Tempo",
+                "definition": "The speed of the steady pulse underlying a piece of music."
+              },
+              {
+                "term": "Meter",
+                "definition": "The pattern of strong and weak emphasis placed on groups of beats."
+              },
+              {
+                "term": "Rhythm",
+                "definition": "The series of musical durations of different lengths that unfolds over the underlying pulse."
+              },
+              {
+                "term": "Harmony",
+                "definition": "The musical effect created when two or more notes sound at the same time."
+              },
+              {
+                "term": "Chord",
+                "definition": "Three or more notes sounding simultaneously; the notes do not have to be adjacent on a keyboard."
+              },
+              {
+                "term": "Musical key",
+                "definition": "The system of pitch relationships that organizes a piece or substantial section, centered on a home note and its related notes."
+              },
+              {
+                "term": "Musical form",
+                "definition": "The way sound-based units are combined into larger structures over time."
+              },
+              {
+                "term": "Motive",
+                "definition": "The smallest identifiable recurring musical idea, with a distinctive melodic and rhythmic profile."
+              },
+              {
+                "term": "Ostinato",
+                "definition": "A short melodic or rhythmic idea repeated many times in immediate succession."
+              },
+              {
+                "term": "Phrase",
+                "definition": "A cohesive musical thought with a beginning and an ending, often followed by a brief pause."
+              }
+            ]
+          },
+          {
+            "id": "1.2",
+            "cards": [
+              {
+                "term": "Theme",
+                "definition": "A set of phrases that forms a complete melody and plays a prominent role in a longer composition."
+              },
+              {
+                "term": "Repetition",
+                "definition": "The reuse of identical or nearly identical musical material, including notes, durations, and harmonies."
+              },
+              {
+                "term": "Sequence",
+                "definition": "A short musical idea repeated at a different pitch level."
+              },
+              {
+                "term": "Variation",
+                "definition": "The reuse of musical material with enough changes for listeners to hear both continuity and contrast."
+              },
+              {
+                "term": "Art history",
+                "definition": "The academic study of visual works in their social, cultural, and economic settings, including their meaning and original function."
+              },
+              {
+                "term": "Formal analysis",
+                "definition": "Careful observation and description of a visual work\\'s basic components, such as line, shape, space, color, and texture."
+              },
+              {
+                "term": "Perspective",
+                "definition": "A method for creating the illusion of depth and spatial distance on a flat surface."
+              },
+              {
+                "term": "Texture",
+                "definition": "The way a surface feels or appears to feel."
+              },
+              {
+                "term": "Composition",
+                "definition": "The arrangement of visual elements within a work of art."
+              },
+              {
+                "term": "Printmaking",
+                "definition": "A group of mechanically aided processes that use a prepared surface to produce multiple versions of an image."
+              },
+              {
+                "term": "Relief print",
+                "definition": "An image-making process in which ink is applied to raised areas of a prepared surface; recessed areas do not transfer ink."
+              },
+              {
+                "term": "Intaglio",
+                "definition": "An image-making process in which cut or etched lines below a surface hold ink and transfer it to paper."
+              },
+              {
+                "term": "Wayfinding",
+                "definition": "The use of learned knowledge, senses, landmarks, stories, and natural features to orient oneself and reach a place."
+              },
+              {
+                "term": "Oral history",
+                "definition": "An account of past events shared by speaking from one person or generation to another rather than through written records."
+              },
+              {
+                "term": "Cartography",
+                "definition": "The art and practice of making maps."
+              },
+              {
+                "term": "Stick chart",
+                "definition": "A Marshall Islands navigation aid made from bound plant ribs and shells that encodes knowledge about islands and sea movement."
+              },
+              {
+                "term": "Dunung",
+                "definition": "Patterns of ocean movement that skilled island navigators learn to feel through a canoe\\'s hull and use to guide travel."
+              },
+              {
+                "term": "Mattang chart",
+                "definition": "A teaching diagram that shows how ocean movement radiates from islands and introduces basic navigation principles."
+              },
+              {
+                "term": "Meddo chart",
+                "definition": "A Marshall Islands navigation aid showing a small, particular group of islands and the sea patterns used for nearby journeys."
+              },
+              {
+                "term": "Rebbilib chart",
+                "definition": "A Marshall Islands navigation aid covering a large area; its curved elements represent sea movement, wind, and currents over long distances."
+              },
+              {
+                "term": "Self-emancipation",
+                "definition": "A term used by Henry Bibb for enslaved people seeking freedom through their own escape, rather than being described as criminals."
+              },
+              {
+                "term": "Underground Railroad",
+                "definition": "A shifting network of trusted contacts, safe houses, and routes that helped enslaved people escape to free states or Canada."
+              },
+              {
+                "term": "Land art",
+                "definition": "A practice involving physical changes to a natural site so visitors experience the place differently; photographs or writing may record temporary traces."
+              },
+              {
+                "term": "Conceptual art",
+                "definition": "An approach in which the central idea or planned process matters more than the finished physical object."
+              }
+            ]
+          },
+          {
+            "id": "1.3",
+            "cards": [
+              {
+                "term": "Portolan chart",
+                "definition": "A sailor\\'s navigation guide that shows the outline of a coastal area."
+              },
+              {
+                "term": "Toponym",
+                "definition": "A geographic place name that can carry historical and cultural meanings."
+              },
+              {
+                "term": "Domestication",
+                "definition": "The process of adapting animals for human use, including riding them or having them carry heavy loads."
+              },
+              {
+                "term": "Beast of burden",
+                "definition": "An animal used to carry heavy loads or pull a vehicle."
+              },
+              {
+                "term": "Draisine",
+                "definition": "An early two-wheeled vehicle without pedals; the rider pushed it with their feet and then coasted."
+              },
+              {
+                "term": "Vélocipède",
+                "definition": "A French name for a two-wheeled pedal vehicle developed in the 1860s; its hard wheels made rough roads uncomfortable."
+              },
+              {
+                "term": "Penny-farthing",
+                "definition": "A late nineteenth-century two-wheeled vehicle with an exceptionally large front wheel and a much smaller rear wheel."
+              },
+              {
+                "term": "Safety bicycle",
+                "definition": "A later two-wheeled design with wheels of equal size, developed after high-seated designs caused dangerous falls."
+              },
+              {
+                "term": "Tandem bicycle",
+                "definition": "A two-person cycle with two saddles; some early models placed the rider who did not steer in front."
+              },
+              {
+                "term": "Pneumatic tire",
+                "definition": "An air-filled rubber covering introduced in the 1890s that made cycling more comfortable than hard wooden or iron wheels."
+              },
+              {
+                "term": "Speech synthesis",
+                "definition": "A computer process demonstrated in 1961 when an IBM 704 produced a sung version of a familiar song using electronic sounds."
+              },
+              {
+                "term": "Vocoder",
+                "definition": "An electronic device that compresses and synthesizes the voice of a person."
+              },
+              {
+                "term": "Syllabic text setting",
+                "definition": "A vocal approach that assigns one note to each unit of sung text."
+              },
+              {
+                "term": "Melismatic text setting",
+                "definition": "A vocal approach that sets one syllable to several notes."
+              },
+              {
+                "term": "Vibrato",
+                "definition": "A small oscillation in a sustained sound that can make a synthetic voice seem more human."
+              },
+              {
+                "term": "Fermata",
+                "definition": "A musical direction to prolong a sound or silence while the regular pulse comes to a halt."
+              },
+              {
+                "term": "Internal combustion motor",
+                "definition": "A vehicle power source used from the 1880s; the guide identifies Carl Benz\\'s 1886 three-wheeled model as the first practical example."
+              },
+              {
+                "term": "Polymeter",
+                "definition": "An effect in which recurring patterns conflict with a work\\'s main beat grouping, creating the impression of different groupings at once."
+              },
+              {
+                "term": "Gating",
+                "definition": "A technique in which multiple notes are changed simultaneously."
+              },
+              {
+                "term": "Steam locomotive",
+                "definition": "A rail vehicle whose engine uses heated water vapor as its power source; passenger service began in 1825."
+              },
+              {
+                "term": "Programmatic music",
+                "definition": "A composition that represents or evokes something outside the sounds themselves; examples include a lighthouse signal and a stormy sea."
+              },
+              {
+                "term": "Break-strain",
+                "definition": "A contrasting section in a march, often stormy in character; the guide uses fast chromatic runs and sliding tones to suggest churning waves."
+              },
+              {
+                "term": "Stinger",
+                "definition": "A sudden, loud note or chord played at the very end of a march."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "ap-literature-sections1-3": {
+    "id": "ap-literature-sections1-3",
+    "type": "flashcards",
+    "title": "AP Literature",
+    "subjectLine": "AP Literature Sections 1-3",
+    "storeKey": "fx_fc_v1:ap-literature-sections1-3",
+    "sections": [
+      {
+        "num": 1,
+        "label": "Sections 1-3",
+        "levels": [
+          {
+            "id": "1.1",
+            "cards": [
+              {
+                "term": "Critical Reading",
+                "definition": "The careful examination of a text to understand what it communicates and how the writer produces meaning."
+              },
+              {
+                "term": "Genre",
+                "definition": "A category of writing identified by shared features, such as fiction, letters, speeches, or essays."
+              },
+              {
+                "term": "Reading for Meaning",
+                "definition": "An approach to understanding what a passage says, including its central message and supporting details."
+              },
+              {
+                "term": "Reading for Analysis",
+                "definition": "An approach that examines how a writer uses organization, language, and other techniques to communicate ideas."
+              },
+              {
+                "term": "Main Idea",
+                "definition": "The central point or message that best summarizes what a passage is about."
+              },
+              {
+                "term": "Author’s Purpose",
+                "definition": "The reason a writer creates a text, such as to inform, persuade, entertain, or develop a character."
+              },
+              {
+                "term": "Inference",
+                "definition": "A conclusion reached by combining clues in a text with reasoning rather than relying on a direct statement."
+              },
+              {
+                "term": "Supporting Evidence",
+                "definition": "Details from a passage used to justify an interpretation or conclusion."
+              },
+              {
+                "term": "Chronological Organization",
+                "definition": "An arrangement of information according to the order in which events happen."
+              },
+              {
+                "term": "Spatial Organization",
+                "definition": "An arrangement of descriptions based on where things are located in relation to one another."
+              },
+              {
+                "term": "Compare and Contrast",
+                "definition": "An approach to examining both similarities and differences between subjects or ideas."
+              },
+              {
+                "term": "Transition",
+                "definition": "A word, phrase, or connection that helps readers move smoothly between ideas or paragraphs."
+              },
+              {
+                "term": "Tone",
+                "definition": "The attitude a writer communicates toward a subject through language and style."
+              },
+              {
+                "term": "Irony",
+                "definition": "A contrast between what is stated or expected and what is actually meant or happens."
+              },
+              {
+                "term": "Persona",
+                "definition": "A voice or character adopted by a writer, particularly when speaking through a fictional narrator."
+              },
+              {
+                "term": "Point of View",
+                "definition": "The position or perspective from which the events of a story are presented."
+              },
+              {
+                "term": "First-Person Point of View",
+                "definition": "A way of telling a story through a participant who refers to themselves as “I.”"
+              },
+              {
+                "term": "Syntax",
+                "definition": "The arrangement of words and phrases into sentences and the effects of those arrangements."
+              },
+              {
+                "term": "Diction",
+                "definition": "A writer’s selection of words to express meaning and establish a particular style or attitude."
+              },
+              {
+                "term": "Jargon",
+                "definition": "Specialized language used by people within a particular field or group."
+              },
+              {
+                "term": "Imagery",
+                "definition": "Descriptive language that appeals to the senses and helps readers picture or experience what is described."
+              }
+            ]
+          },
+          {
+            "id": "1.2",
+            "cards": [
+              {
+                "term": "Figurative Language",
+                "definition": "Expression that goes beyond the ordinary literal meanings of words to suggest comparisons or associations."
+              },
+              {
+                "term": "Allusion",
+                "definition": "A brief reference to another text, event, person, or cultural idea that adds meaning."
+              },
+              {
+                "term": "Symbol",
+                "definition": "An object, character, place, or image that represents a larger idea beyond its direct meaning."
+              },
+              {
+                "term": "Vocabulary in Context",
+                "definition": "The interpretation of a word’s meaning by examining how it is used in a particular passage."
+              },
+              {
+                "term": "Process of Elimination",
+                "definition": "A test-taking strategy that removes options contradicted by a passage or less well supported by it."
+              },
+              {
+                "term": "Hero’s Journey",
+                "definition": "A recurring story pattern in which a central character leaves ordinary life, faces challenges, and returns changed."
+              },
+              {
+                "term": "Monomyth",
+                "definition": "Joseph Campbell’s name for a shared adventure pattern he identified in myths from different cultures."
+              },
+              {
+                "term": "Separation",
+                "definition": "The opening stage of a heroic adventure, when the central character leaves a familiar life behind."
+              },
+              {
+                "term": "Call to Adventure",
+                "definition": "An event or invitation that begins the central character’s departure from ordinary life."
+              },
+              {
+                "term": "Refusal of the Call",
+                "definition": "The initial hesitation or unwillingness of an adventurer to accept a dangerous new task."
+              },
+              {
+                "term": "Supernatural Aid",
+                "definition": "Help, wisdom, or special equipment provided by an extraordinary guide before a dangerous undertaking."
+              },
+              {
+                "term": "Mentor",
+                "definition": "An experienced figure who guides the central character and offers knowledge or resources."
+              },
+              {
+                "term": "First Threshold",
+                "definition": "The boundary crossed when an adventurer leaves familiar surroundings and enters an unfamiliar world of challenges."
+              },
+              {
+                "term": "Initiation",
+                "definition": "The middle stage of an adventure in which tests and confrontations produce personal growth."
+              },
+              {
+                "term": "Road of Trials",
+                "definition": "A series of tests and struggles that strengthens a central character during an adventure."
+              },
+              {
+                "term": "Atonement with the Father",
+                "definition": "A pivotal confrontation with a powerful parental or authority figure through which an adventurer proves their worth."
+              },
+              {
+                "term": "Climax",
+                "definition": "The decisive high point of a story or adventure when its central struggle reaches a turning point."
+              },
+              {
+                "term": "Ultimate Boon",
+                "definition": "The important reward, discovery, or solution gained after the central character overcomes major challenges."
+              },
+              {
+                "term": "Return",
+                "definition": "The final stage of an adventure, when the central character brings new knowledge or power back to familiar life."
+              },
+              {
+                "term": "Magic Flight",
+                "definition": "A difficult or extraordinary escape made by the central character after gaining a valuable prize."
+              },
+              {
+                "term": "Master of Two Worlds",
+                "definition": "A condition in which a transformed adventurer can function in both ordinary life and an extraordinary realm."
+              }
+            ]
+          },
+          {
+            "id": "1.3",
+            "cards": [
+              {
+                "term": "Self-Discovery",
+                "definition": "The process of learning one’s own identity, strengths, and values through experience."
+              },
+              {
+                "term": "Protagonist",
+                "definition": "The principal character whose actions and decisions drive a story."
+              },
+              {
+                "term": "Demigod",
+                "definition": "A figure born of one divine parent and one human parent, as in the novel’s central characters."
+              },
+              {
+                "term": "Quest",
+                "definition": "A difficult mission or search that requires travel and the overcoming of obstacles."
+              },
+              {
+                "term": "Prophecy",
+                "definition": "A prediction about future events that influences characters’ choices and expectations."
+              },
+              {
+                "term": "The Mist",
+                "definition": "A magical force in the novel that changes how ordinary humans perceive gods, monsters, and supernatural events."
+              },
+              {
+                "term": "Ambrosia",
+                "definition": "A divine food used at the camp to help heal injured young heroes."
+              },
+              {
+                "term": "Celestial Bronze",
+                "definition": "A special metal used for weapons that can harm monsters while generally passing through ordinary humans."
+              },
+              {
+                "term": "The Underworld",
+                "definition": "The realm ruled by Hades where the souls of the dead are found."
+              },
+              {
+                "term": "Tartarus",
+                "definition": "A deep and threatening pit beneath the realm of the dead, associated with ancient evil and the Titans."
+              },
+              {
+                "term": "Fields of Asphodel",
+                "definition": "An area of the realm of the dead occupied by souls who were neither notably good nor evil."
+              },
+              {
+                "term": "Betrayal",
+                "definition": "An act of violating another person’s trust, especially important to the novel’s final revelation."
+              },
+              {
+                "term": "Sacrifice",
+                "definition": "The decision to give up something personally valuable for a greater responsibility or another person’s welfare."
+              },
+              {
+                "term": "Agency",
+                "definition": "The ability to make one’s own meaningful choices and take responsibility for the consequences."
+              },
+              {
+                "term": "Character Development",
+                "definition": "The change in a fictional person’s understanding, behavior, or identity across a story."
+              },
+              {
+                "term": "Comic Relief",
+                "definition": "A humorous moment included in a serious or tense story to ease the audience’s feelings."
+              },
+              {
+                "term": "Foreshadowing",
+                "definition": "An earlier hint that prepares readers for an event or revelation later in a story."
+              },
+              {
+                "term": "Internal Conflict",
+                "definition": "A struggle within a character, often involving opposing desires, beliefs, or responsibilities."
+              },
+              {
+                "term": "External Conflict",
+                "definition": "A struggle between a character and another person, group, force, or environment."
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 };

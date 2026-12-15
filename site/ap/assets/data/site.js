@@ -98,6 +98,23 @@ window.LH_SITE = {
           "courseSections": 1,
           "deckTitle": "AP Social Science",
           "subjectLine": "AP Social Science Section 3"
+        },
+        {
+          "id": "social-science-section4",
+          "title": "Section 4",
+          "module": "ap-social-science-section4",
+          "storeKey": "fx_fc_v1:ap-social-science-section4",
+          "cards": 67,
+          "chapters": 4,
+          "chapterCards": [
+            16,
+            17,
+            21,
+            13
+          ],
+          "courseSections": 1,
+          "deckTitle": "AP Social Science",
+          "subjectLine": "AP Social Science Section 4"
         }
       ]
     },

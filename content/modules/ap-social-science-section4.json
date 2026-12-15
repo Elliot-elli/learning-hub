@@ -1,0 +1,303 @@
+{
+  "id": "ap-social-science-section4",
+  "type": "flashcards",
+  "title": "AP Social Science",
+  "subjectLine": "AP Social Science Section 4",
+  "storeKey": "fx_fc_v1:ap-social-science-section4",
+  "sections": [
+    {
+      "num": 1,
+      "label": "Section 4",
+      "levels": [
+        {
+          "id": "1.1",
+          "cards": [
+            {
+              "term": "Spatial mobility",
+              "definition": "Movement between places for any purpose or duration, including commuting, travel, and relocation."
+            },
+            {
+              "term": "Social mobility",
+              "definition": "A change in a person’s position or status within a social hierarchy."
+            },
+            {
+              "term": "Migration",
+              "definition": "Permanent or semi-permanent change of usual place of residence that alters a person’s everyday activity space."
+            },
+            {
+              "term": "Activity space",
+              "definition": "The set of places where a person regularly lives, works, shops, and conducts daily activities."
+            },
+            {
+              "term": "Migrant",
+              "definition": "A person who changes their usual place of residence."
+            },
+            {
+              "term": "Non-migrant",
+              "definition": "A person who remains in their usual place of residence during the period being studied."
+            },
+            {
+              "term": "Origin",
+              "definition": "The place from which a person moves."
+            },
+            {
+              "term": "Destination",
+              "definition": "The place to which a person moves."
+            },
+            {
+              "term": "In-migration",
+              "definition": "The arrival of people into a particular area from other places."
+            },
+            {
+              "term": "Out-migration",
+              "definition": "The departure of people from a particular area to live elsewhere."
+            },
+            {
+              "term": "Immigration",
+              "definition": "Entry into a country from another country to establish residence."
+            },
+            {
+              "term": "Emigration",
+              "definition": "Departure from one country to establish residence in another."
+            },
+            {
+              "term": "Net migration",
+              "definition": "The difference between the number of people entering an area and the number leaving it over a given period."
+            },
+            {
+              "term": "Migration stream",
+              "definition": "The movement of a group of people from a common place of origin to a particular receiving area during a specified period."
+            },
+            {
+              "term": "Counterstream",
+              "definition": "A flow of people traveling in the opposite direction of an established flow between two places."
+            },
+            {
+              "term": "Directional bias",
+              "definition": "The tendency for population movements to follow particular routes or connect particular places more often than others."
+            }
+          ]
+        },
+        {
+          "id": "1.2",
+          "cards": [
+            {
+              "term": "Voluntary migration",
+              "definition": "Moves made by migrants who willingly search for economic opportunities and a better life."
+            },
+            {
+              "term": "Forced migration",
+              "definition": "When populations are forced to migrate against their will."
+            },
+            {
+              "term": "Reluctant migration",
+              "definition": "Voluntary migration caused by broader social, economic and political changes over which people may not have full control."
+            },
+            {
+              "term": "Long-distance migration",
+              "definition": "A change of residence over a comparatively large geographic distance, often associated with employment opportunities."
+            },
+            {
+              "term": "Short-distance migration",
+              "definition": "A change of residence over a comparatively small geographic distance, often associated with housing or lifestyle needs."
+            },
+            {
+              "term": "Temporary migration",
+              "definition": "Relocation intended to last for a limited period, with an expectation of leaving the receiving area afterward."
+            },
+            {
+              "term": "Permanent migration",
+              "definition": "Relocation undertaken without a planned return to the former place of residence."
+            },
+            {
+              "term": "Onward migration",
+              "definition": "Migrants move again to new destinations."
+            },
+            {
+              "term": "Return migration",
+              "definition": "A move back to a former place of residence after living elsewhere."
+            },
+            {
+              "term": "International migration",
+              "definition": "A change of residence that crosses a national boundary."
+            },
+            {
+              "term": "Internal migration",
+              "definition": "A change of residence between places within the same country."
+            },
+            {
+              "term": "Rural-to-urban migration",
+              "definition": "Movement of residents from the countryside into towns or cities."
+            },
+            {
+              "term": "Step migration",
+              "definition": "Relocation through a sequence of intermediate places before reaching an intended final location."
+            },
+            {
+              "term": "Chain migration",
+              "definition": "A pattern in which earlier movers encourage or assist relatives, friends, or people from their home community to follow them."
+            },
+            {
+              "term": "Family reunification",
+              "definition": "An immigration process that allows eligible residents or citizens to sponsor certain relatives to join them."
+            },
+            {
+              "term": "Seasonal migration",
+              "definition": "Recurring relocation at particular times of the year in response to work opportunities or climatic conditions."
+            },
+            {
+              "term": "Snowbirds",
+              "definition": "People, commonly retirees from colder northern regions, who spend winters in warmer places and return during warmer months."
+            }
+          ]
+        },
+        {
+          "id": "1.3",
+          "cards": [
+            {
+              "term": "Ravenstein’s laws of migration",
+              "definition": "A set of nineteenth-century generalizations about population movement, including the prevalence of short moves and the importance of economic motives."
+            },
+            {
+              "term": "Migration age profile",
+              "definition": "The characteristic relationship between age and the likelihood of changing residence, usually highest in young adulthood with a smaller rise near retirement."
+            },
+            {
+              "term": "Migration selectivity",
+              "definition": "The tendency for people who move to differ systematically from those who stay in attributes such as age, education, skills, and willingness to take risks."
+            },
+            {
+              "term": "Brain drain",
+              "definition": "The loss of educated or highly skilled residents from an area when they move elsewhere."
+            },
+            {
+              "term": "Brain gain",
+              "definition": "The increase in an area’s educated or highly skilled population through arrivals from elsewhere."
+            },
+            {
+              "term": "Mobility transition model",
+              "definition": "Wilbur Zelinsky’s five-stage framework linking economic and social development to changing types and levels of population movement."
+            },
+            {
+              "term": "Circulation",
+              "definition": "Repeated, often short-term or cyclical movement between places without necessarily making a lasting change of residence."
+            },
+            {
+              "term": "Macroadjustment theory",
+              "definition": "An economic explanation proposing that workers move from lower-wage to higher-wage regions and thereby tend to reduce regional wage differences."
+            },
+            {
+              "term": "Human capital model",
+              "definition": "An approach that treats a residential move as an investment chosen by weighing expected future benefits against monetary and personal costs."
+            },
+            {
+              "term": "New economics of labor migration",
+              "definition": "An approach that treats sending a household member elsewhere for work as a family strategy to diversify income and reduce financial risk."
+            },
+            {
+              "term": "Remittances",
+              "definition": "Money sent by workers living away from home to relatives or households in their places of origin."
+            },
+            {
+              "term": "Dual labor market theory",
+              "definition": "A theory that links the demand for foreign workers to the division of jobs in advanced economies into relatively secure, well-paid positions and less desirable low-paid positions."
+            },
+            {
+              "term": "Primary sector",
+              "definition": "In dual labor market theory, a sector that hires skilled, relatively well-paid workers in more secure jobs."
+            },
+            {
+              "term": "Secondary sector",
+              "definition": "In dual labor market theory, a sector that hires lower-skilled, lower-paid workers for often unstable or undesirable jobs."
+            },
+            {
+              "term": "Life course approach to migration",
+              "definition": "An explanation that relates changes of residence to major life events such as education, marriage, childbirth, divorce, and retirement."
+            },
+            {
+              "term": "Push-pull theory of migration",
+              "definition": "A framework that explains decisions to relocate through unfavorable conditions at the origin, attractive conditions elsewhere, barriers, and personal circumstances."
+            },
+            {
+              "term": "Push factor",
+              "definition": "An unfavorable condition in someone’s current location that encourages departure."
+            },
+            {
+              "term": "Pull factor",
+              "definition": "An attractive condition in another location that encourages arrival."
+            },
+            {
+              "term": "Intervening obstacles",
+              "definition": "Barriers between an origin and a desired receiving area, such as distance, cost, immigration rules, or physical boundaries."
+            },
+            {
+              "term": "Cumulative inertia",
+              "definition": "The growing tendency to remain in a familiar place as relationships, memories, and attachment to it accumulate."
+            },
+            {
+              "term": "Intraurban mobility",
+              "definition": "Residential movement within the same city or metropolitan area, often motivated by changing housing needs."
+            }
+          ]
+        },
+        {
+          "id": "1.4",
+          "cards": [
+            {
+              "term": "Refugee",
+              "definition": "A person outside their country of origin who cannot or will not return because of a well-founded fear of persecution on specified protected grounds."
+            },
+            {
+              "term": "Internally displaced person (IDP)",
+              "definition": "People who are forced to leave their homes due to specific causes, such as armed conflict, violence, human rights violations, persecution, natural disasters, and human-made crises, but who remain within their own country."
+            },
+            {
+              "term": "Non-refoulement",
+              "definition": "The principle prohibiting a state from sending a protected person back to a place where they face persecution or serious danger."
+            },
+            {
+              "term": "United Nations High Commissioner for Refugees (UNHCR)",
+              "definition": "The United Nations agency that coordinates protection and assistance for people fleeing persecution or conflict and seeks durable solutions."
+            },
+            {
+              "term": "Asylum seeker",
+              "definition": "A person who has applied for protection in another country and is awaiting a decision on that claim."
+            },
+            {
+              "term": "Asylee",
+              "definition": "A person whose application for protection from persecution in another country has been approved."
+            },
+            {
+              "term": "Declaratory refugee status",
+              "definition": "The principle that a person meets the relevant protection definition because of their circumstances, even before official recognition."
+            },
+            {
+              "term": "Voluntary repatriation",
+              "definition": "A person’s freely chosen return to their country of origin after displacement, ideally when conditions permit safe return."
+            },
+            {
+              "term": "Country of first asylum",
+              "definition": "The initial foreign country in which a person fleeing persecution obtains or seeks protection."
+            },
+            {
+              "term": "Third-country resettlement",
+              "definition": "The transfer of a protected displaced person from an initial host country to another country for longer-term residence."
+            },
+            {
+              "term": "Refugee Act of 1980",
+              "definition": "United States legislation that adopted the international protection definition and established a more systematic admissions and assistance framework."
+            },
+            {
+              "term": "Office of Refugee Resettlement (ORR)",
+              "definition": "The United States office established to help admitted displaced people integrate through support such as housing, language training, and healthcare."
+            },
+            {
+              "term": "Presidential Determination on Refugee Admissions",
+              "definition": "The annual ceiling for admissions under the United States protection program set by the president after consultation with Congress."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

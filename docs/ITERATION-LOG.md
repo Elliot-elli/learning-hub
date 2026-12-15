@@ -1743,19 +1743,21 @@ Chain migration、Push / Pull factor —— 这些词站内 Section 3 已有，
 | 项 | 值 |
 |---|---|
 | 特性分支 | `feature/iter-2026-12-15-02` |
-| 合并提交 | 见下方「上线五步」记录 |
-| 标签 | `v1.5.4` |
+| 特性分支提交 | `8582d40`（功能）、`a37628b`（线上校验）、`06d7be7`（文档） |
+| 合并提交 | `7c635f0`（`--no-ff` 合入 main） |
+| 标签 | `v1.5.4`（已推远端） |
+| GitHub 远端 main | `7c635f0` —— 与本地一致，`git status -sb` 无 ahead/behind |
 | 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
-| 生产产物核对 | AP 站 8 个牌组（含 `ap-social-science-section4`）；AD 站不含任何 AP 牌组 |
+| 生产产物核对 | AP 站 **8 个牌组 / 541 卡**（含 `ap-social-science-section4` 67 卡 / 4 章）；AD 站 1 个牌组 / 5 卡，产物不含任何 AP 牌组，页面数据无 Social Science 字样 |
 | 线上验收 | `verify_deployed.js` 两站各 14 项 + `verify_deployed_v27.js` 13 项全绿 |
-| 回滚 | `git revert <合并提交>` 或 `git checkout v1.5.3` |
+| 回滚 | `git revert 7c635f0` 或 `git checkout v1.5.3` |
 
-**上线五步**（`docs/RESUME-2026-12-14.md` 有同样一份）：
+**上线五步**（`docs/RESUME-2026-12-15.md` 有同样一份）：
 
-1. `git checkout main && git merge --no-ff feature/iter-2026-12-15-02`
+1. `git checkout main && git merge --no-ff feature/iter-2026-12-15-02` → `7c635f0`
 2. `git tag -a v1.5.4`
 3. `git push origin main` —— **单独一条命令**，不与 commit 写在一起
-4. `git ls-remote --heads origin main` 复核 SHA 与本地一致
+4. `git ls-remote --heads origin main` 复核 SHA = `7c635f0` = 本地一致
 5. CF Pages 从 main 自动发布 Production（构建命令留空，直接发已入库的 `site/` 成品）
 
 ### 下一轮

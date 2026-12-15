@@ -209,12 +209,19 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
 
 ## 4. 内容与存档契约（🔴 改了就是让学生的进度失联）
 
-| 牌组 | storeKey | 卡片 | 章节 |
-|---|---|---|---|
-| AP Science | `fx_fc_v1:ap-science-section1` | 39 | 2 |
-| AP Social Science | `fx_fc_v1:ap-social-science-section1` | 84 | 4 |
-| AD Art History | `fx_fc_v1:ad-art-history-section1` | 5 | 1 |
+| 牌组 | storeKey | 卡片 | 章节 | 来源 |
+|---|---|---|---|---|
+| AP Science | `fx_fc_v1:ap-science-section1` | 39 | 2 | CNAP 成品 |
+| AP Science | `fx_fc_v1:ap-science-section2` | 79 | 3 | CNAP 成品 |
+| AP Social Science | `fx_fc_v1:ap-social-science-section1` | 84 | 4 | CNAP 成品 |
+| AP Social Science | `fx_fc_v1:ap-social-science-section2` | 63 | 3 | CNAP 成品 |
+| AP Social Science | `fx_fc_v1:ap-social-science-section3` | 77 | 3 | CNAP 成品 |
+| AP Social Science | `fx_fc_v1:ap-social-science-section4` | 67 | 4 | **txt 词库**（2026-12-15） |
+| AP Fine Arts | `fx_fc_v1:ap-fine-arts-sections1-3` | 71 | 3 | CNAP 成品（Sections 1-3 合体） |
+| AP Literature | `fx_fc_v1:ap-literature-sections1-3` | 61 | 3 | CNAP 成品（Sections 1-3 合体） |
+| AD Art History | `fx_fc_v1:ad-art-history-section1` | 5 | 1 | 早期产物（与 CNAD 归档那份不是同一份） |
 
+- 合计 **546 张卡**（AP 站 541 + AD 站 5）。
 - 章节编号**全局按牌组顺序** `chapter1`、`chapter2`……，**不是** `2.1` / `2.2`。
 - 三个 storeKey 与 v2 逐字符相同 → v2 时期学生的复习进度直接可用。
 

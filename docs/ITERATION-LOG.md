@@ -1634,3 +1634,132 @@ txt 路径同样要有来源登记，所以有了 `txt-sources.json` 与 `verify
   —— 这些词在 Section 3 已有，定义措辞不同但语义不冲突。
   复习主键含 sectionId，跨 section 同名是合法状态（站内已有先例）。
 - **引擎（engine.js）与闪卡样式（flashcards.css）未改动**，受 sha256 冻结保护。
+
+## 附录 · iter-2026-12-15-02 总结与上线记录（V2.7）
+
+### 一句话
+
+CNAP Social Science **Section 4** 的词库接进 AP 站 ——
+**没有成品 HTML**，所以新开了一条「txt 词库直接进站」的路。
+
+### 做了什么
+
+| 变化 | 前后对比 |
+|---|---|
+| AP 站的牌组 | 7 副 → 8 副（加 Social Science Section 4） |
+| 可学词条 | 479 张 → 546 张（AP 站 541 + AD 站 5） |
+| Social Science | 3 段 → 4 段，Courses 卡由「3 sections · 224 cards」改成「4 sections · 291 cards」 |
+| 新牌组 | `ap-social-science-section4`，67 卡 / 4 章（16/17/21/13） |
+| 存档键 | `fx_fc_v1:ap-social-science-section4`（新命名空间，与其余 7 副不冲突） |
+
+### 三个判断
+
+**1. 没有成品时，词库可以直接进站**
+前几轮接的都是 CNAP 做好的成品 HTML，那条路的规则是
+「接入 = 一次重塑，卡片逐字不动，站内设计说了算」。
+这一轮交付的是一份 txt 词库，没有 `const GAME` 块可读，
+于是新开了 `tools/import_txt.py`：源文件逐字存进 `docs/sources/`，
+站内模块是它的重塑。
+
+**只做三项排版清理，一字不改**：
+① 释义跨行时接回一行（词表会折行，卡片只有一行）；
+② 去掉释义开头遗留的分隔破折号；
+③ 释义首字母大写、句末补句号 —— 全站卡片都这么读。
+67 条里动了 5 条（Voluntary / Forced / Reluctant migration、
+Onward migration、Internally displaced person），其余 62 条一字未动。
+
+**2. 章节切分是决定，所以必须写下来**
+txt 没有章节结构，切分由 `--chapter-sizes` 指定。
+本轮按主题切：基础概念（16）/ 迁移类型（17）/ 理论模型（21）/ 难民与庇护（13）。
+
+切分**写进 `docs/baseline/txt-sources.json`** 并被校验脚本复核 ——
+因为**章节数是存档契约的一部分**：引擎按 `chapter1..N` 记进度，
+改了切分等于改了存档地址。
+
+**3. 来源不登记，「把卡改名」就能绕过检查**
+这是 CNAP 路径在 V2.4 踩过的坑（§2 第 14 条）。
+txt 路径同样需要来源登记，所以有了 `txt-sources.json` 与 `verify_txt_sources.py`：
+站内模块与源 txt 逐卡核对，**源文件缺失报 FAIL**（不是「找不到对应」）。
+
+### 修掉的两个真问题（判据自身）
+
+**1. V2.4 的判据被本轮撞破 —— 第三次同类坑**
+`verify_v24_modules.js` 断言「学科页正好三个 section」，
+加了第四个就 FAIL 了 5 项。
+
+但它打印出来的 `4 sections` / `291 cards` **恰恰是正确的新值** ——
+站点层是现算的（`courseSections(subject)` 求和 + 各 section 的 cards 求和），
+从来没写死过数字。**过时的只是判据。**
+
+改法：判据不再数行数，改成说「这几个 section 在，且标题与链接都对」。
+
+**但只改这一句是不够的** —— 反向验证立刻抓出：
+把 Section 2 改名成「Part Two」，新判据**没抓住**
+（它只在找 `rows.indexOf('Section 2')`，标题变了反而查不到）。
+
+→ 根治：给章节行加 `data-section` 属性，判据按 id 逐行核对
+「id → 标题 / 链接」的对应关系。
+→ 这正是 V2.5 那条教训的完整版：**写判据要用稳定的标识，不要用会跟别人撞的显示文字。**
+
+**2. 反向验证里「构建先拦下」也算抓住**
+注入「行标题改成读不出数量」时，构建阶段就报
+`row title does not say how many course sections it covers`，
+浏览器检查根本没机会跑。
+判定脚本的期望串原来只写了浏览器那条消息，于是报成「没抓住」——
+其实是被抓住了，只是判据写窄了。→ 期望串改成列表，任一环节报出即算。
+
+（另有一处：检查器输出中文而期望串写成英文，6 组注入全报「没抓住」，
+而检查器每次都报了 FAIL。→ 写期望串前先看一眼实际输出。）
+
+### 站内 Section 4 的 8 个同名词（一字未动）
+
+Net / Voluntary / Forced / International / Internal migration、
+Chain migration、Push / Pull factor —— 这些词站内 Section 3 已有，
+定义措辞不同但语义不冲突。复习主键含 sectionId，跨 section 同名是合法状态
+（站内已有先例）。**已在站上的牌组一个字都不动**（§2 第 15 条）。
+
+### 校验
+
+| 项目 | 结果 |
+|---|---|
+| 正向 | `verify_v27_modules.js` 19 项全绿；`verify_txt_sources.py` 67 卡逐卡一致 |
+| 反向 | `verify_v27_negatives.py` 10 组、`verify_txt_negatives.py` 6 组、`verify_v24_negatives.py` 10 组 —— **全部抓住**，树比对干净 |
+| 静态 | build / content（**546 卡**逐条对账）/ baseline / css-vars / cnap-sources / txt-sources 全绿 |
+| 浏览器 | browser 232 / file-mode 23 / v22 / v23 / v24 / v25 / v26 / v27 / flashcard-back / overview-progress —— 10 个套件全绿 |
+| 文案 | 12 项检查，本轮文件零命中（5 项 FAIL 为 `docs/archive/` 历史遗留，main 上完全相同） |
+| 溢出 | 67 张卡在桌面/平板/手机三档，用引擎同一套几何口径实测**零溢出**（最长一条 221 字符，桌面 129px < 可用 202px） |
+| 线上 | 两站各 14 项 + Section 4 专项 13 项全绿 |
+
+### 本轮未做（有意排除）
+
+- **CNAD 侧未动**：归档里还有 10 份 CNAD 成品（Economics / Art / Music / Science /
+  Social Science / Literature），其中 Art History 那份（86 卡）与站内现有的 5 卡
+  不是同一份，换不换仍等用户拍板。
+- **站内 Section 3 的 8 个同名词一字未动**（理由见上）。
+- **引擎（engine.js）与闪卡样式（flashcards.css）未改动**，受 sha256 冻结保护。
+
+### 上线记录
+
+| 项 | 值 |
+|---|---|
+| 特性分支 | `feature/iter-2026-12-15-02` |
+| 合并提交 | 见下方「上线五步」记录 |
+| 标签 | `v1.5.4` |
+| 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
+| 生产产物核对 | AP 站 8 个牌组（含 `ap-social-science-section4`）；AD 站不含任何 AP 牌组 |
+| 线上验收 | `verify_deployed.js` 两站各 14 项 + `verify_deployed_v27.js` 13 项全绿 |
+| 回滚 | `git revert <合并提交>` 或 `git checkout v1.5.3` |
+
+**上线五步**（`docs/RESUME-2026-12-14.md` 有同样一份）：
+
+1. `git checkout main && git merge --no-ff feature/iter-2026-12-15-02`
+2. `git tag -a v1.5.4`
+3. `git push origin main` —— **单独一条命令**，不与 commit 写在一起
+4. `git ls-remote --heads origin main` 复核 SHA 与本地一致
+5. CF Pages 从 main 自动发布 Production（构建命令留空，直接发已入库的 `site/` 成品）
+
+### 下一轮
+
+- CNAP 侧已接完（Science / Social Science / Fine Arts / Literature 四个学科，7 副牌组）
+- Social Science Section 4 已从 txt 词库接入
+- 转 CNAD（10 份成品），其中 Art History 那份要先跟用户确认换不换

@@ -1442,3 +1442,89 @@ Courses 页于是数出「1 section」，学科页那行却写着「Sections 1-3
 | 分支 | `feature/iter-2026-12-15-01` |
 | 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
 | 回滚 | `git revert <sha>` 或 `git checkout v1.5.2` |
+
+---
+
+## 附录 · iter-2026-12-15-01 总结与上线记录（V2.6）
+
+### 一句话
+
+CNAP 的 Fine Arts 与 Literature 两份「Sections 1-3 合体」成品接进 AP 站：
+**一个入口、一副牌组、三章进度**，站内那个自相矛盾的「1 section」也一并修好。
+
+### 做了什么
+
+| 变化 | 前后对比 |
+|---|---|
+| AP 站的牌组 | 5 副 → 7 副（加 Fine Arts S1-3、Literature S1-3） |
+| 可学词条 | 347 张 → 479 张 |
+| 入口 | 每个新学科**一行**「Sections 1-3」，点进去是那一副牌组 |
+| 进度 | 三章各自记完成度（引擎的 `chapter1..3`，与其它学科同一套） |
+| Courses 卡 | Fine Arts / Literature 由「1 section」改成「3 sections」 |
+
+### 三个判断
+
+**1. 「section」在站内有两个含义，这一轮它们第一次背离**
+导航行（一个牌组入口、一份存档）与 course Section（课程的大节）
+在旧数据里恰好 1:1，所以 `subject.sections.length` 数出来的「section 数」一直是对的。
+这两份成品打破了 1:1 —— 一个入口装着三个 course section，
+Courses 页数出「1 section」，学科页那行却写着「Sections 1-3」：同一件事，两种说法。
+
+**2. 数字从行标题读出来，不再从行数数出来**
+行标题本来就是站内对「这门课覆盖哪几个 course section」的说法，
+所以 `Sections 1-3` → 3、`Section 1` → 1。
+推导放在构建层 `course_section_count()`，站点层只做求和 ——
+**数字与标题成了同一件事读两遍，不可能互相矛盾**。
+构建时还会拒绝说不出几个 course section 的行标题（没有数字可显示就别发布）。
+
+**3. 试过「把牌组内部拆成 3 个 section」，不采用**
+数据上更「真」，但引擎在 `GAME.sections.length > 1` 时会显示分组标题，
+于是每组只有一个按钮，还多一行「SECTION 1 / chapter1」的重复说明 ——
+既违反 V2.3「不写多余解释文字」，又把一行三个按钮的版式拉散成三行单按钮。
+截图看过，放弃。**存档键不受影响**（两种结构下都是 `chapter1..3`）。
+
+### 修掉的一个真问题（判据自身）
+
+反向验证里「Fine Arts 那行被改名」这一组突然不成立了：
+改成 `All Sections` 之后**构建阶段就拒绝了**（标题读不出几个 course section），
+而这一组期望的是页面断言给出行名不符。
+→ 拆成两组注入：改名成仍能读出数量的另一个标题（页面抓住），
+以及改成一个根本不说有几个 section 的标题（构建直接拒绝）。
+**判据会随设计变严而变细，不能只补一半。**
+
+### 校验
+
+| 项目 | 结果 |
+|---|---|
+| `tools/verify_v26_modules.js`（新增） | 37 项全绿 |
+| `tools/verify_v26_negatives.py`（新增） | **12 组缺陷注入全部被抓住** |
+| 既有套件 | browser 232 / file-mode 23 / flashcard-back / overview-progress / v22 / v23 / v24 / v25 全绿 |
+| 静态 | build / content（**479 卡**逐条对账）/ baseline / css-vars / cnap-sources 全绿，文案 P0/P1 本轮文件零命中 |
+| 预览站 | 两站各 14 项全绿 + 两个新学科专项 11 项全绿 |
+| 试玩 | 两副牌组在站内引擎里可玩，长释义不溢出，无 console 错误 |
+
+### 本轮未做（有意排除）
+
+- **AD 站内容未动**（用户明确要求本轮只做 CNAP）。归档里 10 份 CNAD 成品已扫到，留到下轮。
+- **`ad-art-history-section1`（5 卡）与归档里的「CNAD Art Sections 1-2」（86 卡 / 3 章）不是同一份**：
+  换掉就动了已有学生的存档，仍等用户拍板。
+
+### 上线记录（已完成）
+
+| 项 | 值 |
+|---|---|
+| 特性分支提交 | `19533eb` |
+| 合并提交 | `1d7882b`（`--no-ff` 合入 main） |
+| 标签 | `v1.5.3` |
+| GitHub 远端 main | `1d7882b` —— 与本地一致，`git status -sb` 无 ahead/behind |
+| 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
+| 生产产物核对 | AP 站 7 个牌组（含 `ap-fine-arts-sections1-3`、`ap-literature-sections1-3`）；AD 站不含任何 AP 牌组，页面无 AP 学科字样 |
+| 线上验收 | `verify_deployed.js` 两站各 14 项全绿 |
+| 回滚 | `git revert 1d7882b` 或 `git checkout v1.5.2` |
+
+CF Pages 从 main 自动发布 Production（构建命令留空，直接发已入库的 `site/` 成品）。
+
+### 下一轮
+
+- CNAP 侧已接完（Science / Social Science / Fine Arts / Literature 四个学科，7 副牌组）
+- 转 CNAD（10 份成品），其中 Art History 那份要先跟用户确认换不换

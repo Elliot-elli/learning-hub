@@ -1765,3 +1765,92 @@ Chain migration、Push / Pull factor —— 这些词站内 Section 3 已有，
 - CNAP 侧已接完（Science / Social Science / Fine Arts / Literature 四个学科，7 副牌组）
 - Social Science Section 4 已从 txt 词库接入
 - 转 CNAD（10 份成品），其中 Art History 那份要先跟用户确认换不换
+
+## 附录 · iter-2026-12-16-01（V2.8）改动速查
+
+> 主题：把 CNAP Science **Section 3** 的词库接进 AP 站。
+> 与 V2.7 同一条路：归档里没有 Science S3 成品，交付的是 txt 词库。
+
+### 已修改与新增的文件
+
+| 文件 | 要点 |
+|---|---|
+| `docs/sources/ap-science-section3.txt` | 新增：源词库，逐字保留用户原文（含其中一处释义跨行） |
+| `content/modules/ap-science-section3.json` | 新增：Science Section 3 牌组，60 卡 / 4 章（13/15/19/13） |
+| `content/sites/ap.json` | Science 学科下登记「Section 3」一行 |
+| `docs/baseline/content/ap/ap-science-section3.json` | 新增：该牌组的内容基线快照 |
+| `docs/baseline/txt-sources.json` | 补上第二个 txt 牌组的来源登记（源文件 + 章节切分） |
+| `tools/verify_content.py` | 牌组清单扩到 9 个（含 Science Section 3） |
+| `tools/verify_v28_modules.js` | 新增：本轮专项正向断言（19 项） |
+| `tools/verify_v28_negatives.py` | 新增：本轮专项反向验证（10 组缺陷注入） |
+| `tools/verify_v25_modules.js` | 判据从「正好两个 section」改成「这两个在，且对」 |
+| `tools/verify_v25_negatives.py` | 补 3 组注入（删行、改名、错链）；期望串支持列表 |
+| `tools/shots.js` | 增加 Science Section 3 闪卡页截图 |
+| `docs/CONTEXT.md` | §4 契约表补 Science S3、§7 校验命令、§8 第 22-23 条 |
+| `docs/RESUME-2026-12-15.md` | 追加 V2.8 状态 |
+
+### 新增功能
+
+| 变化 | 前后对比 |
+|---|---|
+| **AP 站从 8 个牌组变成 9 个** | Science 多一行「Section 3」 |
+| **可学词条从 546 张变成 606 张** | Section 3 的 60 张（AP 站 601 张，AD 站 5 张不变） |
+| **Science 变成 3 段** | Courses 卡由「2 sections · 118 cards」改为「3 sections · 178 cards」 |
+
+### 值得注意的地方
+
+**1. 只做三项排版清理，一字不改**
+与 V2.7 同一套规则：① 释义跨行时接回一行 ② 去掉开头遗留的破折号
+③ 释义首字母大写、句末补句号。
+60 条里动了 **4 条**（Diet、Ecological niche、Symbiosis、Social monogamy），
+其余 56 条一字未动。
+
+**2. 章节切分按主题落点**
+13/15/19/13，落点语义连贯：
+- 1.1（13）觅食行为与生态位 —— Foraging → Electrolyte
+- 1.2（15）交流与学习 —— Communication → Cultural trait
+- 1.3（19）感知、捕食与社会行为 —— Echolocation → Social monogamy
+- 1.4（13）情绪、性格与驯化 —— Emotion → HIREC
+
+切分写进 `docs/baseline/txt-sources.json`，被校验脚本复核。
+
+**3. 与站内 Science Section 2 有 4 个同名词**
+Generalization、Homeostasis、Critical period、Social learning ——
+定义措辞不同但语义不冲突。复习主键含 sectionId，跨牌组同名是合法状态
+（站内已有先例），**已在站上的牌组一字未动**。
+
+**4. V2.5 的判据也被本轮撞破 —— 同一类坑第二次**
+`verify_v25_modules.js` 断言「学科页正好两个 section」，
+加了第三个就 FAIL 5 项，打印出的 `3 sections` / `178 cards` 又是**正确新值**。
+
+上一轮（V2.7）已经定下根治办法：**章节行带 `data-section`，判据按 id 逐行核对**。
+本轮直接套用，未重犯。
+
+但暴露了一条工作流教训：**一次改动要连带检查所有按行数写的判据**，
+别只修被报错的那一个 —— V2.7 修了 v24，V2.8 才发现 v25 也一样。
+
+**5. 派生脚本时 `run_check` 的路由也要改**
+V2.8 反向脚本由 V2.7 派生，字符串替换改了 CASES 里的名字与期望，
+却漏了 `run_check` 里指向浏览器检查脚本的路径 ——
+注入全打向 V2.7 的脚本，2 组报「没抓住」（exit=0，检查器压根没跑）。
+→ 派生后先 grep 一遍旧名字，**包括函数体里的路径**。
+→ 症状：`exit=0` 且输出里没有该 case 的任何消息 → 多半是路由指错文件。
+已写进 CONTEXT §8 第 23 条。
+
+### 校验
+
+| 类别 | 结果 |
+|---|---|
+| 正向 | `verify_v28_modules.js` 19 项全绿；`verify_txt_sources.py` 60 卡逐卡一致 |
+| 反向 | `verify_v28_negatives.py` 10 组、`verify_v25_negatives.py` 14 组、`verify_v24_negatives.py` 13 组、`verify_v27_negatives.py` 10 组、`verify_txt_negatives.py` 6 组 —— **全部抓住** |
+| 静态 | build / content（**606 卡**逐条对账）/ baseline / css-vars / cnap-sources / txt-sources 全绿 |
+| 浏览器 | browser 232 / file-mode 23 / v22-v28 / flashcard-back / overview-progress —— 11 个套件全绿 |
+| 文案 | 12 项检查，本轮文件零命中（5 项 FAIL 为 `docs/archive/` 历史遗留） |
+| 溢出 | 60 张卡在桌面/平板/手机三档用引擎同一套几何口径实测**零溢出**（最长一条 200 字符，桌面 129px < 可用 202px） |
+
+### 本轮未做（有意排除）
+
+- **CNAD 侧未动**：归档里还有 10 份 CNAD 成品，其中 Art History 那份（86 卡）
+  与站内现有的 5 卡不是同一份，换不换仍等用户拍板。
+- **站内 Science S1/S2 的 4 个同名词一字未动**（理由见上）。
+- **引擎（engine.js）与闪卡样式（flashcards.css）未改动**，受 sha256 冻结保护。

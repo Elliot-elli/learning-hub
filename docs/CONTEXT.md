@@ -213,6 +213,7 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
 |---|---|---|---|---|
 | AP Science | `fx_fc_v1:ap-science-section1` | 39 | 2 | CNAP 成品 |
 | AP Science | `fx_fc_v1:ap-science-section2` | 79 | 3 | CNAP 成品 |
+| AP Science | `fx_fc_v1:ap-science-section3` | 60 | 4 | **txt 词库**（2026-12-16） |
 | AP Social Science | `fx_fc_v1:ap-social-science-section1` | 84 | 4 | CNAP 成品 |
 | AP Social Science | `fx_fc_v1:ap-social-science-section2` | 63 | 3 | CNAP 成品 |
 | AP Social Science | `fx_fc_v1:ap-social-science-section3` | 77 | 3 | CNAP 成品 |
@@ -221,7 +222,7 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
 | AP Literature | `fx_fc_v1:ap-literature-sections1-3` | 61 | 3 | CNAP 成品（Sections 1-3 合体） |
 | AD Art History | `fx_fc_v1:ad-art-history-section1` | 5 | 1 | 早期产物（与 CNAD 归档那份不是同一份） |
 
-- 合计 **546 张卡**（AP 站 541 + AD 站 5）。
+- 合计 **606 张卡**（AP 站 601 + AD 站 5）。
 - 章节编号**全局按牌组顺序** `chapter1`、`chapter2`……，**不是** `2.1` / `2.2`。
 - 三个 storeKey 与 v2 逐字符相同 → v2 时期学生的复习进度直接可用。
 
@@ -319,7 +320,7 @@ export NODE_PATH=C:/Users/EDY/.workbuddy/binaries/node/workspace/node_modules
 
 "$PY" tools/build.py                       # 构建两个站
 "$PY" tools/build.py ap                    # 只构建 AP（AD 产物逐字节不变）
-"$PY" tools/verify_content.py              # 546 卡逐条对账 + 章节切分 + 站点隔离 + section 数口径
+"$PY" tools/verify_content.py              # 606 卡逐条对账 + 章节切分 + 站点隔离 + section 数口径
 "$PY" tools/verify_baseline.py             # 游戏资产 sha256
 "$PY" tools/check_css_vars.py              # CSS 变量全部可解析
 "$PY" tools/verify_cnap_sources.py         # 站内模块与 CNAP 成品逐卡一致
@@ -332,11 +333,13 @@ node tools/verify_v24_modules.js           # V2.4 多章节接入专项（30 项
 node tools/verify_v25_modules.js           # V2.5 Science 接入专项（24 项）
 node tools/verify_v26_modules.js           # V2.6 Fine Arts / Literature 接入专项（37 项）
 node tools/verify_v27_modules.js           # V2.7 Social Science Section 4（txt 接入）专项（19 项）
+node tools/verify_v28_modules.js           # V2.8 Science Section 3（txt 接入）专项（19 项）
 "$PY" tools/verify_v23_negatives.py        # V2.3 反向验证（5 组缺陷注入必须被抓）
-"$PY" tools/verify_v24_negatives.py        # V2.4 反向验证（10 组缺陷注入必须被抓）
-"$PY" tools/verify_v25_negatives.py        # V2.5 反向验证（11 组缺陷注入必须被抓）
+"$PY" tools/verify_v24_negatives.py        # V2.4 反向验证（13 组缺陷注入必须被抓）
+"$PY" tools/verify_v25_negatives.py        # V2.5 反向验证（14 组缺陷注入必须被抓）
 "$PY" tools/verify_v26_negatives.py        # V2.6 反向验证（12 组缺陷注入必须被抓）
 "$PY" tools/verify_v27_negatives.py        # V2.7 反向验证（10 组缺陷注入必须被抓）
+"$PY" tools/verify_v28_negatives.py        # V2.8 反向验证（10 组缺陷注入必须被抓）
 "$PY" tools/verify_txt_negatives.py        # txt 来源反向验证（6 组缺陷注入必须被抓）
 node tools/verify_file_mode.js             # file:// 双击打开（23 项）
 node tools/shots.js                        # 截图 → shots/
@@ -436,6 +439,20 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
     检查器输出中文，期望串写成英文，于是 6 组注入全报「没抓住」，
     而检查器其实每次都报了 FAIL。
     → 写期望串前先看一眼检查器的实际输出，别凭印象写。
+22. **判据写死「行数」在两个学科上连着踩**（V2.8）——
+    V2.7 修了 `verify_v24_modules.js`（Social Science），
+    同一轮里 `verify_v25_modules.js`（Science）也写着「正好两个 section」，
+    本轮加第三个 section 时同样 FAIL 5 项，打印出的
+    `3 sections` / `178 cards` 又是**正确新值**。
+    → 一次改动要连带检查**所有按行数写的判据**，别只修被报错的那一个。
+    → 根治办法已在 V2.7 定下：章节行带 `data-section`，
+      判据按 id 逐行核对。V2.8 直接套用，未再重犯。
+23. **派生校验脚本时，`run_check` 里的路由也要改**（V2.8）——
+    V2.8 反向脚本由 V2.7 派生，字符串替换改了 CASES 里的名字与期望，
+    却漏了 `run_check` 里指向浏览器检查脚本的路径 ——
+    注入全打向 V2.7 的脚本，于是 2 组报「没抓住」（exit=0，检查器压根没跑）。
+    → 派生后**先 grep 一遍旧名字**，包括函数体里的路径。
+    → 症状：`exit=0` 且输出里没有该 case 的任何消息 → 多半是路由指错文件。
 
 ---
 

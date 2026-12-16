@@ -122,6 +122,29 @@ CASES = [
         'check': 'build',
         'expect': 'duplicate terms',
     },
+    {
+        'name': 'the Section 2 row is renamed',
+        'file': 'content/sites/ap.json',
+        'edit': 'rename_section2_row',
+        'check': 'browser',
+        'expect': ['each product section keeps its own title',
+                   'row title does not say how many course sections'],
+    },
+    {
+        'name': 'the Section 2 row points at another deck',
+        'file': 'content/sites/ap.json',
+        'edit': 'wrong_section2_module',
+        'check': 'browser',
+        'expect': ['each product section links to its own deck',
+                   'duplicate storeKey'],
+    },
+    {
+        'name': 'the Section 2 row is taken off the subject page',
+        'file': 'content/sites/ap.json',
+        'edit': 'drop_section2_row',
+        'check': 'browser',
+        'expect': 'the subject page lists the product sections',
+    },
 ]
 
 
@@ -174,6 +197,20 @@ def apply_edit(text, kind):
     elif kind == 'duplicate_section_title':
         subject = [s for s in data['subjects'] if s['id'] == 'science'][0]
         subject['sections'][1]['title'] = subject['sections'][0]['title']
+    elif kind == 'rename_section2_row':
+        subject = [s for s in data['subjects'] if s['id'] == 'science'][0]
+        for row in subject['sections']:
+            if row['id'] == 'science-section2':
+                row['title'] = 'Part Two'
+    elif kind == 'wrong_section2_module':
+        subject = [s for s in data['subjects'] if s['id'] == 'science'][0]
+        for row in subject['sections']:
+            if row['id'] == 'science-section2':
+                row['module'] = 'ap-science-section1'
+    elif kind == 'drop_section2_row':
+        subject = [s for s in data['subjects'] if s['id'] == 'science'][0]
+        subject['sections'] = [s for s in subject['sections']
+                               if s['id'] != 'science-section2']
     elif kind == 'duplicate_term':
         # The same word twice inside one deck. A word showing up in two
         # different decks is allowed -- the review store keys a word by
@@ -271,7 +308,10 @@ def main():
             write(path, original)
 
         saw_fail = code != 0 or 'FAIL' in output
-        right_fail = case['expect'] in output
+        expected = case['expect']
+        if not isinstance(expected, list):
+            expected = [expected]
+        right_fail = any(message in output for message in expected)
         if saw_fail and right_fail:
             print('  ok    %s -> the check caught it' % case['name'])
         else:

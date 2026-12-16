@@ -1,0 +1,275 @@
+{
+  "id": "ap-science-section3",
+  "type": "flashcards",
+  "title": "AP Science",
+  "subjectLine": "AP Science Section 3",
+  "storeKey": "fx_fc_v1:ap-science-section3",
+  "sections": [
+    {
+      "num": 1,
+      "label": "Section 3",
+      "levels": [
+        {
+          "id": "1.1",
+          "cards": [
+            {
+              "term": "Foraging",
+              "definition": "The set of behaviors through which an animal searches for, obtains, and consumes food."
+            },
+            {
+              "term": "Diet",
+              "definition": "All the types of food that an animal is capable of eating to sustain life."
+            },
+            {
+              "term": "Foraging cycle",
+              "definition": "The recurring sequence of searching for food, pursuing or obtaining it, and handling or consuming it."
+            },
+            {
+              "term": "Ecological niche",
+              "definition": "A unique role that an animal has within its ecosystem where it can take advantage of resources not used by others in the same ecosystem."
+            },
+            {
+              "term": "Specialist",
+              "definition": "An organism adapted to use a relatively narrow range of resources or environmental conditions."
+            },
+            {
+              "term": "Generalist",
+              "definition": "An organism able to exploit many resources and tolerate a broad variety of environmental conditions."
+            },
+            {
+              "term": "Optimal foraging theory",
+              "definition": "A framework proposing that animals tend to choose feeding strategies that yield the greatest usable energy relative to time and effort."
+            },
+            {
+              "term": "Evolutionary game theory",
+              "definition": "A framework in which the success of an animal’s strategy depends partly on the strategies adopted by others."
+            },
+            {
+              "term": "Hawk-Dove game",
+              "definition": "A model comparing aggressive competition with peaceful sharing to explain why different resource-contesting behaviors can coexist."
+            },
+            {
+              "term": "Generalization",
+              "definition": "The application of something learned in one situation to a new but similar situation."
+            },
+            {
+              "term": "Homeostasis",
+              "definition": "The maintenance of a relatively stable internal physiological environment despite changes inside or outside the body."
+            },
+            {
+              "term": "Nutrient homeostasis",
+              "definition": "The regulation of the body’s supply of essential dietary substances to meet physiological needs."
+            },
+            {
+              "term": "Electrolyte",
+              "definition": "A dissolved, electrically charged substance, such as sodium, that contributes to fluid balance and nerve function."
+            }
+          ]
+        },
+        {
+          "id": "1.2",
+          "cards": [
+            {
+              "term": "Communication",
+              "definition": "The transfer of information between individuals that changes behavior and can affect the fitness of one or both."
+            },
+            {
+              "term": "Sender",
+              "definition": "The individual that produces information-bearing behavior or a message in an interaction."
+            },
+            {
+              "term": "Receiver",
+              "definition": "The individual that detects information produced by another organism and may respond to it."
+            },
+            {
+              "term": "Alarm call",
+              "definition": "A warning vocalization that alerts other animals to the presence of a possible threat."
+            },
+            {
+              "term": "Signal",
+              "definition": "In the context of animal communication, it describes the behavior that conveys specific information to a receiver."
+            },
+            {
+              "term": "Cue",
+              "definition": "Information available from an organism or its surroundings that another animal can use without the feature having evolved to inform that observer."
+            },
+            {
+              "term": "Honest signaling",
+              "definition": "The reliable presentation of information that accurately reflects a relevant characteristic or condition."
+            },
+            {
+              "term": "Mimicry",
+              "definition": "A resemblance in appearance or behavior to another organism that can mislead observers and provide an advantage."
+            },
+            {
+              "term": "Body language",
+              "definition": "Information conveyed through posture, movement, and the positioning of body parts rather than spoken words."
+            },
+            {
+              "term": "Grimace scale",
+              "definition": "Scales to quantify the amount of pain an animal may be experiencing based on the animal’s body language."
+            },
+            {
+              "term": "Birdsong",
+              "definition": "Complex vocal behavior used by birds for functions such as attracting mates or defending territories."
+            },
+            {
+              "term": "Critical period",
+              "definition": "A limited developmental window during which particular experiences are necessary for a behavior to develop normally."
+            },
+            {
+              "term": "Social learning",
+              "definition": "The acquisition of behavior or information by observing or interacting with other individuals."
+            },
+            {
+              "term": "Cultural transmission",
+              "definition": "The passing of shared learned behaviors among individuals or generations within an animal group."
+            },
+            {
+              "term": "Cultural trait",
+              "definition": "A learned behavior shared by members of one social group that may differ from the behavior of other groups."
+            }
+          ]
+        },
+        {
+          "id": "1.3",
+          "cards": [
+            {
+              "term": "Echolocation",
+              "definition": "The detection of surroundings by producing sounds and interpreting returning echoes."
+            },
+            {
+              "term": "Chromatophores",
+              "definition": "Specialized pigment-containing cells that allow animals such as cephalopods to alter visible coloration."
+            },
+            {
+              "term": "Predatory behavior",
+              "definition": "Actions involved in detecting, pursuing, capturing, and consuming other animals."
+            },
+            {
+              "term": "Anti-predatory behavior",
+              "definition": "Actions that reduce an animal’s likelihood of being detected, captured, or eaten by a hunter."
+            },
+            {
+              "term": "Sit-and-wait tactic",
+              "definition": "A hunting strategy in which an animal stays in position until suitable food comes within striking distance."
+            },
+            {
+              "term": "Ambush predation",
+              "definition": "A hunting approach in which an attacker remains concealed and strikes when a target comes close."
+            },
+            {
+              "term": "Persistence hunting",
+              "definition": "The pursuit of prey over an extended distance or time until it becomes too exhausted to escape."
+            },
+            {
+              "term": "Evolutionary arms race",
+              "definition": "An ongoing series of reciprocal adaptations as interacting species impose selective pressures on one another."
+            },
+            {
+              "term": "Social behavior",
+              "definition": "Any interaction between individuals that may involve cooperation, conflict, reproduction, or care of young."
+            },
+            {
+              "term": "Sociality",
+              "definition": "The degree to which an animal regularly associates and interacts with other members of its species."
+            },
+            {
+              "term": "Eusociality",
+              "definition": "A highly organized social system with shared care of young, overlapping generations, and reproductive division of labor."
+            },
+            {
+              "term": "Caste system",
+              "definition": "A division of colony members into specialized roles, such as reproductive individuals and workers."
+            },
+            {
+              "term": "Parasocial animals",
+              "definition": "Individuals that share a nesting or living area while generally caring for their own offspring."
+            },
+            {
+              "term": "Interspecies social behavior",
+              "definition": "Interactions involving animals belonging to different species."
+            },
+            {
+              "term": "Mobbing behavior",
+              "definition": "Coordinated harassment of a potential predator by several smaller animals to drive it away."
+            },
+            {
+              "term": "Symbiosis",
+              "definition": "An interaction between two different species of organisms that evolve to become dependent on one another for survival."
+            },
+            {
+              "term": "Parasitism",
+              "definition": "An association in which one organism gains resources or benefits while harming another that supports it."
+            },
+            {
+              "term": "Solitary animals",
+              "definition": "Organisms that usually live and obtain resources independently rather than in stable groups."
+            },
+            {
+              "term": "Social monogamy",
+              "definition": "A mating system where males and females pair together and primarily mate with each other but can occasionally mate with other animals despite remaining with their original mate for their entire lives."
+            }
+          ]
+        },
+        {
+          "id": "1.4",
+          "cards": [
+            {
+              "term": "Emotion",
+              "definition": "A subjective internal response to stimuli that can be accompanied by physiological and behavioral changes."
+            },
+            {
+              "term": "Affective state",
+              "definition": "A relatively sustained positive or negative feeling condition shaped by experience."
+            },
+            {
+              "term": "Arousal",
+              "definition": "The intensity or level of activation associated with an emotional experience."
+            },
+            {
+              "term": "Valence",
+              "definition": "The degree to which an experience is perceived as pleasant or unpleasant."
+            },
+            {
+              "term": "Cognitive bias test",
+              "definition": "An assessment that uses an animal’s response to an ambiguous learned stimulus to infer its positive or negative expectations."
+            },
+            {
+              "term": "Personality",
+              "definition": "A consistent and predictable pattern of an individual’s responses across situations."
+            },
+            {
+              "term": "Boldness",
+              "definition": "A behavioral tendency to accept risks or approach potentially dangerous or unfamiliar situations."
+            },
+            {
+              "term": "Domestication",
+              "definition": "Long-term human-guided reproduction across generations that produces inherited traits suited to living with people."
+            },
+            {
+              "term": "Neoteny",
+              "definition": "The persistence of juvenile physical features or behaviors into later stages of life."
+            },
+            {
+              "term": "Taming",
+              "definition": "Training or habituation that makes an individual wild animal more tolerant of people without altering its species genetically."
+            },
+            {
+              "term": "Selective breeding",
+              "definition": "The deliberate mating of organisms chosen for desired inherited characteristics across generations."
+            },
+            {
+              "term": "Artificial selection",
+              "definition": "Human-directed choice of which organisms reproduce, thereby increasing preferred inherited traits."
+            },
+            {
+              "term": "Human-induced rapid environmental change (HIREC)",
+              "definition": "A term used by scientists to describe the accelerated effects that humans have had on the environment."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

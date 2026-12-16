@@ -42,6 +42,23 @@ window.LH_SITE = {
           "courseSections": 1,
           "deckTitle": "AP Science",
           "subjectLine": "AP Science Section 2"
+        },
+        {
+          "id": "science-section3",
+          "title": "Section 3",
+          "module": "ap-science-section3",
+          "storeKey": "fx_fc_v1:ap-science-section3",
+          "cards": 60,
+          "chapters": 4,
+          "chapterCards": [
+            13,
+            15,
+            19,
+            13
+          ],
+          "courseSections": 1,
+          "deckTitle": "AP Science",
+          "subjectLine": "AP Science Section 3"
         }
       ]
     },

@@ -1,0 +1,61 @@
+Foraging: The set of behaviors through which an animal searches for, obtains, and consumes food.
+Diet: all the types of food that an animal is capable of eating to sustain life
+Foraging cycle: The recurring sequence of searching for food, pursuing or obtaining it, and handling or consuming it.
+Ecological niche: a unique role that an animal has within its ecosystem where it can take advantage of resources not used by others in the same ecosystem
+Specialist: An organism adapted to use a relatively narrow range of resources or environmental conditions.
+Generalist: An organism able to exploit many resources and tolerate a broad variety of environmental conditions.
+Optimal foraging theory: A framework proposing that animals tend to choose feeding strategies that yield the greatest usable energy relative to time and effort.
+Evolutionary game theory: A framework in which the success of an animal’s strategy depends partly on the strategies adopted by others.
+Hawk-Dove game: A model comparing aggressive competition with peaceful sharing to explain why different resource-contesting behaviors can coexist.
+Generalization: The application of something learned in one situation to a new but similar situation.
+Homeostasis: The maintenance of a relatively stable internal physiological environment despite changes inside or outside the body.
+Nutrient homeostasis: The regulation of the body’s supply of essential dietary substances to meet physiological needs.
+Electrolyte: A dissolved, electrically charged substance, such as sodium, that contributes to fluid balance and nerve function.
+Communication: The transfer of information between individuals that changes behavior and can affect the fitness of one or both.
+Sender: The individual that produces information-bearing behavior or a message in an interaction.
+Receiver: The individual that detects information produced by another organism and may respond to it.
+Alarm call: A warning vocalization that alerts other animals to the presence of a possible threat.
+Signal: In the context of animal communication, it describes the behavior that conveys specific information to a receiver.
+Cue: Information available from an organism or its surroundings that another animal can use without the feature having evolved to inform that observer.
+Honest signaling: The reliable presentation of information that accurately reflects a relevant characteristic or condition.
+Mimicry: A resemblance in appearance or behavior to another organism that can mislead observers and provide an advantage.
+Body language: Information conveyed through posture, movement, and the positioning of body parts rather than spoken words.
+Grimace scale: Scales to quantify the amount of pain an animal may be experiencing based
+on the animal’s body language.
+Birdsong: Complex vocal behavior used by birds for functions such as attracting mates or defending territories.
+Critical period: A limited developmental window during which particular experiences are necessary for a behavior to develop normally.
+Social learning: The acquisition of behavior or information by observing or interacting with other individuals.
+Cultural transmission: The passing of shared learned behaviors among individuals or generations within an animal group.
+Cultural trait: A learned behavior shared by members of one social group that may differ from the behavior of other groups.
+Echolocation: The detection of surroundings by producing sounds and interpreting returning echoes.
+Chromatophores: Specialized pigment-containing cells that allow animals such as cephalopods to alter visible coloration.
+Predatory behavior: Actions involved in detecting, pursuing, capturing, and consuming other animals.
+Anti-predatory behavior: Actions that reduce an animal’s likelihood of being detected, captured, or eaten by a hunter.
+Sit-and-wait tactic: A hunting strategy in which an animal stays in position until suitable food comes within striking distance.
+Ambush predation: A hunting approach in which an attacker remains concealed and strikes when a target comes close.
+Persistence hunting: The pursuit of prey over an extended distance or time until it becomes too exhausted to escape.
+Evolutionary arms race: An ongoing series of reciprocal adaptations as interacting species impose selective pressures on one another.
+Social behavior: Any interaction between individuals that may involve cooperation, conflict, reproduction, or care of young.
+Sociality: The degree to which an animal regularly associates and interacts with other members of its species.
+Eusociality: A highly organized social system with shared care of young, overlapping generations, and reproductive division of labor.
+Caste system: A division of colony members into specialized roles, such as reproductive individuals and workers.
+Parasocial animals: Individuals that share a nesting or living area while generally caring for their own offspring.
+Interspecies social behavior: Interactions involving animals belonging to different species.
+Mobbing behavior: Coordinated harassment of a potential predator by several smaller animals to drive it away.
+Symbiosis: an interaction between two different species of organisms that evolve to become dependent on one another for survival
+Parasitism: An association in which one organism gains resources or benefits while harming another that supports it.
+Solitary animals: Organisms that usually live and obtain resources independently rather than in stable groups.
+Social monogamy: A mating system where males and females pair together and primarily mate with each other but can occasionally mate with other animals despite remaining with their original mate for their entire lives
+Emotion: A subjective internal response to stimuli that can be accompanied by physiological and behavioral changes.
+Affective state: A relatively sustained positive or negative feeling condition shaped by experience.
+Arousal: The intensity or level of activation associated with an emotional experience.
+Valence: The degree to which an experience is perceived as pleasant or unpleasant.
+Cognitive bias test: An assessment that uses an animal’s response to an ambiguous learned stimulus to infer its positive or negative expectations.
+Personality: A consistent and predictable pattern of an individual’s responses across situations.
+Boldness: A behavioral tendency to accept risks or approach potentially dangerous or unfamiliar situations.
+Domestication: Long-term human-guided reproduction across generations that produces inherited traits suited to living with people.
+Neoteny: The persistence of juvenile physical features or behaviors into later stages of life.
+Taming: Training or habituation that makes an individual wild animal more tolerant of people without altering its species genetically.
+Selective breeding: The deliberate mating of organisms chosen for desired inherited characteristics across generations.
+Artificial selection: Human-directed choice of which organisms reproduce, thereby increasing preferred inherited traits.
+Human-induced rapid environmental change (HIREC): A term used by scientists to describe the accelerated effects that humans have had on the environment.

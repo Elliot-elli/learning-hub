@@ -19,6 +19,11 @@
           "id": "science-section2",
           "title": "Section 2",
           "module": "ap-science-section2"
+        },
+        {
+          "id": "science-section3",
+          "title": "Section 3",
+          "module": "ap-science-section3"
         }
       ]
     },

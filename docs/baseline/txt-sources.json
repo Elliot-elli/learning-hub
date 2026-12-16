@@ -7,5 +7,14 @@
       21,
       13
     ]
+  },
+  "ap-science-section3": {
+    "source": "docs/sources/ap-science-section3.txt",
+    "chapterSizes": [
+      13,
+      15,
+      19,
+      13
+    ]
   }
 }

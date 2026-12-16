@@ -26,6 +26,7 @@ const PAGES = [
   { file: 'flashcards.html?m=ap-science-section1', name: 'flashcards' },
   { file: 'flashcards.html?m=ap-science-section2', name: 'flashcards-s2' },
   { file: 'flashcards.html?m=ap-social-science-section4', name: 'flashcards-ss4' },
+  { file: 'flashcards.html?m=ap-science-section3', name: 'flashcards-sci3' },
   { file: 'flashcards.html?m=ap-fine-arts-sections1-3', name: 'flashcards-fa' },
   { file: 'flashcards.html?m=ap-literature-sections1-3', name: 'flashcards-lit' }
 ];

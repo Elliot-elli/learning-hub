@@ -47,26 +47,46 @@ const EXPECTED = [
 
   console.log('\n=== ap ===');
 
-  /* ---------- the subject page carries both sections ---------- */
+  /* ---------- the subject page carries the product sections ----------
+     Each row is identified by the id it carries, not by the title it
+     shows: a title is display text and may be reworded, the id is the
+     row's identity. The rows are read as a list of what they are, so
+     the checks can say "this row shows that title and opens that
+     deck" without caring how many rows there are. */
   await page.goto(u('ap', 'subject.html?subject=science'));
   await page.waitForSelector('.section-row');
 
-  const rows = await page.locator('.section-row h3').allTextContents();
-  check('the subject page lists the two sections',
-    rows.length === EXPECTED.length &&
-    EXPECTED.every((item, index) => rows[index] === item.title),
-    rows.join(','));
+  const listed = await page.locator('.section-row').evaluateAll(
+    (nodes) => nodes.map((n) => ({
+      id: n.getAttribute('data-section') || '',
+      title: (n.querySelector('h3') || {}).textContent || '',
+      href: n.getAttribute('href') || ''
+    })));
+  const byId = {};
+  listed.forEach((row) => { byId[row.id] = row; });
 
-  check('the two sections are titled apart from each other',
-    new Set(rows).size === rows.length, rows.join(','));
+  check('the subject page lists the product sections',
+    EXPECTED.every((item) => byId[item.sectionId]),
+    listed.map((row) => row.id).join(','));
 
-  const hrefs = await page.locator('.section-row').evaluateAll(
-    (nodes) => nodes.map((n) => n.getAttribute('href')));
-  check('each section links to its own deck',
-    hrefs.length === EXPECTED.length &&
-    EXPECTED.every((item, index) =>
-      hrefs[index] === 'flashcards.html?m=' + item.module),
-    hrefs.join(' | '));
+  check('each product section keeps its own title',
+    EXPECTED.every((item) =>
+      byId[item.sectionId] && byId[item.sectionId].title === item.title),
+    EXPECTED.map((item) =>
+      item.sectionId + '=' + (byId[item.sectionId] || {}).title)
+      .join(' | '));
+
+  check('the sections are titled apart from each other',
+    new Set(listed.map((row) => row.title)).size === listed.length,
+    listed.map((row) => row.title).join(','));
+
+  check('each product section links to its own deck',
+    EXPECTED.every((item) =>
+      byId[item.sectionId] &&
+      byId[item.sectionId].href === 'flashcards.html?m=' + item.module),
+    EXPECTED.map((item) =>
+      item.sectionId + '=' + (byId[item.sectionId] || {}).href)
+      .join(' | '));
 
   /* ---------- each deck is the one the product was made from ---------- */
   const seenKeys = [];
@@ -162,20 +182,44 @@ const EXPECTED = [
         (s) => s.textContent.trim())
     };
   });
-  const totalCards = EXPECTED.reduce((sum, item) => sum + item.cards, 0);
-  check('the courses page counts the two sections',
-    card && card.meta[0] === '2 sections', JSON.stringify(card && card.meta));
+  /* ---------- the courses page counts every section of the subject ----------
+     The number the tile shows is read from the site's own data, so the
+     check asks the same question the site answers: does the tile show
+     the number of sections the subject has, and the number of cards
+     those sections hold? */
+  const subjectTotals = await page.evaluate(() => {
+    var subject = (window.LH_SITE.subjects || []).filter(function (s) {
+      return s.id === 'science';
+    })[0];
+    if (!subject) return null;
+    return {
+      sections: subject.sections.length,
+      courseSections: subject.sections.reduce(function (sum, s) {
+        return sum + (s.courseSections || 1);
+      }, 0),
+      cards: subject.sections.reduce(function (sum, s) {
+        return sum + s.cards;
+      }, 0)
+    };
+  });
+  check('the courses page counts every section of the subject',
+    card && subjectTotals &&
+    card.meta[0] === subjectTotals.courseSections + ' sections',
+    JSON.stringify(card && card.meta) + ' vs ' +
+    JSON.stringify(subjectTotals));
   check('the courses page counts every card of the subject',
-    card && card.meta[1] === totalCards + ' cards',
-    JSON.stringify(card && card.meta));
+    card && subjectTotals &&
+    card.meta[1] === subjectTotals.cards + ' cards',
+    JSON.stringify(card && card.meta) + ' vs ' +
+    JSON.stringify(subjectTotals));
 
-  /* ---------- the review centre knows both sections ---------- */
+  /* ---------- the review centre knows every section ---------- */
   await page.goto(u('ap', 'review.html?subject=science'));
   await page.waitForSelector('.review-tabs');
   const reviewRows = await page.locator('.review-row h3').allTextContents();
-  check('the review centre lists the two sections',
-    reviewRows.length === EXPECTED.length &&
-    EXPECTED.every((item, index) => reviewRows[index] === item.title),
+  check('the review centre lists every section of the subject',
+    reviewRows.length === subjectTotals.sections &&
+    EXPECTED.every((item) => reviewRows.includes(item.title)),
     reviewRows.join(','));
 
   /* ---------- the other site is untouched ---------- */

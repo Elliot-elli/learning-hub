@@ -1947,8 +1947,8 @@ V2.8 反向脚本由 V2.7 派生，字符串替换改了 CASES 里的名字与�
 | 项 | 值 |
 |---|---|
 | 特性分支 | `feature/iter-2026-12-16-01` |
-| 合并提交 | 见下方「上线五步」记录 |
-| 标签 | `v1.5.5` |
+| 合并提交 | `74a5910`（`--no-ff` 合入 main） |
+| 标签 | `v1.5.5`（已推远端） |
 | 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
 | 生产产物核对 | AP 站 9 个牌组（含 `ap-science-section3`）；AD 站不含任何 AP 牌组 |
 | 线上验收 | `verify_deployed.js` 两站各 14 项 + `verify_deployed_v28.js` 13 项全绿 |

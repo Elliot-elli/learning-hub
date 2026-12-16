@@ -178,6 +178,21 @@ window.LH_SITE = {
           "courseSections": 3,
           "deckTitle": "AP Literature",
           "subjectLine": "AP Literature Sections 1-3"
+        },
+        {
+          "id": "literature-section4",
+          "title": "Section 4 (First Four Shorter Selections)",
+          "module": "ap-literature-section4",
+          "storeKey": "fx_fc_v1:ap-literature-section4",
+          "cards": 16,
+          "chapters": 2,
+          "chapterCards": [
+            7,
+            9
+          ],
+          "courseSections": 1,
+          "deckTitle": "AP Literature",
+          "subjectLine": "AP Literature Section 4"
         }
       ]
     }

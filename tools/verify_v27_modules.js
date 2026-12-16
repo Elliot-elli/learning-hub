@@ -135,7 +135,9 @@ const EXISTING = [
     const badlyRead = deck.cards.filter(function (card) {
       var text = (card.definition || '').trim();
       if (!text) return true;
-      return !/^[A-Z]/.test(text) || !/\.$/.test(text);
+      /* A full stop inside a closing quote still ends the sentence. */
+      var stripped = text.replace(/[\u201d\u2019"']+$/, '');
+      return !/^[A-Z]/.test(text) || !/\.$/.test(stripped);
     });
     check('every Section 4 definition starts with a capital and ends with a full stop',
       badlyRead.length === 0,

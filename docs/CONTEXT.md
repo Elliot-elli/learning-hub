@@ -220,9 +220,15 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
 | AP Social Science | `fx_fc_v1:ap-social-science-section4` | 67 | 4 | **txt 词库**（2026-12-15） |
 | AP Fine Arts | `fx_fc_v1:ap-fine-arts-sections1-3` | 71 | 3 | CNAP 成品（Sections 1-3 合体） |
 | AP Literature | `fx_fc_v1:ap-literature-sections1-3` | 61 | 3 | CNAP 成品（Sections 1-3 合体） |
+| AP Literature | `fx_fc_v1:ap-literature-section4` | 16 | 2 | **txt 词库**（2026-12-16） |
 | AD Art History | `fx_fc_v1:ad-art-history-section1` | 5 | 1 | 早期产物（与 CNAD 归档那份不是同一份） |
 
-- 合计 **606 张卡**（AP 站 601 + AD 站 5）。
+- 合计 **622 张卡**（AP 站 617 + AD 站 5）。
+- ⚠️ **Literature 现在有两行、两副牌组**：`Sections 1-3`（CNAP 成品，合体一行）
+  与 `Section 4`（txt 词库，独立一行）。
+  成品是一份文件装三个 course section，txt 词库没有这个结构 ——
+  **两种来源不合并，各存各的存档键**。合并就得改 storeKey，
+  已用过的学生会进度失联（§2 第 15 条）。
 - 章节编号**全局按牌组顺序** `chapter1`、`chapter2`……，**不是** `2.1` / `2.2`。
 - 三个 storeKey 与 v2 逐字符相同 → v2 时期学生的复习进度直接可用。
 
@@ -320,11 +326,12 @@ export NODE_PATH=C:/Users/EDY/.workbuddy/binaries/node/workspace/node_modules
 
 "$PY" tools/build.py                       # 构建两个站
 "$PY" tools/build.py ap                    # 只构建 AP（AD 产物逐字节不变）
-"$PY" tools/verify_content.py              # 606 卡逐条对账 + 章节切分 + 站点隔离 + section 数口径
+"$PY" tools/verify_content.py              # 622 卡逐条对账 + 章节切分 + 站点隔离 + section 数口径
 "$PY" tools/verify_baseline.py             # 游戏资产 sha256
 "$PY" tools/check_css_vars.py              # CSS 变量全部可解析
 "$PY" tools/verify_cnap_sources.py         # 站内模块与 CNAP 成品逐卡一致
 "$PY" tools/verify_txt_sources.py          # 站内模块与源 txt 逐卡一致
+"$PY" tools/verify_build_titles.py         # 行标题规则（章节数读取 + 括号标注）
 "$PY" "C:/Users/EDY/.workbuddy/skills/stop-waffling-skills/scripts/check_copy.py" . --severity P0,P1,P2
 node tools/verify_browser.js               # 浏览器实测（232 项）
 node tools/verify_v22_interactions.js      # V2.2 三项需求专项
@@ -334,14 +341,17 @@ node tools/verify_v25_modules.js           # V2.5 Science 接入专项（24 项�
 node tools/verify_v26_modules.js           # V2.6 Fine Arts / Literature 接入专项（37 项）
 node tools/verify_v27_modules.js           # V2.7 Social Science Section 4（txt 接入）专项（19 项）
 node tools/verify_v28_modules.js           # V2.8 Science Section 3（txt 接入）专项（19 项）
+node tools/verify_v29_modules.js           # V2.9 Literature Section 4（txt 接入）专项（26 项）
 "$PY" tools/verify_v23_negatives.py        # V2.3 反向验证（5 组缺陷注入必须被抓）
-"$PY" tools/verify_v24_negatives.py        # V2.4 反向验证（13 组缺陷注入必须被抓）
+"$PY" tools/verify_v24_negatives.py        # V2.4 反向验证（10 组缺陷注入必须被抓）
 "$PY" tools/verify_v25_negatives.py        # V2.5 反向验证（14 组缺陷注入必须被抓）
-"$PY" tools/verify_v26_negatives.py        # V2.6 反向验证（12 组缺陷注入必须被抓）
+"$PY" tools/verify_v26_negatives.py        # V2.6 反向验证（15 组缺陷注入必须被抓）
 "$PY" tools/verify_v27_negatives.py        # V2.7 反向验证（10 组缺陷注入必须被抓）
 "$PY" tools/verify_v28_negatives.py        # V2.8 反向验证（10 组缺陷注入必须被抓）
+"$PY" tools/verify_v29_negatives.py        # V2.9 反向验证（14 组缺陷注入必须被抓）
 "$PY" tools/verify_txt_negatives.py        # txt 来源反向验证（6 组缺陷注入必须被抓）
 node tools/verify_file_mode.js             # file:// 双击打开（23 项）
+node tools/verify_card_overflow.js <module-id>  # 卡面溢出实测（桌面/平板/手机三档）
 node tools/shots.js                        # 截图 → shots/
 ```
 
@@ -453,6 +463,65 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
     注入全打向 V2.7 的脚本，于是 2 组报「没抓住」（exit=0，检查器压根没跑）。
     → 派生后**先 grep 一遍旧名字**，包括函数体里的路径。
     → 症状：`exit=0` 且输出里没有该 case 的任何消息 → 多半是路由指错文件。
+24. **判据写死「行数」在第三个学科上撞破**（V2.9）——
+    `verify_v26_modules.js` 断言 Fine Arts 与 Literature 的学科页
+    「正好一行」，本轮给 Literature 加了 Section 4 一行，它就 FAIL。
+    它打印的 `4 sections` / `77 cards` 又**是正确新值**。
+    → 第三次同型，所以办法必须是**一次性的**：
+      改判据时**把这一类判据全部找出来**一起改，
+      而不是等报错再改下一个。
+    → 本轮改法与 V2.7 一致：行带 `data-section`，判据按 id 逐行核对；
+      Courses 页的学科合计改为**从 `LH_SITE` 现算**，不再写死行数。
+25. **`.”` 结尾的句子是完整的，句号在引号里**（V2.9）——
+    清洗规则原写「定义以句号结尾」，判据原写 `text.endsWith('.')`，
+    遇到 `…or “as.”` 这种（句号在右引号内）就判成「没结尾」，
+    于是被补出第二个句号：`。”.`。
+    → 站内早有这种卡片（`First-Person Point of View` 结尾是 `“I.”`），
+      只是 txt 词库前两份恰好没有，撞不上。
+    → 修法：先剥掉结尾的右引号再判句号（`import_txt.ends_sentence`）。
+    → **连带要修判据**：V2.9 新判据先写错了（用 `/\.$/`），
+      `verify_v27/28_modules.js` 里同一个写法也要一起改 ——
+      否则将来任何一个 txt 牌组碰到这种卡片就会误报。
+26. **反向验证里「构建先拦下」也算抓住**（V2.9 再次确认）——
+    注入「把 Section 4 并进产品牌组」，构建阶段先报
+    `duplicate terms`（三个同名词撞车），浏览器检查没机会跑。
+    期望串要**同时列出构建与浏览器两条消息**。
+    → 但**构建先拦下不等于浏览器判据无效**：
+      单独把卡片改名后合并（绕开重复词检查），
+      浏览器判据照样报 `the product deck is untouched`。
+      两件事要分开验证，别混为一谈。
+
+27. **行标题可以带括号标注，但括号里不能有数字**（V2.9）——
+    Literature Section 4 的行标题是
+    `Section 4 (First Four Shorter Selections)` —— 括号里说明这一段
+    包含哪些选读。
+    → 章节数仍从前半段读（`Section 4` → 1 个 course section），
+      所以 Courses 卡的数字不受影响。
+    → **括号里带数字一律拒绝**：否则 `Section 4 (2 Sections)` 会有两个数字，
+      站点显示的那个与标题说的那个可能对不上。
+      规则在 `build.course_section_count`，判据 `tools/verify_build_titles.py`。
+    → 扩展正则时**必须回归验证原有行为不变**：
+      不含括号的 15 个标题样本，改前改后解析结果差异 0。
+    → 标题里的括号**只加在行标题**（学科页 / 复习中心 / 复习会话的行），
+      不加在模块的 `subjectLine`（闪卡页欢迎屏）与 `sections[].label`
+      （引擎内部标签）—— 前者是显示文本，后者是引擎字段。
+
+28. **溢出必须用几何量测，且要等卡面落定**（V2.9 验收时补上）——
+    「零溢出」以前是口头结论，没有可复跑的脚本。
+    → 新增 `tools/verify_card_overflow.js`：真打一轮，
+      用**引擎自己那套口径**（文字块高 vs 卡面内容盒高，正反两面都测）。
+    → **必须等卡面落定再量**：引擎在翻卡过程中先写新释义、后写词条，
+      中途取样读到的是「还没上屏的卡」，量出来的数字是假的。
+      判据用 `state.transitioning` / `state.swapping` 判断是否落定。
+    → **章节按位置找，不按 id 找**：引擎把章节 id 重编号成
+      `chapter1 / chapter2`，数据文件里还是 `1.1 / 1.2` ——
+      按 id 匹配会全部落空，测出「0 张卡，零溢出」的假绿。
+    → **计数与判据要分开**：去重集合只用于计数，
+      几何判据**每次都要跑**，否则第二个视口会整个跳过后续检查。
+    → **反向验证必须能造出真溢出**：引擎会自动缩字，
+      普通的超长文本会被缩到装得下，判据抓不到。
+      要造就得造到**缩到下限仍装不下**（约 2000 字符），
+      实测抓出 3 处、退出码 1。
 
 ---
 
@@ -521,8 +590,10 @@ assets/js/{engine,site,player,review-store,review,review-session}.js
 templates/{site,flashcards,404,review-session}.html
 tools/{build.py,import_cnap.py,import_txt.py,register_module.py,check_css_vars.py,
       verify_content.py,verify_baseline.py,verify_cnap_sources.py,verify_txt_sources.py,
-      verify_txt_negatives.py,verify_browser.js,verify_file_mode.js,verify_v24_modules.js,
-      verify_v25_modules.js,verify_v27_modules.js,shots.js,
+      verify_txt_negatives.py,verify_build_titles.py,verify_browser.js,verify_file_mode.js,
+      verify_card_overflow.js,verify_v24_modules.js,
+      verify_v25_modules.js,verify_v27_modules.js,verify_v28_modules.js,
+      verify_v29_modules.js,verify_v29_negatives.py,shots.js,
       game-baseline.json}
 ```
 

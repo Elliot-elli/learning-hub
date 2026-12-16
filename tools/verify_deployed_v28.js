@@ -1,7 +1,7 @@
 /* Check a deployed site over the network: the Science Section 3
  * deck is there and it is the one the list was cut into.
  *
- *   node tools/verify_deployed_v27.js <base-url>
+ *   node tools/verify_deployed_v28.js <base-url>
  *
  * The general deployed checks prove the site behaves. This one proves
  * the new deck is actually being served: the row is on the subject
@@ -13,7 +13,7 @@ const CHROME = 'C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome-wi
 
 const base = process.argv[2];
 if (!base) {
-  console.error('usage: node tools/verify_deployed_v27.js <base-url>');
+  console.error('usage: node tools/verify_deployed_v28.js <base-url>');
   process.exit(2);
 }
 const root = base.replace(/\/+$/, '');

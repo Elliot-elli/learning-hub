@@ -50,6 +50,24 @@ SOURCES = os.path.join(ROOT, 'docs', 'baseline', 'txt-sources.json')
 # source list. It is stripped, along with the space after it.
 LEADING_DASH = re.compile(r'^\s*[\u2010-\u2015-]\s*')
 
+# A closing mark that can sit at the end of a sentence: the right
+# double quote, the right single quote, and the plain ASCII ones.
+CLOSING_MARKS = '\u201d\u2019"\''
+
+
+def ends_sentence(text):
+    """Whether the text already ends as a finished sentence.
+
+    A full stop inside a closing quote still closes the sentence: a
+    definition ending in "as." is a complete sentence, and adding a
+    second full stop after the quote would print it as "as."." — two
+    stops where the site prints one.
+    """
+    stripped = text.rstrip()
+    while stripped and stripped[-1] in CLOSING_MARKS:
+        stripped = stripped[:-1]
+    return stripped.endswith('.')
+
 
 def read(path):
     with io.open(path, encoding='utf-8') as fh:
@@ -104,7 +122,7 @@ def tidy(definition):
     if not text:
         return text
     text = text[0].upper() + text[1:]
-    if not text.endswith('.'):
+    if not ends_sentence(text):
         text += '.'
     return text
 

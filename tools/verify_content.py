@@ -90,7 +90,8 @@ SITE_DECKS = {
            'ap-social-science-section1',
            'ap-social-science-section2', 'ap-social-science-section3',
            'ap-social-science-section4',
-           'ap-fine-arts-sections1-3', 'ap-literature-sections1-3'],
+           'ap-fine-arts-sections1-3', 'ap-literature-sections1-3',
+           'ap-literature-section4'],
     'ad': ['ad-art-history-section1'],
 }
 
@@ -104,6 +105,7 @@ DECK_FILES = {
     'ap-social-science-section4': 'ap/ap-social-science-section4.json',
     'ap-fine-arts-sections1-3': 'ap/ap-fine-arts-sections1-3.json',
     'ap-literature-sections1-3': 'ap/ap-literature-sections1-3.json',
+    'ap-literature-section4': 'ap/ap-literature-section4.json',
     'ad-art-history-section1': 'ad/ad-art-history-section1.json',
 }
 

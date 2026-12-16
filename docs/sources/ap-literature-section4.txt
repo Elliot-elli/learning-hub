@@ -1,0 +1,16 @@
+Archetype: a universal, recurring symbol, character type, plot pattern, or setting that appears across diverse cultures and time periods, representing fundamental human experiences.
+External Conflict: A struggle between a character and an outside force, such as another person, society, nature, or a difficult circumstance.
+Internal Conflict: A struggle that takes place within a character, often involving competing feelings, beliefs, desires, or choices.
+Resolution: The part of a story in which the main problem is settled and the events reach a conclusion.
+Theme: The central insight or idea about life or human experience that a literary work develops.
+Setting: The time, place, and surrounding conditions in which a story or event takes place.
+Details: Specific pieces of information that help describe people, places, and events or support a larger idea in a text.
+Symbol: An object, person, place, or idea that represents a meaning beyond its literal role in the work.
+Symbolism: The use of concrete objects, people, places, or images to suggest larger or more abstract ideas.
+Personification: A technique in which a nonhuman thing or an abstract idea is given human qualities, feelings, or actions.
+Simile: A figure of speech that compares two unlike things by using “like” or “as.”
+Contrast: The presentation of differences between people, ideas, places, or things in order to make those differences noticeable.
+Speaker: The voice that speaks in a poem; this voice may be a character, an observer, or a created persona rather than the poet.
+Stanza: A grouped set of lines in a poem, usually separated from other groups by a blank line.
+Situational Irony: A situation in which the actual result is different from what a reader or character reasonably expects.
+Metaphor: A direct comparison that describes one thing as another to suggest a shared quality, without using “like” or “as.”

@@ -104,6 +104,18 @@ CASES = [
                    'does not say how many course sections'],
     },
     {
+        'name': 'a second number is put in the bracketed name',
+        'file': SITES,
+        'edit': 'numbered_note',
+        'check': 'browser',
+        # The note is allowed to name the section, but not to carry a
+        # number of its own: the number the site shows comes from the
+        # front of the title, and a second one would only let the two
+        # disagree.
+        'expect': ['does not say how many course sections',
+                   'duplicate storeKey'],
+    },
+    {
         'name': 'the Section 4 row points at the product deck',
         'file': SITES,
         'edit': 'wrong_section4_module',
@@ -196,6 +208,15 @@ def apply_edit(text, kind):
         for row in subject['sections']:
             if row['id'] == 'literature-section4':
                 row['title'] = 'Part Four'
+    elif kind == 'numbered_note':
+        # The bracketed name carries a number of its own. The build has
+        # to refuse it: the number the site shows is the one in front
+        # of the brackets, and a second one would only let them
+        # disagree.
+        subject = [s for s in data['subjects'] if s['id'] == 'literature'][0]
+        for row in subject['sections']:
+            if row['id'] == 'literature-section4':
+                row['title'] = 'Section 4 (2 Shorter Selections)'
     elif kind == 'wrong_section4_module':
         subject = [s for s in data['subjects'] if s['id'] == 'literature'][0]
         for row in subject['sections']:

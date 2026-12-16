@@ -331,6 +331,7 @@ export NODE_PATH=C:/Users/EDY/.workbuddy/binaries/node/workspace/node_modules
 "$PY" tools/check_css_vars.py              # CSS 变量全部可解析
 "$PY" tools/verify_cnap_sources.py         # 站内模块与 CNAP 成品逐卡一致
 "$PY" tools/verify_txt_sources.py          # 站内模块与源 txt 逐卡一致
+"$PY" tools/verify_build_titles.py         # 行标题规则（章节数读取 + 括号标注）
 "$PY" "C:/Users/EDY/.workbuddy/skills/stop-waffling-skills/scripts/check_copy.py" . --severity P0,P1,P2
 node tools/verify_browser.js               # 浏览器实测（232 项）
 node tools/verify_v22_interactions.js      # V2.2 三项需求专项
@@ -489,6 +490,21 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
       单独把卡片改名后合并（绕开重复词检查），
       浏览器判据照样报 `the product deck is untouched`。
       两件事要分开验证，别混为一谈。
+
+27. **行标题可以带括号标注，但括号里不能有数字**（V2.9）——
+    Literature Section 4 的行标题是
+    `Section 4 (First Four Shorter Selections)` —— 括号里说明这一段
+    包含哪些选读。
+    → 章节数仍从前半段读（`Section 4` → 1 个 course section），
+      所以 Courses 卡的数字不受影响。
+    → **括号里带数字一律拒绝**：否则 `Section 4 (2 Sections)` 会有两个数字，
+      站点显示的那个与标题说的那个可能对不上。
+      规则在 `build.course_section_count`，判据 `tools/verify_build_titles.py`。
+    → 扩展正则时**必须回归验证原有行为不变**：
+      不含括号的 15 个标题样本，改前改后解析结果差异 0。
+    → 标题里的括号**只加在行标题**（学科页 / 复习中心 / 复习会话的行），
+      不加在模块的 `subjectLine`（闪卡页欢迎屏）与 `sections[].label`
+      （引擎内部标签）—— 前者是显示文本，后者是引擎字段。
 
 ---
 

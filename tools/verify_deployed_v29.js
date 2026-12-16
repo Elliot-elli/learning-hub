@@ -21,7 +21,7 @@ const root = base.replace(/\/+$/, '');
 const NEW = {
   sectionId: 'literature-section4',
   module: 'ap-literature-section4',
-  title: 'Section 4',
+  title: 'Section 4 (First Four Shorter Selections)',
   storeKey: 'fx_fc_v1:ap-literature-section4',
   cards: 16,
   chapters: 2

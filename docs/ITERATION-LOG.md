@@ -2090,3 +2090,76 @@ V2.7 修了 v24（Social Science），V2.8 修了 v25（Science），
   —— 站内 Sections 1-3 已有这三条，定义措辞不同但语义不冲突。
   复习主键含 sectionId，跨牌组同名是合法状态（站内已有先例）。
 - **引擎（engine.js）与闪卡样式（flashcards.css）未改动**，受 sha256 冻结保护。
+
+## 附录 · iter-2026-12-16-02 补充 · 行标题括号标注（V2.9 追加项）
+
+> 用户在验收预览站时提出：Section 4 的标题要带括号标注
+> `First Four Shorter Selections`（说明这一段包含哪些选读）。
+
+### 改了什么
+
+| 文件 | 要点 |
+|---|---|
+| `content/sites/ap.json` | Literature Section 4 行标题改为 `Section 4 (First Four Shorter Selections)` |
+| `tools/build.py` | `SECTION_TITLE` 正则扩展为容忍一个括号后缀；括号里**带数字一律拒绝** |
+| `tools/verify_build_titles.py` | 新增：行标题规则的专项判据（25 项标题 + 3 项构建拒绝） |
+| `tools/verify_v29_modules.js` | 新增 1 项断言：括号标注不改变 course sections 计数 |
+| `tools/verify_v29_negatives.py` | 新增 1 组注入：括号里塞第二个数字 |
+| `docs/CONTEXT.md` | §4 加标注说明、§7 加校验命令、§8 新增第 27 条 |
+
+### 一个必须守住的约束
+
+**章节数是从行标题里读出来的。**
+`build.course_section_count('Section 4 (First Four Shorter Selections)')` 必须仍是 **1**，
+否则 Courses 卡的 Literature 数字会从「4 sections」变成别的值。
+
+→ 正则扩展后**必须回归验证原有行为不变**：
+  不含括号的 15 个标题样本，改前改后解析结果**差异 0**。
+
+### 为什么括号里不能有数字
+
+`Section 4 (2 Sections)` 会有两个数字：标题说 4，括号说 2。
+站点显示的那个（4）来自标题前半段 —— 两个数字可能对不上，
+所以构建**直接拒绝**这种标题，而不是挑一个。
+
+同理拒绝：括号位置不对（`(Section 4)`）、括号不闭合、括号嵌套。
+
+### 括号只加在行标题，不加在引擎字段
+
+| 位置 | 字段 | 加括号？ | 为什么 |
+|---|---|---|---|
+| 学科页 / 复习中心 / 复习会话的行 | `sites/ap.json` 的 `title` | ✅ 加 | 这是显示文本 |
+| 闪卡页欢迎屏 | 模块的 `subjectLine` | ❌ 不加 | 引擎/牌组的身份字段 |
+| 引擎内部标签 | 模块的 `sections[].label` | ❌ 不加 | 引擎字段，不是显示文本 |
+
+### 判据自身的问题（这一轮又抓到一次）
+
+写完 `verify_build_titles.py` 后，故意把规则改坏做反向验证：
+
+1. **去掉「括号里带数字就拒绝」的检查** → 脚本报出 4 项不符 ✅ 判据有效
+2. **把括号支持整个从正则删掉** → 脚本**自己抛异常崩溃**，
+   在第一个 case 就停了，看起来像「只发现一个问题」
+
+→ 第 2 条是判据自身的缺陷：**规则崩了 ≠ 规则不成立**，
+但脚本崩了它就没报。修法：把异常也当成一次失败
+（`except Exception` → 记为失败并继续），且区分
+「构建**主动拒绝**」与「构建**崩溃**」——
+后者靠 stderr 里有没有 `Traceback` 判断，
+崩溃不算「正确拒绝了」。
+
+→ 顺带确认：脚本退出码正常（0 / 1）。
+  我第一次测时用 `cmd | tail` 再读 `$?`，读到的是 `tail` 的退出码，
+  不是脚本的 —— **测退出码要直接跑，不要接管道**。
+
+### 校验
+
+| 类别 | 结果 |
+|---|---|
+| 标题规则 | `verify_build_titles.py` 25 项标题 + 3 项构建拒绝，全绿 |
+| 反向 | 注入「括号里塞数字」被抓住；改坏规则时脚本报出对应项 |
+| 回归 | 不含括号的 15 个标题样本，改前改后解析差异 **0** |
+| 正向 | `verify_v29_modules.js` 27 项全绿 |
+| 反向 | `verify_v29_negatives.py` 14 组全抓 |
+| 静态 | build / content（622 卡）/ baseline / css-vars / cnap-sources / txt-sources 全绿 |
+| 浏览器 | browser 232 / file-mode 23 / v22-v29 / flashcard-back / overview-progress —— 12 个套件全绿 |
+| 视觉 | 桌面端一行放下；手机端正确换行成两行，无溢出无截断 |

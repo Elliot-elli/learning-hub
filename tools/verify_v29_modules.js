@@ -42,7 +42,7 @@ const check = (n, ok, d) => {
 const NEW = {
   sectionId: 'literature-section4',
   module: 'ap-literature-section4',
-  title: 'Section 4',
+  title: 'Section 4 (First Four Shorter Selections)',
   storeKey: 'fx_fc_v1:ap-literature-section4',
   chapters: 2,
   cards: 16,
@@ -100,6 +100,23 @@ const PRODUCT = {
     byId[NEW.sectionId].meta.indexOf(NEW.cards + ' cards') >= 0 &&
     byId[NEW.sectionId].meta.indexOf(NEW.chapters + ' chapters') >= 0,
     (byId[NEW.sectionId] || {}).meta);
+
+  /* The name in brackets says which readings the section holds. It is
+     a note on the title, so it must not change the number of course
+     sections the row covers -- that number is what the Courses card
+     shows, and it is read off the same title. */
+  const rowCourseSections = await page.evaluate((sectionId) => {
+    var subject = (window.LH_SITE.subjects || []).filter(function (s) {
+      return s.id === 'literature';
+    })[0];
+    if (!subject) return null;
+    var row = subject.sections.filter(function (s) {
+      return s.id === sectionId;
+    })[0];
+    return row ? row.courseSections : null;
+  }, NEW.sectionId);
+  check('the bracketed name does not change the number of course sections',
+    rowCourseSections === 1, String(rowCourseSections));
 
   /* The product is still there, under its own row. */
   check('the Sections 1-3 product row is still there',

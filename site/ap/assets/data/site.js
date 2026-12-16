@@ -181,7 +181,7 @@ window.LH_SITE = {
         },
         {
           "id": "literature-section4",
-          "title": "Section 4",
+          "title": "Section 4 (First Four Shorter Selections)",
           "module": "ap-literature-section4",
           "storeKey": "fx_fc_v1:ap-literature-section4",
           "cards": 16,

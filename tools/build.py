@@ -70,12 +70,23 @@ REVIEW_CSS = '<link rel="stylesheet" href="assets/css/review.css">'
 # course section: the Fine Arts and Literature products each arrive as
 # one file holding Sections 1-3, and the site keeps each in one deck.
 #
+# A title may carry a name in brackets after it -- "Section 4 (First Four
+# Shorter Selections)" says which readings the section holds. The
+# brackets are a note; the count still comes from the part in front.
+# The note may not carry a digit of its own, or "Section 4 (2 Sections)"
+# would read as a range and say the wrong number.
+#
 # The number the site shows for a subject is read from these titles, so
 # the count on the tile and the title on the subject page are the same
 # fact read twice, and they cannot drift apart.
 SECTION_TITLE = re.compile(
-    r'^\s*Sections?\s+(\d+)\s*(?:[-‐‑‒–—―]|\s+to\s+)?\s*(\d+)?\s*$',
+    r'^\s*Sections?\s+(\d+)\s*(?:[-‐‑‒–—―]|\s+to\s+)?\s*(\d+)?'
+    r'(?:\s*\(([^()]*)\))?\s*$',
     re.IGNORECASE)
+
+
+def _has_digit(text):
+    return any(ch.isdigit() for ch in text)
 
 SITE_PAGES = [
     ('index.html', 'overview', SITE_SCRIPTS, SITE_CSS),
@@ -94,6 +105,8 @@ def course_section_count(title):
     """How many course sections a row covers, read from the row's title.
 
     "Section 2" covers one of them. "Sections 1-3" covers three.
+    "Section 4 (First Four Shorter Selections)" covers one of them --
+    the name in brackets does not change the count.
 
     None means the title does not say, and the caller refuses to build:
     a row that does not say how many course sections it holds has no
@@ -101,6 +114,11 @@ def course_section_count(title):
     """
     m = SECTION_TITLE.match(title or '')
     if not m:
+        return None
+    # A bracketed name is allowed, but not one with a number in it: the
+    # number in the title is the one the site shows, and a second one
+    # would only invite the two to disagree.
+    if m.group(3) is not None and _has_digit(m.group(3)):
         return None
     first = int(m.group(1))
     last = int(m.group(2)) if m.group(2) else first

@@ -1968,3 +1968,125 @@ V2.8 反向脚本由 V2.7 派生，字符串替换改了 CASES 里的名字与�
 - Social Science Section 4、Science Section 3 均已从 txt 词库接入
 - 转 CNAD（10 份成品），其中 Art History 那份要先跟用户确认换不换
 - 标签序列：下一个是 `v1.5.6`
+
+## 附录 · iter-2026-12-16-02（V2.9）改动速查
+
+> 主题：把 CNAP Literature **Section 4** 的词库接进 AP 站。
+> 与 V2.7 / V2.8 同一条路：归档里没有 Literature S4 成品，交付的是 txt 词库。
+> 但这一轮有个**站内没有过的结构**，所以判断比前两轮多一层。
+
+### 已修改与新增的文件
+
+| 文件 | 要点 |
+|---|---|
+| `docs/sources/ap-literature-section4.txt` | 新增：源词库，逐字保留用户原文（16 条） |
+| `content/modules/ap-literature-section4.json` | 新增：Literature Section 4 牌组，16 卡 / 2 章（7/9） |
+| `content/sites/ap.json` | Literature 学科下登记「Section 4」一行（现共 2 行） |
+| `docs/baseline/content/ap/ap-literature-section4.json` | 新增：该牌组的内容基线快照 |
+| `docs/baseline/txt-sources.json` | 补上第三个 txt 牌组的来源登记（源文件 + 章节切分） |
+| `tools/import_txt.py` | **修 tidy**：句号在右引号内的句子不再被补出第二个句号 |
+| `tools/verify_content.py` | 牌组清单扩到 11 个（含 Literature Section 4） |
+| `tools/verify_v29_modules.js` | 新增：本轮专项正向断言（26 项） |
+| `tools/verify_v29_negatives.py` | 新增：本轮专项反向验证（13 组缺陷注入） |
+| `tools/verify_v26_modules.js` | 判据从「正好一行」改成「这一行在，且对」；Courses 页合计改为现算 |
+| `tools/verify_v26_negatives.py` | 补 3 组注入（改名、错链、删行）；期望串支持列表 |
+| `tools/verify_v27_modules.js` | 「以句号结尾」的判据改为先剥右引号再判 |
+| `tools/verify_v28_modules.js` | 同上 |
+| `assets/js/review.js` | 复习中心的行也加 `data-section`：行按 id 识别 |
+| `tools/shots.js` | 增加 Literature Section 4 闪卡页截图 |
+| `docs/CONTEXT.md` | §4 契约表补 Literature S4 与「两种来源不合并」注记、§7 校验命令、§8 第 24-26 条、§12 文件清单 |
+
+### 新增功能
+
+| 变化 | 前后对比 |
+|---|---|
+| **AP 站从 9 个牌组变成 10 个** | Literature 多一行「Section 4」 |
+| **可学词条从 606 张变成 622 张** | Section 4 的 16 张（AP 站 617 张，AD 站 5 张不变） |
+| **Literature 变成 4 个 course section** | Courses 卡由「3 sections · 61 cards」改为「4 sections · 77 cards」 |
+
+### 值得注意的地方
+
+**1. 站内第一次出现「成品合体 + txt 独立」并存**
+Literature 的 Sections 1-3 是一份 CNAP 成品装三个 course section，
+站内给它**一个入口、一副牌组、一行导航**（§2 第 16 条）。
+Section 4 是 txt 词库，没有这个结构。
+
+→ **不合并。**合并就得改产品牌组的 storeKey，
+已用过的学生会进度失联（§2 第 15 条）。
+→ 于是 Literature 现在是**两行、两副牌组、两个存档键**：
+  `Sections 1-3`（61 卡 / 3 章）+ `Section 4`（16 卡 / 2 章）。
+→ Courses 卡的数字仍是对的：**4 sections**（3 + 1），
+因为它数的是 course section，不是行数 —— 站点层现算，从来没写死过。
+
+**2. 章节切分：先切了 7/6/3，又改成 7/9**
+第一次按 16 条的表面主题切了三章（叙事 7 / 修辞 6 / 诗歌与反讽 3），
+切完一看：`Simile` 在第二章、`Metaphor` 在第三章 —— **这对姊妹词被拆开了**，
+而第三章只有 3 张。
+原文的自然主题边界在 `Details | Symbol` 之间（叙事要素 → 语言手法），
+改成 **7/9** 后语义连贯：1.1 叙事要素与冲突，1.2 修辞手法与诗歌。
+→ 章节切分是决定，写进 `docs/baseline/txt-sources.json` 并被校验复核。
+→ **切分要在导入后回头看一遍落点**，不能只看数字加起来对不对。
+
+**3. `.”` 结尾的句子，把清洗规则和判据一起改了**
+Simile 与 Metaphor 的释义以 `.”` 结尾（句号在右引号内）。
+清洗规则原写「定义以句号结尾」，用的是 `text.endswith('.')` ——
+对 `…or “as.”` 判成「没结尾」，于是**补出第二个句号**：`。”.`。
+
+站内其实早就有这种卡片（`First-Person Point of View` 结尾是 `“I.”`），
+只是 txt 词库前两份恰好没有，撞不上。
+
+→ 修清洗规则：先剥掉结尾的右引号再判句号（`import_txt.ends_sentence`）。
+→ **连带修判据**：本轮新写的判据也用了 `/\\.$/`，直接 FAIL 了两条卡片 ——
+  判据自身是 bug（第三次同类）。`verify_v27/28_modules.js` 里同一个写法一起改，
+  否则将来任何 txt 牌组碰到这种卡片就会误报。
+→ 回归验证：已有两个 txt 牌组**逐卡差异 0**，未被这次改动影响。
+
+**4. 判据写死「行数」在第三个学科上撞破 —— 第三次同型**
+`verify_v26_modules.js` 断言 Literature 学科页「正好一行」。
+本轮加了 Section 4 一行，它就 FAIL —— 而它打印的
+`4 sections` / `77 cards` **恰恰是正确新值**（站点层现算）。
+
+V2.7 修了 v24（Social Science），V2.8 修了 v25（Science），
+本轮才发现 v26（Literature）也一样 —— **同一个坑，第三个学科。**
+
+→ 所以办法必须是**一次性的**：改判据时把这一类判据全部找出来一起改，
+  而不是等报错再改下一个。
+→ 改法与 V2.7 一致：行带 `data-section`，判据按 id 逐行核对；
+  Courses 页的学科合计改为**从 `LH_SITE` 现算**。
+→ **顺带补了一处**：`review.js` 的行原来没有 `data-section`，
+  只有学科页有。复习中心同样要按 id 认行，于是给它也加上了。
+
+**5. 「构建先拦下」不等于「浏览器判据无效」—— 两件事分开验**
+注入「把 Section 4 并进产品牌组」，构建阶段先报
+`duplicate terms`（三个同名词撞车），浏览器检查根本没机会跑。
+
+期望串要同时列出构建与浏览器两条消息（§8 第 20 条，V2.7 已定）。
+
+但**不能就此认为浏览器判据是有效的** —— 单独把卡片改名后合并
+（绕开重复词检查），浏览器判据照样报
+`the product deck is untouched` 与
+`the courses page counts every card of the subject`。
+→ **两道关都要单独验一遍**，别用一道的通过替另一道背书。
+
+### 校验
+
+| 类别 | 结果 |
+|---|---|
+| 正向 | `verify_v29_modules.js` 26 项全绿；`verify_txt_sources.py` 16 卡逐卡一致 |
+| 反向 | `verify_v29_negatives.py` 13 组、`verify_v26_negatives.py` 16 组、`verify_v25_negatives.py` 14 组、`verify_v24_negatives.py` 13 组、`verify_v27_negatives.py` 10 组、`verify_v28_negatives.py` 10 组、`verify_txt_negatives.py` 6 组 —— **全部抓住** |
+| 静态 | build / content（**622 卡**逐条对账）/ baseline / css-vars / cnap-sources / txt-sources 全绿 |
+| 浏览器 | browser 232 / file-mode 23 / v22-v29 / flashcard-back / overview-progress —— 12 个套件全绿 |
+| 文案 | 12 项检查，本轮文件零命中（5 项 FAIL 为 `docs/archive/` 历史遗留） |
+| 溢出 | 16 张卡在桌面/平板/手机三档用引擎同一套几何口径实测**零溢出**（最长一条 170 字符，桌面 97px < 可用 202px） |
+| 回归 | tidy 改动后，已有两个 txt 牌组逐卡差异 **0** |
+
+### 本轮未做（有意排除）
+
+- **CNAD 侧未动**：归档里还有 10 份 CNAD 成品，其中 Art History 那份（86 卡）
+  与站内现有的 5 卡不是同一份，换不换仍等用户拍板。
+- **站内 Literature Sections 1-3 成品一字未动**：
+  61 卡 / 3 章 / `fx_fc_v1:ap-literature-sections1-3` 原样保留。
+- **站内 3 个同名词一字未动**：External Conflict、Internal Conflict、Symbol
+  —— 站内 Sections 1-3 已有这三条，定义措辞不同但语义不冲突。
+  复习主键含 sectionId，跨牌组同名是合法状态（站内已有先例）。
+- **引擎（engine.js）与闪卡样式（flashcards.css）未改动**，受 sha256 冻结保护。

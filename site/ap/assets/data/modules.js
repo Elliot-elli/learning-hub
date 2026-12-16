@@ -2684,5 +2684,94 @@ window.AP_MODULES = {
         ]
       }
     ]
+  },
+  "ap-literature-section4": {
+    "id": "ap-literature-section4",
+    "type": "flashcards",
+    "title": "AP Literature",
+    "subjectLine": "AP Literature Section 4",
+    "storeKey": "fx_fc_v1:ap-literature-section4",
+    "sections": [
+      {
+        "num": 1,
+        "label": "Section 4",
+        "levels": [
+          {
+            "id": "1.1",
+            "cards": [
+              {
+                "term": "Archetype",
+                "definition": "A universal, recurring symbol, character type, plot pattern, or setting that appears across diverse cultures and time periods, representing fundamental human experiences."
+              },
+              {
+                "term": "External Conflict",
+                "definition": "A struggle between a character and an outside force, such as another person, society, nature, or a difficult circumstance."
+              },
+              {
+                "term": "Internal Conflict",
+                "definition": "A struggle that takes place within a character, often involving competing feelings, beliefs, desires, or choices."
+              },
+              {
+                "term": "Resolution",
+                "definition": "The part of a story in which the main problem is settled and the events reach a conclusion."
+              },
+              {
+                "term": "Theme",
+                "definition": "The central insight or idea about life or human experience that a literary work develops."
+              },
+              {
+                "term": "Setting",
+                "definition": "The time, place, and surrounding conditions in which a story or event takes place."
+              },
+              {
+                "term": "Details",
+                "definition": "Specific pieces of information that help describe people, places, and events or support a larger idea in a text."
+              }
+            ]
+          },
+          {
+            "id": "1.2",
+            "cards": [
+              {
+                "term": "Symbol",
+                "definition": "An object, person, place, or idea that represents a meaning beyond its literal role in the work."
+              },
+              {
+                "term": "Symbolism",
+                "definition": "The use of concrete objects, people, places, or images to suggest larger or more abstract ideas."
+              },
+              {
+                "term": "Personification",
+                "definition": "A technique in which a nonhuman thing or an abstract idea is given human qualities, feelings, or actions."
+              },
+              {
+                "term": "Simile",
+                "definition": "A figure of speech that compares two unlike things by using “like” or “as.”"
+              },
+              {
+                "term": "Contrast",
+                "definition": "The presentation of differences between people, ideas, places, or things in order to make those differences noticeable."
+              },
+              {
+                "term": "Speaker",
+                "definition": "The voice that speaks in a poem; this voice may be a character, an observer, or a created persona rather than the poet."
+              },
+              {
+                "term": "Stanza",
+                "definition": "A grouped set of lines in a poem, usually separated from other groups by a blank line."
+              },
+              {
+                "term": "Situational Irony",
+                "definition": "A situation in which the actual result is different from what a reader or character reasonably expects."
+              },
+              {
+                "term": "Metaphor",
+                "definition": "A direct comparison that describes one thing as another to suggest a shared quality, without using “like” or “as.”"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 };

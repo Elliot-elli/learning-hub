@@ -110,7 +110,29 @@ CASES = [
         'file': 'content/sites/ap.json',
         'edit': 'retitle_row',
         'check': 'browser',
-        'expect': 'the subject page has one row',
+        'expect': 'the row is titled as the product is',
+    },
+    {
+        'name': 'the Literature product row is retitled',
+        'file': 'content/sites/ap.json',
+        'edit': 'retitle_literature_row',
+        'check': 'browser',
+        'expect': ['the row is titled as the product is',
+                   'does not say how many course sections'],
+    },
+    {
+        'name': 'the Literature product row points at another deck',
+        'file': 'content/sites/ap.json',
+        'edit': 'wrong_literature_module',
+        'check': 'browser',
+        'expect': ['the row opens its own deck', 'duplicate storeKey'],
+    },
+    {
+        'name': 'the Literature product row is taken off the subject page',
+        'file': 'content/sites/ap.json',
+        'edit': 'drop_literature_row',
+        'check': 'browser',
+        'expect': 'the subject page has the product row',
     },
     {
         'name': 'the Fine Arts row stops saying how many sections it holds',
@@ -200,6 +222,26 @@ def apply_edit(text, kind):
         # build has to refuse the content.
         subject = [s for s in data['subjects'] if s['id'] == 'fine-arts'][0]
         subject['sections'][0]['title'] = 'All Sections'
+    elif kind == 'retitle_literature_row':
+        # The Literature product row is renamed. The build has no
+        # reason to refuse a title that still says how many course
+        # sections it holds, so the page has to give it away.
+        subject = [s for s in data['subjects'] if s['id'] == 'literature'][0]
+        for row in subject['sections']:
+            if row['id'] == 'literature-sections1-3':
+                row['title'] = 'Sections 1-2'
+    elif kind == 'wrong_literature_module':
+        # The product row points at the Section 4 deck instead of its
+        # own. The two decks then share an archive key.
+        subject = [s for s in data['subjects'] if s['id'] == 'literature'][0]
+        for row in subject['sections']:
+            if row['id'] == 'literature-sections1-3':
+                row['module'] = 'ap-literature-section4'
+    elif kind == 'drop_literature_row':
+        # The product row is taken off the subject page.
+        subject = [s for s in data['subjects'] if s['id'] == 'literature'][0]
+        subject['sections'] = [s for s in subject['sections']
+                               if s['id'] != 'literature-sections1-3']
     elif kind == 'duplicate_term':
         # The same word twice inside one deck. A word showing up in two
         # different decks is allowed -- the review store keys a word by
@@ -309,7 +351,10 @@ def main():
             write(path, original)
 
         saw_fail = code != 0 or 'FAIL' in output
-        right_fail = case['expect'] in output
+        expected = case['expect']
+        if not isinstance(expected, list):
+            expected = [expected]
+        right_fail = any(message in output for message in expected)
         if saw_fail and right_fail:
             print('  ok    %s -> the check caught it' % case['name'])
         else:

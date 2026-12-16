@@ -157,6 +157,11 @@
 
       var row = el('a', 'section-row review-row');
       row.href = subjectUrl(subject.id, section.id);
+      /* The row carries its own id, so a check can tell the rows apart
+         by what they are rather than by the title they happen to show.
+         A row's title is display text and may be reworded; its id is
+         the row's identity. */
+      row.dataset.section = section.id;
 
       var grow = el('div', 'grow');
       grow.appendChild(el('h3', null, section.title));

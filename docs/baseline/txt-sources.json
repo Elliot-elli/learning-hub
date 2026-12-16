@@ -16,5 +16,12 @@
       19,
       13
     ]
+  },
+  "ap-literature-section4": {
+    "source": "docs/sources/ap-literature-section4.txt",
+    "chapterSizes": [
+      7,
+      9
+    ]
   }
 }

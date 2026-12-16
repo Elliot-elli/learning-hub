@@ -2251,3 +2251,44 @@ V2.7 修了 v24（Social Science），V2.8 修了 v25（Science），
 | 线上 | 预览站两站各 14 项通用 + Section 4 专项 13 项全绿；404 真实 |
 | 站点隔离 | AD 预览站 `site.js` 无任何 literature 字样；生产站仍无 `literature-section4` |
 | 文案 | 本轮文件零命中（5 项 FAIL 均为 `docs/archive/` 历史遗留） |
+
+---
+
+## 附录 · iter-2026-12-16-02 总结与上线记录（V2.9）
+
+### 上线记录
+
+| 项 | 值 |
+|---|---|
+| 特性分支 | `feature/iter-2026-12-16-02` |
+| 合并提交 | `fc3de8d`（`--no-ff` 合入 main） |
+| 标签 | `v1.5.6`（已推远端，指向 `fc3de8d`） |
+| 线上 | AP `learning-hub-ap.pages.dev` ｜ AD `learning-hub-ad.pages.dev` |
+| 生产产物核对 | AP 站 **10 个牌组 / 617 张卡**（含 `ap-literature-section4` 16 卡 / 2 章）；AD 站 1 个 / 5 张，**零交叉** |
+| 线上验收 | `verify_deployed.js` 两站各 14 项 + `verify_deployed_v29.js` 13 项全绿；两站 404 真实 |
+| 站点隔离 | AD 生产站 `site.js` 无任何 literature 字样；AD `modules.js` 无任何 `ap-` 牌组 |
+| 回滚 | `git revert fc3de8d` 或 `git checkout v1.5.5` |
+
+**上线五步**（`docs/RESUME-2026-12-15.md` 有同样一份）：
+
+1. `git checkout main && git merge --no-ff feature/iter-2026-12-16-02`
+2. `git tag -a v1.5.6`
+3. `git push origin main` —— **单独一条命令**，不与 commit 写在一起
+4. `git ls-remote --heads origin main` 复核 SHA 与本地一致
+5. CF Pages 从 main 自动发布 Production（构建命令留空，直接发已入库的 `site/` 成品）
+
+### 本轮交付
+
+- 新增牌组 `ap-literature-section4`（**16 卡 / 2 章**：7/9），
+  `storeKey fx_fc_v1:ap-literature-section4`。
+- Literature 变成 **4 个 course section / 77 张卡**；
+  AP 站 9 副 → **10 副**，601 → **617 卡**（AP 617 + AD 5 = **622 卡**）。
+- 行标题带括号标注：`Section 4 (First Four Shorter Selections)`。
+- 与站内 Sections 1-3 **不合并**（保住旧牌组的存档键，学生进度不失联）。
+
+### 下一轮
+
+- CNAP 侧已接完（4 学科 8 副牌组）
+- Social Science S4、Science S3、Literature S4 均已从 txt 词库接入
+- 转 CNAD（10 份成品），其中 Art History 那份要先跟用户确认换不换
+- 标签序列：下一个是 `v1.5.7`

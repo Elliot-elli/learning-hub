@@ -2163,3 +2163,91 @@ V2.7 修了 v24（Social Science），V2.8 修了 v25（Science），
 | 静态 | build / content（622 卡）/ baseline / css-vars / cnap-sources / txt-sources 全绿 |
 | 浏览器 | browser 232 / file-mode 23 / v22-v29 / flashcard-back / overview-progress —— 12 个套件全绿 |
 | 视觉 | 桌面端一行放下；手机端正确换行成两行，无溢出无截断 |
+
+---
+
+## 附录 · iter-2026-12-16-02 补充二 · 验收时补上「零溢出」判据（V2.9 追加项）
+
+> 验收前发现：「零溢出」以前只是一句口头结论 —— 没有可复跑的脚本。
+> 迭代日志里写了「16 卡在桌面/平板/手机三档零溢出」，
+> 但**没人能重跑这句话**。补一个。
+
+### 新增
+
+`tools/verify_card_overflow.js` —— 真打一轮，用引擎自己那套口径量：
+
+| 项 | 内容 |
+|---|---|
+| 量法 | 文字块高 vs 卡面内容盒高（`clientHeight` 减上下 padding），正反两面都量 |
+| 视口 | 桌面 1440×950 / 平板 820×1180 / 手机 390×844 |
+| 走位 | 每章真打一轮（点「I know」推进），不是往页面上塞文本 |
+| 输出 | 每档视口测了多少张卡、最紧的那张余多少 px、最长的释义多少字符 |
+| 退出码 | 有溢出 → 1，无 → 0 |
+
+### 写这个脚本时自己踩了三个坑
+
+**1. 章节要按位置找，不能按 id 找**
+引擎把章节 id 重编号成 `chapter1 / chapter2`，数据文件里还是 `1.1 / 1.2`。
+按 id 匹配 → 全部落空 → 脚本报「0 张卡，零溢出」——
+**假绿比报错更坏**，它让人以为测过了。
+
+**2. 必须等卡面落定再量**
+引擎翻卡时先写新释义、翻转结束后才写词条。
+中途取样读到的是「还没上屏的卡」，量出来的数字是假的。
+判据用 `state.transitioning` / `state.swapping` 判断是否落定。
+
+**3. 计数与判据要分开**
+去重集合只用于计数（「测了多少张不同的卡」），
+几何判据**每次都要跑** —— 写成同一个 `if` 里，
+第二个视口会整个跳过后续检查，同样是假绿。
+
+### 反向验证：必须造出真溢出
+
+引擎会自动缩字（`is-long` → `is-verylong` → 连续缩 1~2px，下限 12.8px）。
+第一次注入一条「长一点的」释义（约 355 字符），
+引擎缩到 16.32px 就装下了 —— **判据没抓到**。
+
+→ 说明**普通的超长文本测不出溢出**，引擎本来就兜得住。
+→ 改成注入约 2000 字符（缩到下限仍装不下），
+  判据报出 3 处（desktop 456>202 / tablet 476>256 / phone 892>288），退出码 1 ✅
+→ 恢复产物后复跑，全绿。
+
+### 顺手修的两处
+
+- `verify_deployed_v28.js` / `verify_deployed_v29.js` 的 usage 提示
+  都写着 `verify_deployed_v27.js` —— 派生时漏改。
+- 溢出脚本的站点由牌组名判断（`ad-` 开头 → AD 站），不写死 `ap`。
+
+### 全站跑完的结果
+
+11 副牌组（AP 10 + AD 1）在三档视口下**逐卡零溢出**：
+
+| 牌组 | 卡数 | 最紧余量 |
+|---|---|---|
+| ap-literature-section4（本轮新增） | 16 | 105px |
+| ap-literature-sections1-3 | 61 | 138px |
+| ap-fine-arts-sections1-3 | 71 | 105px |
+| ap-social-science-section4 | 67 | 73px |
+| ap-social-science-section3 | 77 | 105px |
+| ap-social-science-section2 | 63 | 105px |
+| ap-social-science-section1 | 84 | 73px |
+| ap-science-section3 | 60 | 73px |
+| ap-science-section2 | 79 | 73px |
+| ap-science-section1 | 39 | 73px |
+| ad-art-history-section1 | 5 | 138px |
+
+最长的释义是 Science S1 的 `Imprinting`（258 字符），
+最紧的是 Social Science 的 `Internally displaced person (IDP)`（221 字符，
+桌面余 73px）。
+
+### 验收全量结果
+
+| 类别 | 结果 |
+|---|---|
+| 静态 | build / content（**622 卡**逐条对账）/ baseline / css-vars / cnap-sources / txt-sources / build-titles 全绿 |
+| 浏览器 | 12 个套件全绿（browser 232 / file-mode 23 / v22-v29 / flashcard-back / overview-progress） |
+| 反向 | v23-v29 + txt 共 **84 组**缺陷注入全部抓住（5/10/14/15/10/10/14/6） |
+| 溢出 | 11 副牌组 × 3 视口逐卡实测，零溢出；判据反向验证有效 |
+| 线上 | 预览站两站各 14 项通用 + Section 4 专项 13 项全绿；404 真实 |
+| 站点隔离 | AD 预览站 `site.js` 无任何 literature 字样；生产站仍无 `literature-section4` |
+| 文案 | 本轮文件零命中（5 项 FAIL 均为 `docs/archive/` 历史遗留） |

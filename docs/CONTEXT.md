@@ -343,15 +343,15 @@ node tools/verify_v27_modules.js           # V2.7 Social Science Section 4（txt
 node tools/verify_v28_modules.js           # V2.8 Science Section 3（txt 接入）专项（19 项）
 node tools/verify_v29_modules.js           # V2.9 Literature Section 4（txt 接入）专项（26 项）
 "$PY" tools/verify_v23_negatives.py        # V2.3 反向验证（5 组缺陷注入必须被抓）
-"$PY" tools/verify_v24_negatives.py        # V2.4 反向验证（13 组缺陷注入必须被抓）
+"$PY" tools/verify_v24_negatives.py        # V2.4 反向验证（10 组缺陷注入必须被抓）
 "$PY" tools/verify_v25_negatives.py        # V2.5 反向验证（14 组缺陷注入必须被抓）
-"$PY" tools/verify_v26_negatives.py        # V2.6 反向验证（12 组缺陷注入必须被抓）
+"$PY" tools/verify_v26_negatives.py        # V2.6 反向验证（15 组缺陷注入必须被抓）
 "$PY" tools/verify_v27_negatives.py        # V2.7 反向验证（10 组缺陷注入必须被抓）
 "$PY" tools/verify_v28_negatives.py        # V2.8 反向验证（10 组缺陷注入必须被抓）
-"$PY" tools/verify_v29_negatives.py        # V2.9 反向验证（13 组缺陷注入必须被抓）
-"$PY" tools/verify_v28_negatives.py        # V2.8 反向验证（10 组缺陷注入必须被抓）
+"$PY" tools/verify_v29_negatives.py        # V2.9 反向验证（14 组缺陷注入必须被抓）
 "$PY" tools/verify_txt_negatives.py        # txt 来源反向验证（6 组缺陷注入必须被抓）
 node tools/verify_file_mode.js             # file:// 双击打开（23 项）
+node tools/verify_card_overflow.js <module-id>  # 卡面溢出实测（桌面/平板/手机三档）
 node tools/shots.js                        # 截图 → shots/
 ```
 
@@ -506,6 +506,23 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
       不加在模块的 `subjectLine`（闪卡页欢迎屏）与 `sections[].label`
       （引擎内部标签）—— 前者是显示文本，后者是引擎字段。
 
+28. **溢出必须用几何量测，且要等卡面落定**（V2.9 验收时补上）——
+    「零溢出」以前是口头结论，没有可复跑的脚本。
+    → 新增 `tools/verify_card_overflow.js`：真打一轮，
+      用**引擎自己那套口径**（文字块高 vs 卡面内容盒高，正反两面都测）。
+    → **必须等卡面落定再量**：引擎在翻卡过程中先写新释义、后写词条，
+      中途取样读到的是「还没上屏的卡」，量出来的数字是假的。
+      判据用 `state.transitioning` / `state.swapping` 判断是否落定。
+    → **章节按位置找，不按 id 找**：引擎把章节 id 重编号成
+      `chapter1 / chapter2`，数据文件里还是 `1.1 / 1.2` ——
+      按 id 匹配会全部落空，测出「0 张卡，零溢出」的假绿。
+    → **计数与判据要分开**：去重集合只用于计数，
+      几何判据**每次都要跑**，否则第二个视口会整个跳过后续检查。
+    → **反向验证必须能造出真溢出**：引擎会自动缩字，
+      普通的超长文本会被缩到装得下，判据抓不到。
+      要造就得造到**缩到下限仍装不下**（约 2000 字符），
+      实测抓出 3 处、退出码 1。
+
 ---
 
 ## 9. 已知取舍（别当 bug 修）
@@ -573,7 +590,8 @@ assets/js/{engine,site,player,review-store,review,review-session}.js
 templates/{site,flashcards,404,review-session}.html
 tools/{build.py,import_cnap.py,import_txt.py,register_module.py,check_css_vars.py,
       verify_content.py,verify_baseline.py,verify_cnap_sources.py,verify_txt_sources.py,
-      verify_txt_negatives.py,verify_browser.js,verify_file_mode.js,verify_v24_modules.js,
+      verify_txt_negatives.py,verify_build_titles.py,verify_browser.js,verify_file_mode.js,
+      verify_card_overflow.js,verify_v24_modules.js,
       verify_v25_modules.js,verify_v27_modules.js,verify_v28_modules.js,
       verify_v29_modules.js,verify_v29_negatives.py,shots.js,
       game-baseline.json}

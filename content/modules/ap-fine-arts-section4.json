@@ -1,0 +1,176 @@
+{
+  "id": "ap-fine-arts-section4",
+  "type": "flashcards",
+  "title": "AP Fine Arts",
+  "subjectLine": "AP Fine Arts Section 4 (Global Currents)",
+  "storeKey": "fx_fc_v1:ap-fine-arts-section4",
+  "courseSections": [
+    4
+  ],
+  "sections": [
+    {
+      "num": 1,
+      "label": "Section 4",
+      "levels": [
+        {
+          "id": "1.1",
+          "cards": [
+            {
+              "term": "The North-West Passage",
+              "definition": "An 1874 British painting of an aging sailor and a young woman that combines symbols of naval power with anxiety over dangerous Arctic exploration."
+            },
+            {
+              "term": "Sir John Everett Millais",
+              "definition": "The British artist and founding member of a mid-nineteenth-century reformist painters' group who created an image of family sorrow associated with an Arctic sea route."
+            },
+            {
+              "term": "Northwest Passage",
+              "definition": "The historically sought water route through the Arctic north of Canada connecting the Atlantic and Pacific Oceans."
+            },
+            {
+              "term": "Pre-Raphaelite Brotherhood",
+              "definition": "A group of young English painters founded in 1848 that rejected academic idealization in favor of close observation, vivid color, and intricate detail."
+            },
+            {
+              "term": "Royal Academy of Art",
+              "definition": "The influential British institution where young painters trained and exhibited, and where the featured Victorian artist studied as a child."
+            },
+            {
+              "term": "Idealization",
+              "definition": "The representation of people or things as perfected forms rather than with all the imperfections of direct observation."
+            },
+            {
+              "term": "Portolan chart",
+              "definition": "A historical navigational map emphasizing coastlines, ports, and routes used by sailors."
+            },
+            {
+              "term": "Franklin expedition",
+              "definition": "The ill-fated 1845 British Arctic voyage involving two ships whose crews were lost while seeking a northern trade route."
+            },
+            {
+              "term": "Imperial heroism",
+              "definition": "A patriotic portrayal of courage and sacrifice in service of a powerful state's overseas ambitions."
+            },
+            {
+              "term": "in Pursuit of Venus",
+              "definition": "A large-scale, scrolling digital video installation that reimagines European encounters with Indigenous Pacific communities through staged performances."
+            },
+            {
+              "term": "Lisa Reihana",
+              "definition": "The Māori artist from New Zealand whose moving-image work revisits colonial encounters in Oceania from Indigenous perspectives."
+            },
+            {
+              "term": "Māori",
+              "definition": "The Indigenous people of New Zealand whose customary arts, performances, and ancestral traditions inform a featured video installation."
+            },
+            {
+              "term": "Mana",
+              "definition": "A sacred or spiritual power understood in Māori culture to be present in people, objects, and artistic creations."
+            },
+            {
+              "term": "Panorama",
+              "definition": "A wide, continuous pictorial spectacle designed to immerse spectators in an expansive or seemingly moving scene."
+            },
+            {
+              "term": "Video installation",
+              "definition": "An artwork displayed in a physical space using projected or screen-based moving images, often combined with sound."
+            },
+            {
+              "term": "Les Sauvages de la Mer Pacifique",
+              "definition": "An early nineteenth-century French panoramic wallpaper portraying an idealized view of Pacific peoples and landscapes."
+            },
+            {
+              "term": "Intangible cultural heritage",
+              "definition": "Practices and knowledge passed across generations, including oral traditions, rituals, performing arts, and customary skills."
+            },
+            {
+              "term": "Taonga",
+              "definition": "A Māori term for treasured possessions that can encompass material objects as well as valued cultural practices."
+            },
+            {
+              "term": "Cultural encounter",
+              "definition": "An interaction between peoples from different traditions that can bring exchange, misunderstanding, conflict, or lasting change."
+            }
+          ]
+        },
+        {
+          "id": "1.2",
+          "cards": [
+            {
+              "term": "Young Woman Reading",
+              "definition": "An 1880 painting depicting a fashionably dressed, educated Muslim woman studying a sacred text in a carefully rendered Ottoman interior."
+            },
+            {
+              "term": "Osman Hamdi Bey",
+              "definition": "An Ottoman painter, archaeologist, and museum director who employed European pictorial techniques to represent complex contemporary Turkish life."
+            },
+            {
+              "term": "Orientalism",
+              "definition": "A European tradition of representing North Africa and the Middle East through imagined, often exoticized scenes shaped by Western expectations."
+            },
+            {
+              "term": "Ottoman Empire",
+              "definition": "The historical state centered on present-day Turkey whose cultural traditions and institutions shaped the career of the featured Turkish painter."
+            },
+            {
+              "term": "Paris Salon",
+              "definition": "A major French exhibition venue at which nineteenth-century painters presented works to public audiences and critics."
+            },
+            {
+              "term": "Self-Portrait on the Borderline between Mexico and the United States",
+              "definition": "A 1932 painting placing its creator between a landscape of Mexican history and nature and one of American machines and industry."
+            },
+            {
+              "term": "Frida Kahlo",
+              "definition": "The Mexican painter renowned for intimate symbolic portrayals of personal identity, bodily experience, and national heritage."
+            },
+            {
+              "term": "Mestizaje",
+              "definition": "The experience or concept of mixed ancestry, especially the blending of Indigenous and European heritage in Latin American identity."
+            },
+            {
+              "term": "Indigenismo",
+              "definition": "A cultural and political emphasis on Indigenous peoples and traditions within the formation of modern Mexican national identity."
+            },
+            {
+              "term": "Mexican muralism",
+              "definition": "A twentieth-century movement producing large public wall paintings that emphasized social themes and the nation's Indigenous heritage."
+            },
+            {
+              "term": "Retablo",
+              "definition": "A small devotional image or altarpiece, often made on inexpensive metal for personal or household religious use in Mexican traditions."
+            },
+            {
+              "term": "Pan-American identity",
+              "definition": "A sense of cultural or historical connection extending across the peoples and nations of the Americas."
+            },
+            {
+              "term": "Diaspora",
+              "definition": "A population dispersed from a shared homeland whose members may retain cultural memories and connections across countries."
+            },
+            {
+              "term": "Between the Two My Heart is Balanced",
+              "definition": "A 1991 painting of two Black women traveling in a boat and throwing away maps, reflecting on displacement and freedom to define one's own journey."
+            },
+            {
+              "term": "Lubaina Himid",
+              "definition": "A British artist born in Zanzibar whose paintings and installations explore African diasporic histories and overlooked Black experiences."
+            },
+            {
+              "term": "Black British Art Movement",
+              "definition": "A late twentieth-century movement seeking greater visibility for artists of African and Caribbean heritage and challenging exclusions in British art history."
+            },
+            {
+              "term": "The Slave Ship",
+              "definition": "An 1840 British Romantic painting confronting the brutality of the transatlantic trade in enslaved Africans."
+            },
+            {
+              "term": "Windrush era",
+              "definition": "The period of substantial post-1948 Caribbean migration to Britain associated with the arrival of a named passenger ship."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

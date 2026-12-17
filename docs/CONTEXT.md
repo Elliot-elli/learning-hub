@@ -141,17 +141,17 @@
       是同一件事读两遍，不可能互相矛盾。
       - 推导在 `tools/build.py` 的 `course_section_count()`；
         构建时会**拒绝说不出几个 course section 的行标题**。
-      - 🔴 **行标题的区间可以从任意数字起**（2026-12-17 改）：
-        一个学科可以有多行，每行说它带的是课程里的哪一段 ——
-        Literature 的 `Sections 1-3` + `Section 4`、
-        Fine Arts 的 `Sections 1-3` + `Sections 4-5` 都是这种。
-        旧规则「区间必须从 1 起」是为「一个成品装 Sections 1-3」那种
-        单一入口定的，多行并存后它会误伤第二行。
-      - 🔴 **改由学科级约束接管**：一个学科的所有行合起来必须
-        **把 course section 1..N 覆盖齐、且不重不漏**
-        （`build.py` 的 `subject_sections()`）。
+      - 🔴 **每行只带一个 course section**（2026-12-17 验收改）：
+        课程里的 Section 4 与 Section 5 是**两个独立的 Section**，
+        各自有自己的名字（`Global Currents` / `Journeys of Hope`），
+        因此各占一行、各有一个牌组、各有一个存档键。
+        合并成一行 `Sections 4-5` 等于让一行代表两段没人称作一段的课 ——
+        **验收不通过，已拆开**。
+      - 🔴 **改由学科级约束接管**（2026-12-17 加）：
+        一个学科的所有行合起来必须**把 course section 1..N 覆盖齐、
+        且不重不漏**（`build.py` 的 `subject_sections()`）。
         漏一节（`Sections 1-3` + `Section 5`）或两行抢一节
-        （`Sections 1-3` + `Sections 3-5`）都会让构建拒绝 ——
+        （`Sections 1-3` + `Section 4` + `Section 4`）都会让构建拒绝 ——
         重复计数会让站内显示的 section 数比真实的少或多。
       - 站点层用 `assets/js/site.js` 的 `courseSections(subject)` 求和。
       - 判据：`tools/verify_content.py`（行标题与产物里的数字一致 +
@@ -178,13 +178,20 @@
       不是词条的一部分 —— 站内 606 个词条无一带方括号，
       让学生在卡面上撞见一个看不懂的括号没有意义。
       实测 67 条里动了 5 条，其余 62 条一字未动。
-    - **一份词库可以覆盖多个 course section**：源文件里用标题行分隔
-      （`Section 4 Global Currents` / `Section 5 Journeys of Hope`），
-      导入器读这些标题、记进模块的 `courseSections`，
-      并拒绝把一个 course section 切到两章里 ——
-      一章是一段学习，course section 是课程自己的划分。
-      🔴 **标题行不能与续行混淆**：判据是「上一张卡的释义已完句」
-      且「section 号递增」，两个条件缺一不可。
+    - 🔴 **一份词库只带一个 course section**（2026-12-17 验收改）：
+      课程里的 Section 4 与 Section 5 是**两个独立的 Section**，
+      各自有自己的名字（`Global Currents` / `Journeys of Hope`），
+      因此各带一份源文件、各成一个牌组、各有各的存档键。
+      源文件里用标题行声明它带的是哪一节
+      （`Section 4 Global Currents`），导入器读这个标题、
+      记进模块的 `courseSections`。
+      → **导入器拒绝一份说了两节的词库**，要求拆成两个文件分别导入：
+        合并成一个牌组等于让一行代表两段没人称作一段的课
+        （首版这么做过，验收不通过）。
+      - 🔴 **标题行不能与续行混淆**：判据是「上一张卡的释义已完句」
+        且「section 号递增」，两个条件缺一不可。
+      - 章切分不得跨 course section（一份源文件只有一节，
+        这条在拆分后自然成立，但判据留着）。
     - **章节切分是决定，写进登记**：txt 没有章节结构，
       切分由 `--chapter-sizes` 指定，并记在 `docs/baseline/txt-sources.json`，
       校验脚本据此复核。**章节数是存档契约的一部分**（引擎按
@@ -246,7 +253,8 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
 | AP Social Science | `fx_fc_v1:ap-social-science-section3` | 77 | 3 | CNAP 成品 |
 | AP Social Science | `fx_fc_v1:ap-social-science-section4` | 67 | 4 | **txt 词库**（2026-12-15） |
 | AP Fine Arts | `fx_fc_v1:ap-fine-arts-sections1-3` | 71 | 3 | CNAP 成品（Sections 1-3 合体） |
-| AP Fine Arts | `fx_fc_v1:ap-fine-arts-sections4-5` | 93 | 5 | **txt 词库**（2026-12-17） |
+| AP Fine Arts | `fx_fc_v1:ap-fine-arts-section4` | 37 | 2 | **txt 词库**（2026-12-17） |
+| AP Fine Arts | `fx_fc_v1:ap-fine-arts-section5` | 56 | 3 | **txt 词库**（2026-12-17） |
 | AP Literature | `fx_fc_v1:ap-literature-sections1-3` | 61 | 3 | CNAP 成品（Sections 1-3 合体） |
 | AP Literature | `fx_fc_v1:ap-literature-section4` | 16 | 2 | **txt 词库**（2026-12-16） |
 | AD Art History | `fx_fc_v1:ad-art-history-section1` | 5 | 1 | 早期产物（与 CNAD 归档那份不是同一份） |
@@ -257,11 +265,15 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
   成品是一份文件装三个 course section，txt 词库没有这个结构 ——
   **两种来源不合并，各存各的存档键**。合并就得改 storeKey，
   已用过的学生会进度失联（§2 第 15 条）。
-- ⚠️ **Fine Arts 现在也是两行、两副牌组**（2026-12-17）：
-  `Sections 1-3`（CNAP 成品）与 `Sections 4-5`（txt 词库，93 卡 / 5 章）。
-  站内现在有两个学科带多行，行标题的区间因此**不再从 1 起**
-  （`Sections 4-5` 是第二个入口），由学科级「不重不漏」约束接管（§2 第 16 条）。
-  Courses 卡上的 Fine Arts 仍显示正确的 **5 个 course section**（3+2），
+- ⚠️ **Fine Arts 现在有三行、三副牌组**（2026-12-17）：
+  `Sections 1-3`（CNAP 成品，合体一行）、
+  `Section 4 (Global Currents)`（txt 词库，37 卡 / 2 章）、
+  `Section 5 (Journeys of Hope)`（txt 词库，56 卡 / 3 章）。
+  🔴 **Section 4 与 Section 5 是两个独立的 Section，各占一行** ——
+  首版把它们合成了 `Sections 4-5` 一行 93 卡，**验收不通过，已拆开**。
+  拆分只动这两个新牌组，成品 `ap-fine-arts-sections1-3` 一个字没动。
+  三个存档键各不相同，学生各科各记各的进度。
+  Courses 卡上的 Fine Arts 显示 **5 个 course section**（3+1+1），
   因为站点层是现算的，从没写死过数字。
 - 章节编号**全局按牌组顺序** `chapter1`、`chapter2`……，**不是** `2.1` / `2.2`。
 - 三个 storeKey 与 v2 逐字符相同 → v2 时期学生的复习进度直接可用。
@@ -376,7 +388,7 @@ node tools/verify_v26_modules.js           # V2.6 Fine Arts / Literature 接入�
 node tools/verify_v27_modules.js           # V2.7 Social Science Section 4（txt 接入）专项（19 项）
 node tools/verify_v28_modules.js           # V2.8 Science Section 3（txt 接入）专项（19 项）
 node tools/verify_v29_modules.js           # V2.9 Literature Section 4（txt 接入）专项（26 项）
-node tools/verify_v30_modules.js           # V3.0 Fine Arts Sections 4-5（txt 接入）专项（29 项）
+node tools/verify_v30_modules.js           # V3.0 Fine Arts Sections 4/5（两个独立牌组）专项（46 项）
 "$PY" tools/verify_v23_negatives.py        # V2.3 反向验证（5 组缺陷注入必须被抓）
 "$PY" tools/verify_v24_negatives.py        # V2.4 反向验证（10 组缺陷注入必须被抓）
 "$PY" tools/verify_v25_negatives.py        # V2.5 反向验证（14 组缺陷注入必须被抓）
@@ -384,7 +396,7 @@ node tools/verify_v30_modules.js           # V3.0 Fine Arts Sections 4-5（txt �
 "$PY" tools/verify_v27_negatives.py        # V2.7 反向验证（10 组缺陷注入必须被抓）
 "$PY" tools/verify_v28_negatives.py        # V2.8 反向验证（10 组缺陷注入必须被抓）
 "$PY" tools/verify_v29_negatives.py        # V2.9 反向验证（14 组缺陷注入必须被抓）
-"$PY" tools/verify_v30_negatives.py        # V3.0 反向验证（16 组缺陷注入必须被抓）
+"$PY" tools/verify_v30_negatives.py        # V3.0 反向验证（23 组缺陷注入必须被抓）
 "$PY" tools/verify_txt_negatives.py        # txt 来源反向验证（6 组缺陷注入必须被抓）
 node tools/verify_file_mode.js             # file:// 双击打开（23 项）
 node tools/verify_card_overflow.js <module-id>  # 卡面溢出实测（桌面/平板/手机三档）
@@ -583,29 +595,44 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
       这是「排版检查」而不是「语义检查」，但恰好是这类错误的哨兵。
     → 反向验证跑失败后**先重建产物**（见第 29 条），再继续下一轮。
 
-31. **行标题的「区间必须从 1 起」是单入口时代的规则，多行并存后会误伤**
-    （V3.0 改）——
+31. **course section 一行一个，行标题的区间只能从 1 起**（V3.0 定，验收后收紧）——
     旧规则假定一个成品装 Sections 1-3、牌组章节 1..3 与之一一对应，
-    所以标题不能从 2 起数。站内出现第二个带多行的学科后
-    （Fine Arts 的 `Sections 1-3` + `Sections 4-5`），
-    这条规则会把第二个入口判成「说不出几个 section」。
-    → 不是删掉了事：约束**升级**为学科级 ——
-      一个学科的所有行合起来必须把 course section 1..N 覆盖齐、不重不漏
-      （`build.py` 的 `subject_sections()`）。
+    所以标题不能从 2 起数。曾一度放宽成「区间可从任意数字起」，
+    为的是容下 `Sections 4-5` 那一行 —— 但那一行本身是错的：
+    Section 4 与 Section 5 是两个独立的 Section，各有自己的名字。
+    → **区间规则回到「必须从 1 起」**，
+      学科级约束保留并扩到三行：一个学科的所有行合起来必须把
+      course section 1..N 覆盖齐、不重不漏（`build.py` 的 `subject_sections()`）。
     → 旧规则挡不住的场景现在挡住了：
-      漏一节（`Sections 1-3` + `Section 5`）与两行抢一节
-      （`Sections 1-3` + `Sections 3-5`）都会让构建拒绝 ——
+      漏一节（`Sections 1-3` + `Section 4` + `Section 6`）与两行抢一节
+      （`Sections 1-3` + `Sections 3-4` + `Section 5`）都会让构建拒绝 ——
       重复计数会让站内显示的 section 数与真实的不符。
-    → `verify_build_titles.py` 两层各一组用例：标题级 23 条 + 学科级 9 条。
+    → `verify_build_titles.py` 两层各一组用例：标题级 + 学科级各一组。
 
 32. **牌组自称的 course section 与行标题是两处独立记录，必须互相核对**
     （V3.0 加）——
     txt 牌组的模块带 `courseSections`（从源文件标题行读出），
     行标题说的是同一件事。两者若不核对，改一处不改正处，
-    站内会显示「2 个 course section」而牌组实际装的是别的。
+    站内会显示的 section 数与牌组实际装的就不一样。
     → 构建阶段核对：模块的 `courseSections` 必须等于行标题区间的展开。
-    → 反向验证注入「行标题改成 `Section 4`（说 1 个）」，
+    → 反向验证注入「Section 4 的行标题改成 `Section 5`（说另一节）」，
       构建当场拒绝（`holds course sections`）。
+
+32b. **一份词库说了两节就是两份词库，导入器当场拒绝**（V3.0 验收补）——
+    首版把 Section 4 与 Section 5 合成一个牌组 `Sections 4-5`（93 卡 / 5 章），
+    **验收不通过**：两者是课程里的两个独立 Section，各有自己的名字，
+    合并等于让一行代表两段没人称作一段的课。
+    → 源文件按标题行拆成两份（`ap-fine-arts-section4.txt` 37 卡 /
+      `ap-fine-arts-section5.txt` 56 卡），**两份拼起来与原文逐字节一致**；
+    → 导入器加一条拒绝：源文件说了两节就要求拆开再导（`import_txt.py`），
+      这样这次合并没法再犯；
+    → 学科级「不重不漏」约束扩到三行：
+      `Sections 1-3` + `Section 4` + `Section 5` 覆盖 1..5；
+    → 反向验证专门注入「把两节合并回一行」，构建当场拒绝
+      （`does not say how many course sections`）——
+      验收意见成了判据，不只是这次的一次性修改。
+    → 区间规则随之**收紧**回「必须从 1 起」：
+      首版为了让 `Sections 4-5` 成立而放宽过，现已不需要。
 
 33. **词条尾部的方括号标记不是词条的一部分**（V3.0 加进清理项）——
     源文件里 `in Pursuit of Venus [infected]` 带了作者留的批注。
@@ -613,6 +640,27 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
     → 清洗规则加第 4 项：词条尾部方括号标记去掉，词条本身不动。
     → 源文件**逐字保留**（`docs/sources/` 里那行仍带标记），
       清洗只发生在站内模块这一侧。
+
+34. **改了行标题却没重建产物，下一个脚本的基线就是错的**（V3.0 验收补）——
+    `verify_build_titles.py` 拿真 `ap.json` 做注入：改行标题 → 构建 → 还原。
+    还原的只是**源文件**，产物留在了最后一次注入的变体上。
+    接着跑的反向验证把当前产物当基线 → 比对时必然不等 → 报「树不干净」，
+    而真正的错在**上一个脚本**。
+    → 收尾时**重建一次产物**再比对（`verify_build_titles.py` 现在这么做）。
+    同一类错见第 29 条（反向验证污染产物）—— **凡是会重建的脚本，
+      收尾都必须重建**。
+    → 教训：报「树不干净」先问**是谁留下的**，
+      用 `git stash` / 手动重建确认，别直接改判定。
+
+35. **CNAP 归档目录被重组后，按相对路径找就找不到成品**（V3.0 验收补）——
+    归档从 `产品侧/学术备战支持/闪卡html/` 挪进
+    `学术备战学习游戏包/闪卡/闪卡html （初级站）/初级站/`，
+    里面的目录也改名（`AP_Flashcards/` → `CNAP_Flashcards html/`）。
+    `cnap-sources.json` 里记的是相对路径 → 七个成品全部「不在归档里」。
+    → **登记改成按成品文件名定位**：先试登记里的路径，
+      找不到就按文件名在归档里找；归档里 17 个 html 文件名**全不重名**，
+      找到多个则报错而不是随便挑一个。
+    → 归档是用户的地盘，会挪会改；**判据不能钉死在路径上**。
 
 ---
 

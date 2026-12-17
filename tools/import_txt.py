@@ -27,14 +27,20 @@ file arrives with line breaks and punctuation that a card cannot carry:
 Those four are the whole of the cleanup. No word is added, removed or
 rephrased, and the source file stays exactly as it was delivered.
 
-A list that covers more than one course section says so: a heading
-line such as "Section 4 Global Currents" names the course section the
-cards below it belong to. The importer reads those headings, writes the
-sections the deck holds into the module, and refuses a chapter cut
-that would split one course section across two chapters -- a chapter
-is one stretch of study, and the course sections are the course's own.
+A list that names a course section says which one it is: a heading line
+such as "Section 4 Global Currents" names the course section the cards
+below it belong to. The importer reads that heading and writes the
+section the deck holds into the module.
 
-The cut into chapters is given on the command line. A text list carries
+A list names one course section, and a deck holds one course section.
+A list with two headings is two lists that arrived in one delivery, so
+the importer refuses it and asks for them separately: a course section
+is a unit of study on its own, with its own title on the subject page
+and its own place in the learner's archive. Merging two of them into
+one deck gives the learner a row that stands for a stretch of the
+course that no one named as one stretch.
+
+A cut into chapters is given on the command line. A text list carries
 no chapter structure, so the split is a decision and it is written into
 the source record (docs/baseline/txt-sources.json) where the checker
 can read it back. The cut is part of the contract with the learner's
@@ -346,6 +352,17 @@ def main():
     source_path = os.path.abspath(args.source)
     cards, sections = cards_from_source(read(source_path))
     check_cards(cards, args.game_id)
+
+    # A list that names two course sections is two lists that arrived
+    # in one delivery. A course section is a unit of study on its own,
+    # so each one gets its own deck and its own place in the archive.
+    if len(sections) > 1:
+        raise SystemExit(
+            '[FAIL] 这份词库说了 %d 个 course section（%s），一节一个牌组，'
+            '请拆成 %d 个文件再分别导入'
+            % (len(sections),
+               '、'.join('Section %d' % s['number'] for s in sections),
+               len(sections)))
 
     levels = split_chapters(cards, sizes)
     held = [section['number'] for section in sections]

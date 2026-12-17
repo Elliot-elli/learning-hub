@@ -81,10 +81,11 @@ REVIEW_CSS = '<link rel="stylesheet" href="assets/css/review.css">'
 # fact read twice, and they cannot drift apart.
 #
 # A title names a range of course sections: "Section 4" names one of
-# them, "Sections 4-5" names two. The range may start anywhere -- a
-# subject can hold several products side by side, and each row says
-# which part of the course it carries. Whether the rows of one subject
-# add up is a separate question, answered in subject_sections() below.
+# them, "Sections 1-3" names three. A range has to start at the first
+# one: a course section is a unit of study on its own, so a row covers
+# either one of them or the run of them a finished product carries.
+# What the rows of one subject add up to is a separate question,
+# answered in subject_sections() below.
 SECTION_TITLE = re.compile(
     r'^\s*Sections?\s+(\d+)\s*(?:[-‐‑‒–—―]|\s+to\s+)?\s*(\d+)?'
     r'(?:\s*\(([^()]*)\))?\s*$',
@@ -110,7 +111,7 @@ def load_json(path):
 def course_section_span(title):
     """The course sections a row's title names, as (first, last).
 
-    "Section 4" names one of them; "Sections 4-5" names two.
+    "Section 4" names one of them; "Sections 1-3" names three.
 
     None means the title does not say, and the caller refuses to
     build: a row that does not say how many course sections it covers
@@ -127,6 +128,12 @@ def course_section_span(title):
     first = int(m.group(1))
     last = int(m.group(2)) if m.group(2) else first
     if last < first:
+        return None
+    # A range has to start at the first one. The sections a row covers
+    # are the ones a finished product carries, and those run from the
+    # start of the course; a row that counts from somewhere in the
+    # middle is standing for a stretch nobody named as one stretch.
+    if m.group(2) and first != 1:
         return None
     return first, last
 

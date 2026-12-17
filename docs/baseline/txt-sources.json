@@ -24,11 +24,16 @@
       9
     ]
   },
-  "ap-fine-arts-sections4-5": {
-    "source": "docs/sources/ap-fine-arts-sections4-5.txt",
+  "ap-fine-arts-section4": {
+    "source": "docs/sources/ap-fine-arts-section4.txt",
     "chapterSizes": [
       19,
-      18,
+      18
+    ]
+  },
+  "ap-fine-arts-section5": {
+    "source": "docs/sources/ap-fine-arts-section5.txt",
+    "chapterSizes": [
       21,
       17,
       18

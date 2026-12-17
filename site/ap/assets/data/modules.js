@@ -2411,20 +2411,19 @@ window.AP_MODULES = {
       }
     ]
   },
-  "ap-fine-arts-sections4-5": {
-    "id": "ap-fine-arts-sections4-5",
+  "ap-fine-arts-section4": {
+    "id": "ap-fine-arts-section4",
     "type": "flashcards",
     "title": "AP Fine Arts",
-    "subjectLine": "AP Fine Arts Sections 4-5",
-    "storeKey": "fx_fc_v1:ap-fine-arts-sections4-5",
+    "subjectLine": "AP Fine Arts Section 4 (Global Currents)",
+    "storeKey": "fx_fc_v1:ap-fine-arts-section4",
     "courseSections": [
-      4,
-      5
+      4
     ],
     "sections": [
       {
         "num": 1,
-        "label": "Sections 4-5",
+        "label": "Section 4",
         "levels": [
           {
             "id": "1.1",
@@ -2583,9 +2582,27 @@ window.AP_MODULES = {
                 "definition": "The period of substantial post-1948 Caribbean migration to Britain associated with the arrival of a named passenger ship."
               }
             ]
-          },
+          }
+        ]
+      }
+    ]
+  },
+  "ap-fine-arts-section5": {
+    "id": "ap-fine-arts-section5",
+    "type": "flashcards",
+    "title": "AP Fine Arts",
+    "subjectLine": "AP Fine Arts Section 5 (Journeys of Hope)",
+    "storeKey": "fx_fc_v1:ap-fine-arts-section5",
+    "courseSections": [
+      5
+    ],
+    "sections": [
+      {
+        "num": 1,
+        "label": "Section 5",
+        "levels": [
           {
-            "id": "1.3",
+            "id": "1.1",
             "cards": [
               {
                 "term": "Hebrides Overture",
@@ -2674,7 +2691,7 @@ window.AP_MODULES = {
             ]
           },
           {
-            "id": "1.4",
+            "id": "1.2",
             "cards": [
               {
                 "term": "Born to Be Wild",
@@ -2747,7 +2764,7 @@ window.AP_MODULES = {
             ]
           },
           {
-            "id": "1.5",
+            "id": "1.3",
             "cards": [
               {
                 "term": "Titanic the musical",

@@ -1,13 +1,13 @@
-/* Check a deployed site over the network: the Fine Arts Sections 4-5
- * deck is there and it is the one the list was cut into.
+/* Check a deployed site over the network: the two Fine Arts decks are
+ * there, each one its own course section.
  *
  *   node tools/verify_deployed_v30.js <base-url>
  *
  * The general deployed checks prove the site behaves. This one proves
- * the new deck is actually being served: the row is on the subject
- * page, it opens the right deck, the deck holds the cards the list
- * has, the archive key is its own, and the product deck beside it has
- * not moved.
+ * the new decks are actually being served: the rows are on the subject
+ * page, each opens the right deck, each deck holds the cards its own
+ * section has, each archive key is its own, and the product deck
+ * beside them has not moved.
  */
 const { chromium } = require('playwright-core');
 const CHROME = 'C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe';
@@ -19,15 +19,29 @@ if (!base) {
 }
 const root = base.replace(/\/+$/, '');
 
-const NEW = {
-  sectionId: 'fine-arts-sections4-5',
-  module: 'ap-fine-arts-sections4-5',
-  title: 'Sections 4-5',
-  storeKey: 'fx_fc_v1:ap-fine-arts-sections4-5',
-  cards: 93,
-  chapters: 5,
-  perChapter: [19, 18, 21, 17, 18]
-};
+/* The two decks the list delivered, one per course section. */
+const NEW = [
+  {
+    name: 'Section 4',
+    sectionId: 'fine-arts-section4',
+    module: 'ap-fine-arts-section4',
+    title: 'Section 4 (Global Currents)',
+    storeKey: 'fx_fc_v1:ap-fine-arts-section4',
+    cards: 37,
+    chapters: 2,
+    perChapter: [19, 18]
+  },
+  {
+    name: 'Section 5',
+    sectionId: 'fine-arts-section5',
+    module: 'ap-fine-arts-section5',
+    title: 'Section 5 (Journeys of Hope)',
+    storeKey: 'fx_fc_v1:ap-fine-arts-section5',
+    cards: 56,
+    chapters: 3,
+    perChapter: [21, 17, 18]
+  }
+];
 
 /* The product that was already on the site. Its numbers are part of
    the contract with the learner's archive. */
@@ -56,7 +70,7 @@ const check = (n, ok, d) => {
 
   console.log('\n=== ' + root + ' ===');
 
-  /* ---- the subject page carries both rows ---- */
+  /* ---- the subject page carries all three rows ---- */
   await page.goto(root + '/subject.html?subject=fine-arts', { waitUntil: 'load' });
   await page.waitForSelector('.section-row', { timeout: 20000 });
 
@@ -70,20 +84,32 @@ const check = (n, ok, d) => {
   const byId = {};
   listed.forEach((row) => { byId[row.id] = row; });
 
-  check('the subject page lists Sections 4-5', !!byId[NEW.sectionId],
-    listed.map((row) => row.id).join(','));
-  check('Sections 4-5 shows its own title',
-    byId[NEW.sectionId] && byId[NEW.sectionId].title === NEW.title,
-    (byId[NEW.sectionId] || {}).title);
-  check('Sections 4-5 shows the card and chapter count',
-    byId[NEW.sectionId] &&
-    byId[NEW.sectionId].meta.indexOf(NEW.cards + ' cards') >= 0 &&
-    byId[NEW.sectionId].meta.indexOf(NEW.chapters + ' chapters') >= 0,
-    (byId[NEW.sectionId] || {}).meta);
-  check('Sections 4-5 opens its own deck',
-    byId[NEW.sectionId] &&
-    byId[NEW.sectionId].href === 'flashcards.html?m=' + NEW.module,
-    (byId[NEW.sectionId] || {}).href);
+  NEW.forEach((deck) => {
+    check('the subject page lists ' + deck.name,
+      !!byId[deck.sectionId],
+      listed.map((row) => row.id).join(','));
+    check(deck.name + ' shows its own title',
+      byId[deck.sectionId] && byId[deck.sectionId].title === deck.title,
+      (byId[deck.sectionId] || {}).title);
+    check(deck.name + ' shows the card and chapter count',
+      byId[deck.sectionId] &&
+      byId[deck.sectionId].meta.indexOf(deck.cards + ' cards') >= 0 &&
+      byId[deck.sectionId].meta.indexOf(deck.chapters + ' chapters') >= 0,
+      (byId[deck.sectionId] || {}).meta);
+    check(deck.name + ' opens its own deck',
+      byId[deck.sectionId] &&
+      byId[deck.sectionId].href === 'flashcards.html?m=' + deck.module,
+      (byId[deck.sectionId] || {}).href);
+  });
+
+  check('the two rows have different titles',
+    byId[NEW[0].sectionId] && byId[NEW[1].sectionId] &&
+    byId[NEW[0].sectionId].title !== byId[NEW[1].sectionId].title,
+    (byId[NEW[0].sectionId] || {}).title + ' / ' + (byId[NEW[1].sectionId] || {}).title);
+  check('the two rows open two different decks',
+    byId[NEW[0].sectionId] && byId[NEW[1].sectionId] &&
+    byId[NEW[0].sectionId].href !== byId[NEW[1].sectionId].href,
+    byId[NEW[0].sectionId].href + ' vs ' + byId[NEW[1].sectionId].href);
 
   /* ---- the product row is still there, with its own title ---- */
   check('the product row is still there', !!byId[PRODUCT.sectionId],
@@ -92,59 +118,63 @@ const check = (n, ok, d) => {
     byId[PRODUCT.sectionId] && byId[PRODUCT.sectionId].title === PRODUCT.rowTitle,
     (byId[PRODUCT.sectionId] || {}).title);
 
-  /* ---- the deck is served with the cards the list has ---- */
-  await page.goto(root + '/flashcards.html?m=' + NEW.module, { waitUntil: 'load' });
-  await page.waitForSelector('#startBtn', { timeout: 20000 });
+  /* ---- each deck is served with the cards its own section has ---- */
+  for (let i = 0; i < NEW.length; i++) {
+    const deck = NEW[i];
 
-  const deck = await page.evaluate((moduleId) => {
-    var mod = (window.AP_MODULES || {})[moduleId];
-    if (!mod) return null;
-    var chapterSizes = [];
-    var cards = [];
-    mod.sections.forEach(function (section) {
-      section.levels.forEach(function (level) {
-        chapterSizes.push(level.cards.length);
-        level.cards.forEach(function (card) { cards.push(card); });
+    await page.goto(root + '/flashcards.html?m=' + deck.module, { waitUntil: 'load' });
+    await page.waitForSelector('#startBtn', { timeout: 20000 });
+
+    const loaded = await page.evaluate((moduleId) => {
+      var mod = (window.AP_MODULES || {})[moduleId];
+      if (!mod) return null;
+      var chapterSizes = [];
+      var cards = [];
+      mod.sections.forEach(function (section) {
+        section.levels.forEach(function (level) {
+          chapterSizes.push(level.cards.length);
+          level.cards.forEach(function (card) { cards.push(card); });
+        });
       });
-    });
-    return {
-      storeKey: mod.storeKey,
-      subjectLine: mod.subjectLine || '',
-      courseSections: mod.courseSections || null,
-      chapterSizes: chapterSizes,
-      cards: cards
-    };
-  }, NEW.module);
+      return {
+        storeKey: mod.storeKey,
+        subjectLine: mod.subjectLine || '',
+        courseSections: mod.courseSections || null,
+        chapterSizes: chapterSizes,
+        cards: cards
+      };
+    }, deck.module);
 
-  check('the Sections 4-5 deck is served', deck !== null, 'not in the site data');
-  if (deck) {
-    check('the Sections 4-5 deck keeps its own archive key',
-      deck.storeKey === NEW.storeKey, deck.storeKey + ' vs ' + NEW.storeKey);
-    check('the Sections 4-5 deck holds the cards the list has',
-      deck.cards.length === NEW.cards,
-      deck.cards.length + ' vs ' + NEW.cards);
-    check('the Sections 4-5 deck is cut into the recorded chapters',
-      deck.chapterSizes.length === NEW.chapters &&
-      deck.chapterSizes.reduce(function (a, b) { return a + b; }, 0) === NEW.cards,
-      JSON.stringify(deck.chapterSizes));
+    check('the ' + deck.name + ' deck is served', loaded !== null, 'not in the site data');
+    if (!loaded) continue;
+
+    check('the ' + deck.name + ' deck keeps its own archive key',
+      loaded.storeKey === deck.storeKey, loaded.storeKey + ' vs ' + deck.storeKey);
+    check('the ' + deck.name + ' deck holds the cards its section has',
+      loaded.cards.length === deck.cards,
+      loaded.cards.length + ' vs ' + deck.cards);
+    check('the ' + deck.name + ' deck is cut into the recorded chapters',
+      loaded.chapterSizes.length === deck.chapters &&
+      loaded.chapterSizes.reduce(function (a, b) { return a + b; }, 0) === deck.cards,
+      JSON.stringify(loaded.chapterSizes));
     check('the cards sit in the chapters the record says',
-      JSON.stringify(deck.chapterSizes) === JSON.stringify(NEW.perChapter),
-      deck.chapterSizes.join(',') + ' vs ' + NEW.perChapter.join(','));
-    check('the deck says which course sections it holds',
-      JSON.stringify(deck.courseSections) === '[4,5]',
-      JSON.stringify(deck.courseSections));
-    check('the Sections 4-5 deck is named without a prefix',
-      deck.subjectLine.indexOf('CNAP') === -1, deck.subjectLine);
-  }
+      JSON.stringify(loaded.chapterSizes) === JSON.stringify(deck.perChapter),
+      loaded.chapterSizes.join(',') + ' vs ' + deck.perChapter.join(','));
+    check('the ' + deck.name + ' deck says which course section it holds',
+      JSON.stringify(loaded.courseSections) === JSON.stringify([deck.name === 'Section 4' ? 4 : 5]),
+      JSON.stringify(loaded.courseSections));
+    check('the ' + deck.name + ' deck is named without a prefix',
+      loaded.subjectLine.indexOf('CNAP') === -1, loaded.subjectLine);
 
-  /* ---- the chapter list opens with the recorded counts ---- */
-  await page.click('#startBtn');
-  await page.waitForSelector('.level-btn', { timeout: 20000 });
-  const counts = await page.locator('.level-btn .level-count').allTextContents();
-  check('the chapter list shows the recorded card counts',
-    counts.length === NEW.chapters &&
-    counts.join(',') === deck.chapterSizes.map(function (n) { return n + ' cards'; }).join(','),
-    counts.join(','));
+    /* ---- the chapter list opens with the recorded counts ---- */
+    await page.click('#startBtn');
+    await page.waitForSelector('.level-btn', { timeout: 20000 });
+    const counts = await page.locator('.level-btn .level-count').allTextContents();
+    check('the ' + deck.name + ' chapter list shows the recorded card counts',
+      counts.length === deck.chapters &&
+      counts.join(',') === loaded.chapterSizes.map(function (n) { return n + ' cards'; }).join(','),
+      counts.join(','));
+  }
 
   /* ---- the product deck has not moved ---- */
   await page.goto(root + '/flashcards.html?m=' + PRODUCT.module, { waitUntil: 'load' });
@@ -181,9 +211,9 @@ const check = (n, ok, d) => {
       node.querySelectorAll('.card-meta span'),
       (s) => s.textContent.trim());
   });
-  /* Two rows, but five course sections: the product's row covers three
-     and the new row covers two. The card counts course sections, not
-     rows. */
+  /* Three rows, but five course sections: the product's row covers
+     three and each new row covers one. The card counts course
+     sections, not rows. */
   check('the courses page counts the five course sections',
     card && card[0] === '5 sections', JSON.stringify(card));
   check('the courses page counts every card of the subject',
@@ -193,6 +223,6 @@ const check = (n, ok, d) => {
 
   await ctx.close();
   await browser.close();
-  console.log(bad ? '\n' + bad + ' FAILED' : '\nevery deployed Sections 4-5 check passes');
+  console.log(bad ? '\n' + bad + ' FAILED' : '\nevery deployed check passes');
   process.exit(bad ? 1 : 0);
 })();

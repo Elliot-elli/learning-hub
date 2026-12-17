@@ -66,11 +66,13 @@ CASES = [
     ('Section 4', 1),
     ('Sections 1-3', 3),
     ('Sections 1-2', 2),
-    # A range may start anywhere: a subject can hold a row that
-    # carries the second half of the course.
-    ('Sections 4-5', 2),
-    ('Sections 4 to 6', 3),
-    ('Sections 2-3', 2),
+    # A range has to start at the first one. A course section is a
+    # unit of study on its own, so a row covers either one of them or
+    # the run of them a finished product carries -- and those run from
+    # the start of the course.
+    ('Sections 4-5', None),
+    ('Sections 4 to 6', None),
+    ('Sections 2-3', None),
     ('All Sections', None),
     ('', None),
     ('Section', None),
@@ -99,14 +101,14 @@ CASES = [
 TILING = [
     (['Section 1'], (1, 1)),
     (['Sections 1-3'], (1, 3)),
-    (['Sections 1-3', 'Sections 4-5'], (1, 5)),
     (['Sections 1-3', 'Section 4'], (1, 4)),
+    (['Sections 1-3', 'Section 4', 'Section 5'], (1, 5)),
     (['Section 1', 'Section 2', 'Section 3'], (1, 3)),
     # A gap: section 2 belongs to nobody.
     (['Section 1', 'Section 3'], None),
-    (['Sections 1-2', 'Sections 4-5'], None),
-    # An overlap: two rows claim section 2.
-    (['Sections 1-3', 'Sections 3-5'], None),
+    (['Sections 1-3', 'Section 5'], None),
+    # An overlap: two rows claim section 3.
+    (['Sections 1-3', 'Section 3', 'Section 5'], None),
     (['Section 2', 'Section 2'], None),
 ]
 
@@ -214,12 +216,11 @@ def main():
         return render(copy)
 
     for values, should_fail in [
-        (['Sections 1-3'], False),
-        (['Sections 1-3', 'Sections 4-5'], False),
-        # A gap: section 4 belongs to nobody.
-        (['Sections 1-3', 'Section 5'], True),
-        # An overlap: two rows claim section 3.
-        (['Sections 1-3', 'Sections 3-5'], True),
+        (['Sections 1-3', 'Section 4', 'Section 5'], False),
+        # A gap: section 5 belongs to nobody.
+        (['Sections 1-3', 'Section 4', 'Section 6'], True),
+        # An overlap: two rows claim section 4.
+        (['Sections 1-3', 'Sections 3-4', 'Section 5'], True),
     ]:
         write(path, with_fine_arts_titles(values))
         crashed = False
@@ -248,12 +249,26 @@ def main():
         if not ok:
             failures.append(str(values))
 
-    # The file has to be back exactly as it was.
+    # The file has to be back exactly as it was, and so does the site
+    # that was built from it. The cases above rebuilt the site with a
+    # title that was not ours, and putting the source file back does
+    # not put the product back: the next round of checks would read a
+    # site nobody shipped. So the site is built again once the file is
+    # back, and the build is the proof it compiles.
     if read(path) != original:
         print('  FAIL  the site file did not come back unchanged')
         failures.append('site file not restored')
     else:
         print('  ok    the site file came back unchanged')
+
+    result = subprocess.run([PY, os.path.join(TOOLS, 'build.py')],
+                            cwd=ROOT, capture_output=True, text=True)
+    if result.returncode != 0:
+        print('  FAIL  the site does not build again')
+        print(result.stdout + result.stderr)
+        failures.append('the site does not build again')
+    else:
+        print('  ok    the site was built again from the restored file')
 
     if failures:
         print('\n%d title case(s) did not behave' % len(failures))

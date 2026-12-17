@@ -41,6 +41,7 @@ SOURCES = os.path.join(ROOT, 'docs', 'baseline', 'cnap-sources.json')
 SOURCE_CANDIDATES = [
     os.path.join(ROOT, '..', '闪卡html'),
     'C:/Users/EDY/Desktop/产品侧/学术备战支持/闪卡html',
+    'C:/Users/EDY/Desktop/产品侧/学术备战支持/学术备战学习游戏包/闪卡/闪卡html （初级站）/初级站',
     'D:/产品侧/学术备战支持/闪卡html',
 ]
 
@@ -90,6 +91,35 @@ def products_in(source_dir):
     return out
 
 
+def locate_product(source_dir, relative):
+    """The archive file a record points at, as a path.
+
+    The record says which product a module came from. It gives the
+    path the product had when the module was imported, and the archive
+    is not ours to arrange: folders get renamed and files get moved.
+    So the path is tried first, and when it no longer leads anywhere,
+    the product is looked for by its name. Every product in the
+    archive carries a distinct name, so one name leads to one file --
+    and more than one match is reported rather than picked from.
+    """
+    direct = os.path.join(source_dir, relative.replace('/', os.sep))
+    if os.path.exists(direct):
+        return direct
+
+    name = relative.rsplit('/', 1)[-1]
+    hits = []
+    for dirpath, _, filenames in os.walk(source_dir):
+        if name in filenames:
+            hits.append(os.path.join(dirpath, name))
+    if len(hits) == 1:
+        return hits[0]
+    if len(hits) > 1:
+        raise SystemExit(
+            '[FAIL] 归档里有 %d 个同名成品：%s\n  请在 cnap-sources.json 里写清是哪一份'
+            % (len(hits), name))
+    return None
+
+
 def module_cards(path):
     """The cards of a site module, in order."""
     import json
@@ -131,9 +161,9 @@ def main():
     used = set()
     for module_id in sorted(records):
         relative = records[module_id]
-        product_path = os.path.join(source_dir, relative.replace('/', os.sep))
+        product_path = locate_product(source_dir, relative)
         module_path = os.path.join(MODULES, module_id + '.json')
-        if not os.path.exists(product_path):
+        if product_path is None:
             problems.append('%s 的成品不在归档里：%s' % (module_id, relative))
             continue
         if not os.path.exists(module_path):

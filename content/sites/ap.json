@@ -65,9 +65,14 @@
           "module": "ap-fine-arts-sections1-3"
         },
         {
-          "id": "fine-arts-sections4-5",
-          "title": "Sections 4-5",
-          "module": "ap-fine-arts-sections4-5"
+          "id": "fine-arts-section4",
+          "title": "Section 4 (Global Currents)",
+          "module": "ap-fine-arts-section4"
+        },
+        {
+          "id": "fine-arts-section5",
+          "title": "Section 5 (Journeys of Hope)",
+          "module": "ap-fine-arts-section5"
         }
       ]
     },

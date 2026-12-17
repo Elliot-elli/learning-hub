@@ -21,13 +21,12 @@ to catch it:
     build     tools/build.py                a deck the site cannot load
 
 Two of the rules are new this round, and both are about how a subject's
-rows add up. A row title may now start anywhere -- the Sections 4-5 row
-covers the second half of the course -- so the number is read off the
-title rather than counted from the first one. What the build still
-refuses is a subject whose rows do not cover the course's sections
-between them: a gap leaves a section nobody covers, and an overlap
-makes two rows claim the same one, so the number the site shows would
-be bigger than the number of sections there are.
+rows add up. Every row names the course section it carries, so the
+number is read off the title rather than counted from the first one.
+What the build still refuses is a subject whose rows do not cover the
+course's sections between them: a gap leaves a section nobody covers,
+and an overlap makes two rows claim the same one, so the number the site
+shows would be bigger than the number of sections there are.
 """
 import hashlib
 import io
@@ -42,86 +41,125 @@ PY = sys.executable
 NODE = 'node'
 NODE_PATH = os.environ.get('NODE_PATH', 'C:/Users/EDY/.workbuddy/binaries/node/workspace/node_modules')
 
-MODULE = 'content/modules/ap-fine-arts-sections4-5.json'
+MODULE4 = 'content/modules/ap-fine-arts-section4.json'
+MODULE5 = 'content/modules/ap-fine-arts-section5.json'
 PRODUCT = 'content/modules/ap-fine-arts-sections1-3.json'
 SITES = 'content/sites/ap.json'
 SOURCES = 'docs/baseline/txt-sources.json'
 
 CASES = [
     {
-        'name': 'a definition of Sections 4-5 is edited by hand',
-        'file': MODULE,
+        'name': 'a definition of Section 4 is edited by hand',
+        'file': MODULE4,
         'edit': 'definition',
         'check': 'sources',
         'expect': '不是逐卡一致',
     },
     {
-        'name': 'the archive key of Sections 4-5 is changed',
-        'file': MODULE,
+        'name': 'the archive key of Section 4 is changed',
+        'file': MODULE4,
         'edit': 'store_key',
         'check': 'content',
         'expect': 'storeKey changed',
     },
     {
-        'name': 'Sections 4-5 is given one chapter less',
-        'file': MODULE,
+        'name': 'Section 4 is given one chapter less',
+        'file': MODULE4,
         'edit': 'merge_chapters',
         'check': 'content',
         'expect': 'chapter layout changed',
     },
     {
-        'name': 'a card of Sections 4-5 is left out',
-        'file': MODULE,
+        'name': 'a card of Section 4 is left out',
+        'file': MODULE4,
         'edit': 'drop_card',
         'check': 'sources',
         'expect': ['不是逐卡一致', '章节切分变了'],
     },
     {
-        'name': 'the recorded chapter sizes of Sections 4-5 are wrong',
+        'name': 'a definition of Section 5 is edited by hand',
+        'file': MODULE5,
+        'edit': 'definition',
+        'check': 'sources',
+        'expect': '不是逐卡一致',
+    },
+    {
+        'name': 'the archive key of Section 5 is changed',
+        'file': MODULE5,
+        'edit': 'store_key',
+        'check': 'content',
+        'expect': 'storeKey changed',
+    },
+    {
+        'name': 'Section 5 is given one chapter less',
+        'file': MODULE5,
+        'edit': 'merge_chapters',
+        'check': 'content',
+        'expect': 'chapter layout changed',
+    },
+    {
+        'name': 'a card of Section 5 is left out',
+        'file': MODULE5,
+        'edit': 'drop_card',
+        'check': 'sources',
+        'expect': ['不是逐卡一致', '章节切分变了'],
+    },
+    {
+        'name': 'the recorded chapter sizes of Section 4 are wrong',
         'file': SOURCES,
         'edit': 'wrong_sizes',
         'check': 'sources',
         'expect': '章节张数加起来',
     },
     {
-        'name': 'a definition of Sections 4-5 does not start with a capital',
-        'file': MODULE,
+        'name': 'a definition of Section 4 does not start with a capital',
+        'file': MODULE4,
         'edit': 'lowercase_definition',
         'check': 'browser',
         'expect': 'starts with a capital',
     },
     {
-        'name': 'a definition of Sections 4-5 ends with two full stops',
-        'file': MODULE,
+        'name': 'a definition of Section 5 ends with two full stops',
+        'file': MODULE5,
         'edit': 'double_stop',
         'check': 'browser',
         'expect': 'two full stops',
     },
     {
-        'name': 'the tag on a term of Sections 4-5 is put back',
-        'file': MODULE,
+        'name': 'the tag on a term of Section 4 is put back',
+        'file': MODULE4,
         'edit': 'restore_tag',
         'check': 'browser',
         'expect': 'tag in square brackets',
     },
     {
-        'name': 'the Sections 4-5 row is renamed',
+        'name': 'the Section 4 row is renamed',
         'file': SITES,
         'edit': 'rename_row',
         'check': 'browser',
         # The build refuses a row whose title does not say how many
         # course sections it holds, so it catches this one first.
-        'expect': ['Sections 4-5 shows its own title',
+        'expect': ['Section 4 shows its own title',
                    'does not say how many course sections'],
     },
     {
-        'name': 'the Sections 4-5 row claims one course section',
+        'name': 'the Section 5 row is renamed',
         'file': SITES,
-        'edit': 'one_section_title',
+        'edit': 'rename_row5',
         'check': 'browser',
-        # The title still says a number, so the build accepts it. The
-        # deck says it holds two sections, and the two have to agree.
-        'expect': ['the deck says which course sections it holds',
+        'expect': ['Section 5 shows its own title',
+                   'does not say how many course sections'],
+    },
+    {
+        'name': 'the Section 4 row names a section the deck does not hold',
+        'file': SITES,
+        'edit': 'wrong_section_title',
+        'check': 'browser',
+        # The title says one section and so does the deck, but they are
+        # not the same one. Both are readable, so the build cannot
+        # refuse either of them -- the two accounts of the same fact
+        # have to be held to each other.
+        'expect': ['the Section 4 deck says which course section it holds',
                    'holds course sections'],
     },
     {
@@ -129,38 +167,38 @@ CASES = [
         'file': SITES,
         'edit': 'gap_in_sections',
         'check': 'browser',
-        # Section 4 belongs to nobody now, so the rows do not cover
+        # Section 5 belongs to nobody now, so the rows do not cover
         # the course's sections between them.
         'expect': ['do not cover the course sections',
-                   'the new row says it covers two course sections'],
+                   'holds course sections'],
     },
     {
         'name': 'two rows claim the same course section',
         'file': SITES,
         'edit': 'overlap_in_sections',
         'check': 'browser',
-        # The product's row already covers section 3, and the new row
-        # would claim it as well.
+        # Both new rows name section 4, and the product's row has
+        # section 3 already.
         'expect': ['do not cover the course sections',
-                   'the new row says it covers two course sections'],
+                   'holds course sections'],
     },
     {
-        'name': 'the Sections 4-5 row points at the product deck',
+        'name': 'the Section 4 row points at the Section 5 deck',
         'file': SITES,
         'edit': 'wrong_module',
         'check': 'browser',
-        'expect': ['Sections 4-5 opens its own deck', 'duplicate storeKey'],
+        'expect': ['Section 4 opens its own deck', 'duplicate storeKey'],
     },
     {
-        'name': 'the Sections 4-5 row is taken off the subject page',
+        'name': 'the Section 5 row is taken off the subject page',
         'file': SITES,
         'edit': 'drop_row',
         'check': 'browser',
-        'expect': 'the subject page lists Sections 4-5',
+        'expect': 'the subject page lists Section 5',
     },
     {
-        'name': 'a word of Sections 4-5 is written down twice',
-        'file': MODULE,
+        'name': 'a word of Section 4 is written down twice',
+        'file': MODULE4,
         'edit': 'duplicate_term',
         'check': 'build',
         'expect': 'duplicate terms',
@@ -171,6 +209,25 @@ CASES = [
         'edit': 'drop_product_card',
         'check': 'browser',
         'expect': 'the product deck is untouched',
+    },
+    {
+        'name': 'the Section 4 deck claims to hold both sections',
+        'file': MODULE4,
+        'edit': 'merge_courses',
+        'check': 'build',
+        # The deck says it holds sections 4 and 5 while its own row
+        # names a single one of them.
+        'expect': 'holds course sections',
+    },
+    {
+        'name': 'the two sections are merged back into one row',
+        'file': SITES,
+        'edit': 'merge_rows',
+        'check': 'build',
+        # The row would read "Sections 4-5" and point at both decks.
+        # A range has to start at the first one, and this one does not,
+        # so the build has no number to read off the title.
+        'expect': 'does not say how many course sections',
     },
 ]
 
@@ -187,6 +244,10 @@ def write(path, text):
 
 def render(data):
     return json.dumps(data, ensure_ascii=False, indent=2) + '\n'
+
+
+def fine_arts(subject):
+    return [s for s in subject['subjects'] if s['id'] == 'fine-arts'][0]
 
 
 def apply_edit(text, kind):
@@ -212,7 +273,7 @@ def apply_edit(text, kind):
     elif kind == 'drop_card':
         data['sections'][0]['levels'][0]['cards'].pop()
     elif kind == 'store_key':
-        data['storeKey'] = 'fx_fc_v1:ap-fine-arts-sections4-5x'
+        data['storeKey'] = data['storeKey'] + 'x'
     elif kind == 'merge_chapters':
         levels = data['sections'][0]['levels']
         merged = levels[0]['cards'] + levels[1]['cards']
@@ -222,44 +283,62 @@ def apply_edit(text, kind):
     elif kind == 'duplicate_term':
         cards = data['sections'][0]['levels'][0]['cards']
         cards.append({'term': cards[0]['term'], 'definition': cards[0]['definition']})
+    elif kind == 'merge_courses':
+        # The deck claims both sections while its row names one.
+        data['courseSections'] = [4, 5]
     elif kind == 'wrong_sizes':
-        data['ap-fine-arts-sections4-5']['chapterSizes'] = [19, 18, 21, 17, 17]
+        data['ap-fine-arts-section4']['chapterSizes'] = [19, 17]
     elif kind == 'rename_row':
-        subject = [s for s in data['subjects'] if s['id'] == 'fine-arts'][0]
+        subject = fine_arts(data)
         for row in subject['sections']:
-            if row['id'] == 'fine-arts-sections4-5':
+            if row['id'] == 'fine-arts-section4':
                 row['title'] = 'Part Two'
-    elif kind == 'one_section_title':
-        # The title says one course section while the deck says two.
-        # Both are readable, so the build cannot refuse it -- the two
-        # accounts of the same fact have to be held to each other.
-        subject = [s for s in data['subjects'] if s['id'] == 'fine-arts'][0]
+    elif kind == 'rename_row5':
+        subject = fine_arts(data)
         for row in subject['sections']:
-            if row['id'] == 'fine-arts-sections4-5':
-                row['title'] = 'Section 4'
-    elif kind == 'gap_in_sections':
-        # The rows skip section 4: the product's row covers 1-3 and
-        # the new row starts at 5, so section 4 belongs to nobody.
-        subject = [s for s in data['subjects'] if s['id'] == 'fine-arts'][0]
+            if row['id'] == 'fine-arts-section5':
+                row['title'] = 'Part Three'
+    elif kind == 'wrong_section_title':
+        # The title says one section and so does the deck, but they are
+        # not the same one. Both are readable, so the build cannot
+        # refuse either of them on its own -- the two accounts of the
+        # same fact have to be held to each other.
+        subject = fine_arts(data)
         for row in subject['sections']:
-            if row['id'] == 'fine-arts-sections4-5':
+            if row['id'] == 'fine-arts-section4':
                 row['title'] = 'Section 5'
+    elif kind == 'gap_in_sections':
+        # The rows skip section 5: the product's row covers 1-3, the
+        # Section 4 row covers 4, and the Section 5 row is pushed to 6.
+        subject = fine_arts(data)
+        for row in subject['sections']:
+            if row['id'] == 'fine-arts-section5':
+                row['title'] = 'Section 6'
     elif kind == 'overlap_in_sections':
-        # The new row takes section 3 for itself, and the product's
-        # row has that one already.
-        subject = [s for s in data['subjects'] if s['id'] == 'fine-arts'][0]
+        # Both new rows take section 4 for themselves.
+        subject = fine_arts(data)
         for row in subject['sections']:
-            if row['id'] == 'fine-arts-sections4-5':
-                row['title'] = 'Sections 3-5'
+            if row['id'] == 'fine-arts-section5':
+                row['title'] = 'Section 4'
     elif kind == 'wrong_module':
-        subject = [s for s in data['subjects'] if s['id'] == 'fine-arts'][0]
+        subject = fine_arts(data)
         for row in subject['sections']:
-            if row['id'] == 'fine-arts-sections4-5':
-                row['module'] = 'ap-fine-arts-sections1-3'
+            if row['id'] == 'fine-arts-section4':
+                row['module'] = 'ap-fine-arts-section5'
+    elif kind == 'merge_rows':
+        # The two sections put back into one row. The title would read
+        # "Sections 4-5", which names a range that does not start at
+        # the first one, so the build refuses the title outright.
+        subject = fine_arts(data)
+        rows = subject['sections']
+        for row in rows:
+            if row['id'] == 'fine-arts-section4':
+                row['title'] = 'Sections 4-5'
+        subject['sections'] = [r for r in rows if r['id'] != 'fine-arts-section5']
     elif kind == 'drop_row':
-        subject = [s for s in data['subjects'] if s['id'] == 'fine-arts'][0]
+        subject = fine_arts(data)
         subject['sections'] = [s for s in subject['sections']
-                               if s['id'] != 'fine-arts-sections4-5']
+                               if s['id'] != 'fine-arts-section5']
     elif kind == 'drop_product_card':
         data['sections'][0]['levels'][0]['cards'].pop()
     else:

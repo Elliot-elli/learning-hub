@@ -158,7 +158,7 @@ window.LH_SITE = {
         },
         {
           "id": "fine-arts-section4",
-          "title": "Section 4 (Global Currents)",
+          "title": "Section 4",
           "module": "ap-fine-arts-section4",
           "storeKey": "fx_fc_v1:ap-fine-arts-section4",
           "cards": 37,
@@ -169,11 +169,11 @@ window.LH_SITE = {
           ],
           "courseSections": 1,
           "deckTitle": "AP Fine Arts",
-          "subjectLine": "AP Fine Arts Section 4 (Global Currents)"
+          "subjectLine": "AP Fine Arts Section 4"
         },
         {
           "id": "fine-arts-section5",
-          "title": "Section 5 (Journeys of Hope)",
+          "title": "Section 5",
           "module": "ap-fine-arts-section5",
           "storeKey": "fx_fc_v1:ap-fine-arts-section5",
           "cards": 56,
@@ -185,7 +185,7 @@ window.LH_SITE = {
           ],
           "courseSections": 1,
           "deckTitle": "AP Fine Arts",
-          "subjectLine": "AP Fine Arts Section 5 (Journeys of Hope)"
+          "subjectLine": "AP Fine Arts Section 5"
         }
       ]
     },

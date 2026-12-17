@@ -143,10 +143,17 @@
         构建时会**拒绝说不出几个 course section 的行标题**。
       - 🔴 **每行只带一个 course section**（2026-12-17 验收改）：
         课程里的 Section 4 与 Section 5 是**两个独立的 Section**，
-        各自有自己的名字（`Global Currents` / `Journeys of Hope`），
         因此各占一行、各有一个牌组、各有一个存档键。
         合并成一行 `Sections 4-5` 等于让一行代表两段没人称作一段的课 ——
         **验收不通过，已拆开**。
+      - 🔴 **行标题只写 section 编号，不加自己编的名字**（2026-12-17 验收改）：
+        首版擅自给两行加了括号里的课程名
+        （`Section 4 (Global Currents)` / `Section 5 (Journeys of Hope)`），
+        **验收不通过，已删掉**。站内 13 个牌组的 `subjectLine`
+        一律是 `AP <学科> Section <N>`，没有例外。
+        → **没有用户明确要求，不得自行添加显示名**。
+          用户给的源文件里有名字（`Section 4 Global Currents`），
+          那是源文件逐字存档的一部分，**站内不把它当标题显示**。
       - 🔴 **改由学科级约束接管**（2026-12-17 加）：
         一个学科的所有行合起来必须**把 course section 1..N 覆盖齐、
         且不重不漏**（`build.py` 的 `subject_sections()`）。
@@ -180,11 +187,12 @@
       实测 67 条里动了 5 条，其余 62 条一字未动。
     - 🔴 **一份词库只带一个 course section**（2026-12-17 验收改）：
       课程里的 Section 4 与 Section 5 是**两个独立的 Section**，
-      各自有自己的名字（`Global Currents` / `Journeys of Hope`），
       因此各带一份源文件、各成一个牌组、各有各的存档键。
       源文件里用标题行声明它带的是哪一节
       （`Section 4 Global Currents`），导入器读这个标题、
       记进模块的 `courseSections`。
+      → **标题行里的名字只用于识别是哪一节，不进站内显示**：
+        源文件逐字保留，站内标题只写 `Section 4`。
       → **导入器拒绝一份说了两节的词库**，要求拆成两个文件分别导入：
         合并成一个牌组等于让一行代表两段没人称作一段的课
         （首版这么做过，验收不通过）。
@@ -267,10 +275,13 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
   已用过的学生会进度失联（§2 第 15 条）。
 - ⚠️ **Fine Arts 现在有三行、三副牌组**（2026-12-17）：
   `Sections 1-3`（CNAP 成品，合体一行）、
-  `Section 4 (Global Currents)`（txt 词库，37 卡 / 2 章）、
-  `Section 5 (Journeys of Hope)`（txt 词库，56 卡 / 3 章）。
+  `Section 4`（txt 词库，37 卡 / 2 章）、
+  `Section 5`（txt 词库，56 卡 / 3 章）。
   🔴 **Section 4 与 Section 5 是两个独立的 Section，各占一行** ——
   首版把它们合成了 `Sections 4-5` 一行 93 卡，**验收不通过，已拆开**。
+  🔴 **行标题只写编号** —— 首版擅自加的括号名（`Global Currents` /
+  `Journeys of Hope`）**验收不通过，已删掉**；源文件里那两行仍逐字保留。
+  拆分只动这两个新牌组，成品 `ap-fine-arts-sections1-3` 一个字没动。
   拆分只动这两个新牌组，成品 `ap-fine-arts-sections1-3` 一个字没动。
   三个存档键各不相同，学生各科各记各的进度。
   Courses 卡上的 Fine Arts 显示 **5 个 course section**（3+1+1），
@@ -661,6 +672,18 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
       找不到就按文件名在归档里找；归档里 17 个 html 文件名**全不重名**，
       找到多个则报错而不是随便挑一个。
     → 归档是用户的地盘，会挪会改；**判据不能钉死在路径上**。
+
+36. **没有用户明确要求，不得自行添加显示名**（V3.0 验收补）——
+    首版给 Fine Arts 两行擅自加了括号里的课程名
+    （`Section 4 (Global Currents)` / `Section 5 (Journeys of Hope)`），
+    理由是「照 Literature `Section 4 (First Four Shorter Selections)` 的先例」——
+    但那个先例**是用户在 V2.9 任务里明确要的**，不是可以照搬的惯例。
+    → **「有先例」不等于「可以自己加」**：先例成立的前提是用户认可过它。
+    → 站内 13 个牌组的 `subjectLine` 一律 `AP <学科> Section <N>`；
+      有名字的那一个（Literature Section 4）是用户点名要的。
+    → **用户给的源文件里有名字 ≠ 站内该显示那个名字**：
+      源文件逐字保留是存档义务，站内显示是产品决定，两件事分开。
+    → 拆开看：某处显示了一个用户没提过的名字 → 直接删，别找理由保留。
 
 ---
 

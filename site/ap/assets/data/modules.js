@@ -2415,7 +2415,7 @@ window.AP_MODULES = {
     "id": "ap-fine-arts-section4",
     "type": "flashcards",
     "title": "AP Fine Arts",
-    "subjectLine": "AP Fine Arts Section 4 (Global Currents)",
+    "subjectLine": "AP Fine Arts Section 4",
     "storeKey": "fx_fc_v1:ap-fine-arts-section4",
     "courseSections": [
       4
@@ -2591,7 +2591,7 @@ window.AP_MODULES = {
     "id": "ap-fine-arts-section5",
     "type": "flashcards",
     "title": "AP Fine Arts",
-    "subjectLine": "AP Fine Arts Section 5 (Journeys of Hope)",
+    "subjectLine": "AP Fine Arts Section 5",
     "storeKey": "fx_fc_v1:ap-fine-arts-section5",
     "courseSections": [
       5

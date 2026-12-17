@@ -2313,7 +2313,7 @@ V2.7 修了 v24（Social Science），V2.8 修了 v25（Science），
 | storeKey | `fx_fc_v1:ap-fine-arts-section4` / `fx_fc_v1:ap-fine-arts-section5` |
 | 源文件 | `docs/sources/ap-fine-arts-section4.txt`（38 行 = 1 标题 + 37 卡） |
 | | `docs/sources/ap-fine-arts-section5.txt`（57 行 = 1 标题 + 56 卡） |
-| 导航行 | `Section 4 (Global Currents)` / `Section 5 (Journeys of Hope)` |
+| 导航行 | `Section 4` / `Section 5` |
 | Fine Arts | **3 行** / **5 个 course section**（3+1+1）/ 164 张卡 |
 | 全站 | 622 → **715 张卡**（AP 710 + AD 5） |
 
@@ -2326,12 +2326,28 @@ V2.7 修了 v24（Social Science），V2.8 修了 v25（Science），
 
 Literature 的两行是**两种来源**：CNAP 成品装 Sections 1-3、
 txt 词库装 Section 4 —— 天然是两个入口。
-本轮的两个 Section 来自**同一份词库**，而课程把它们写成两个独立的 Section，
-各有各的名字（`Global Currents` / `Journeys of Hope`）。
+本轮的两个 Section 来自**同一份词库**，而课程把它们写成两个独立的 Section。
 合成一行 `Sections 4-5` 等于让一行代表两段没人称作一段的课。
 
 修正后的做法：**一份词库只带一个 course section**，
 各带一份源文件、各成一个牌组、各有各的存档键与行标题。
+
+### 第二次验收：括号名也是自己加的，删掉
+
+首版给两行加了括号里的课程名 —— `Section 4 (Global Currents)` /
+`Section 5 (Journeys of Hope)`。理由是照 Literature
+`Section 4 (First Four Shorter Selections)` 的先例。
+**验收不通过：用户没要求加，不许自己加。**
+
+那个先例成立的前提是**用户在 V2.9 任务里点名要了那个括号名**，
+不是可以照搬的惯例。「有先例」不等于「可以自己加」。
+
+→ 行标题改回 `Section 4` / `Section 5`，
+  `subjectLine` 改回 `AP Fine Arts Section 4` / `AP Fine Arts Section 5`
+  （站内 13 个牌组的惯例，没有例外）。
+→ 源文件里那两行标题**仍逐字保留** —— 那是存档义务，
+  站内显示是产品决定，两件事分开。
+→ 教训写进 CONTEXT §8 第 36 条。
 
 成品牌组 `ap-fine-arts-sections1-3` **一个字都没动**：
 71 卡 / 3 章 / 24-24-23 / 存档键原样，反向验证专门验了这一条。

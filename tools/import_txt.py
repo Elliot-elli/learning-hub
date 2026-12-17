@@ -21,19 +21,34 @@ file arrives with line breaks and punctuation that a card cannot carry:
   * a leading dash in front of a definition is a leftover separator
   * a definition starts with a capital and ends with a full stop, which
     is how every other deck in the site reads
+  * a tag in square brackets at the end of a term is a note the list
+    maker left on the entry, not part of the term
 
-Those three are the whole of the cleanup. No word is added, removed or
+Those four are the whole of the cleanup. No word is added, removed or
 rephrased, and the source file stays exactly as it was delivered.
 
-The cut into chapters is given on the command line. A text list carries
+A list that names a course section says which one it is: a heading line
+such as "Section 4 Global Currents" names the course section the cards
+below it belong to. The importer reads that heading and writes the
+section the deck holds into the module.
+
+A list names one course section, and a deck holds one course section.
+A list with two headings is two lists that arrived in one delivery, so
+the importer refuses it and asks for them separately: a course section
+is a unit of study on its own, with its own title on the subject page
+and its own place in the learner's archive. Merging two of them into
+one deck gives the learner a row that stands for a stretch of the
+course that no one named as one stretch.
+
+A cut into chapters is given on the command line. A text list carries
 no chapter structure, so the split is a decision and it is written into
-the source record (docs/baseline/txt-sources.json) where the checker can
-read it back. The cut is part of the contract with the learner's
-archive: the engine files progress under chapter1, chapter2 ... so moving
-a card from one chapter to the next moves every chapter after it.
+the source record (docs/baseline/txt-sources.json) where the checker
+can read it back. The cut is part of the contract with the learner's
+archive: the engine files progress under chapter1, chapter2 ... so
+moving a card from one chapter to the next moves every chapter after it.
 
 The module id decides the archive key. The default is
-fx_fc_v1:<module id>, which is the rule the whole site follows.
+fx_fc_v1:<模块 id>, which is the rule the whole site follows.
 """
 import argparse
 import io
@@ -54,13 +69,22 @@ LEADING_DASH = re.compile(r'^\s*[\u2010-\u2015-]\s*')
 # double quote, the right single quote, and the plain ASCII ones.
 CLOSING_MARKS = '\u201d\u2019"\''
 
+# A heading naming a course section: "Section 4 Global Currents". The
+# number is the course section, the rest is the name the list gives it.
+SECTION_HEADING = re.compile(r'^\s*Section\s+(\d+)\b[ \t]*(.*)$', re.IGNORECASE)
+
+# A tag at the end of a term -- "[infected]" -- is a note the list
+# maker left on the entry, not part of the term. No term on the site
+# carries brackets, and a learner should not meet one.
+TERM_TAG = re.compile(r'\s*\[[^\[\]]*\]\s*$')
+
 
 def ends_sentence(text):
     """Whether the text already ends as a finished sentence.
 
     A full stop inside a closing quote still closes the sentence: a
     definition ending in "as." is a complete sentence, and adding a
-    second full stop after the quote would print it as "as."." — two
+    second full stop after the quote would print it as "as."." -- two
     stops where the site prints one.
     """
     stripped = text.rstrip()
@@ -78,8 +102,7 @@ def split_term(line):
     """The term and the definition of one source line.
 
     The term is everything before the first colon, the definition
-    everything after it. A line that has no colon is a continuation of
-    the definition above it.
+    everything after it. A line that has no colon is not a card.
     """
     if ': ' not in line:
         return None
@@ -87,19 +110,51 @@ def split_term(line):
     return term.strip(), definition.strip()
 
 
-def parse_source(text):
-    """The source list as cards, in the order they were written.
+def match_heading(line, cards, sections):
+    """The course section a line names, or None if it names none.
 
-    A line without a colon continues the card above it: the definition
-    is joined with a space, which is where the wrap was.
+    A word list that covers more than one course section says so, and
+    the heading is what says it. Two things keep a heading from being
+    read as a wrapped definition by accident:
+
+      * a heading can only stand where a card can end -- after a card
+        whose definition is a finished sentence, or at the top of the
+        list. A line in the middle of a wrapped definition is part of
+        that definition, whatever it starts with;
+      * its number has to be above the number of the heading before it,
+        so a definition that happens to begin "Section 4 ..." is not
+        taken for the section it talks about.
+    """
+    m = SECTION_HEADING.match(line)
+    if not m:
+        return None
+    number = int(m.group(1))
+    if cards and not ends_sentence(cards[-1]['definition']):
+        return None
+    if sections and number <= sections[-1]['number']:
+        return None
+    return {'number': number, 'name': m.group(2).strip()}
+
+
+def parse_source(text):
+    """The source list as cards and as the course sections they sit in.
+
+    A line without a colon continues the card above it -- unless it
+    names a course section, which is a heading and says where one
+    course section ends and the next begins.
     """
     cards = []
+    sections = []
     for number, raw in enumerate(text.split('\n'), 1):
         line = raw.strip()
         if not line:
             continue
         parts = split_term(line)
         if parts is None:
+            heading = match_heading(line, cards, sections)
+            if heading is not None:
+                sections.append(heading)
+                continue
             if not cards:
                 raise SystemExit(
                     '[FAIL] 第 %d 行是续行，但上面还没有卡片：%s' % (number, line))
@@ -107,8 +162,20 @@ def parse_source(text):
                 cards[-1]['definition'] + ' ' + line).strip()
             continue
         term, definition = parts
-        cards.append({'term': term, 'definition': definition})
-    return cards
+        cards.append({
+            'term': term,
+            'definition': definition,
+            'section': sections[-1]['number'] if sections else None,
+        })
+    return cards, sections
+
+
+def tidy_term(term):
+    """The term as a card carries it.
+
+    The tag at the end of a term goes; the term itself does not.
+    """
+    return TERM_TAG.sub('', term).strip()
 
 
 def tidy(definition):
@@ -125,6 +192,20 @@ def tidy(definition):
     if not ends_sentence(text):
         text += '.'
     return text
+
+
+def cards_from_source(text):
+    """The source list as the site reads it: the cards, cleaned.
+
+    This is the one place that says what a word list means. The
+    importer builds the deck from it and the checker compares the deck
+    with it, so the two read the list the same way.
+    """
+    cards, sections = parse_source(text)
+    for card in cards:
+        card['term'] = tidy_term(card['term'])
+        card['definition'] = tidy(card['definition'])
+    return cards, sections
 
 
 def check_cards(cards, game_id):
@@ -158,6 +239,10 @@ def split_chapters(cards, sizes):
     The sizes must add up to the number of cards: a chapter that holds
     a different number of cards than the record says is a cut that has
     moved, and the learner comes back to a chapter that has moved.
+
+    A chapter also stays inside one course section. The sections are
+    the course's own, and a chapter is one stretch of study; a cut
+    through the middle of a section would make the two disagree.
     """
     total = sum(sizes)
     if total != len(cards):
@@ -166,30 +251,48 @@ def split_chapters(cards, sizes):
     levels = []
     index = 0
     for number, size in enumerate(sizes, 1):
+        chunk = cards[index:index + size]
+        held = []
+        for card in chunk:
+            section = card['section']
+            if section is not None and section not in held:
+                held.append(section)
+        if len(held) > 1:
+            raise SystemExit(
+                '[FAIL] 第 %d 章跨了 course section：%s'
+                % (number, '、'.join('Section %d' % s for s in held)))
         levels.append({
             'id': '1.%d' % number,
-            'cards': cards[index:index + size],
+            'cards': [{'term': c['term'], 'definition': c['definition']}
+                      for c in chunk],
         })
         index += size
     return levels
 
 
-def build_module(game_id, title, subject_line, store_key, levels, label):
+def build_module(game_id, title, subject_line, store_key, levels, label,
+                 sections=None):
     """The site module shape."""
-    return {
+    module = {
         'id': game_id,
         'type': 'flashcards',
         'title': title,
         'subjectLine': subject_line,
         'storeKey': store_key,
-        'sections': [
-            {
-                'num': 1,
-                'label': label,
-                'levels': levels,
-            }
-        ],
     }
+    if sections:
+        # The course sections this deck holds. The row title on the
+        # subject page says the same thing in words, and the build
+        # holds the two to each other.
+        module['courseSections'] = sections
+    module['sections'] = [
+        {
+            'num': 1,
+            'label': label,
+            'levels': levels,
+        }
+    ]
+    return module
 
 
 def write_json(path, data):
@@ -247,16 +350,26 @@ def main():
         raise SystemExit('[FAIL] 每一章都要有卡片')
 
     source_path = os.path.abspath(args.source)
-    cards = parse_source(read(source_path))
-    for card in cards:
-        card['definition'] = tidy(card['definition'])
+    cards, sections = cards_from_source(read(source_path))
     check_cards(cards, args.game_id)
 
+    # A list that names two course sections is two lists that arrived
+    # in one delivery. A course section is a unit of study on its own,
+    # so each one gets its own deck and its own place in the archive.
+    if len(sections) > 1:
+        raise SystemExit(
+            '[FAIL] 这份词库说了 %d 个 course section（%s），一节一个牌组，'
+            '请拆成 %d 个文件再分别导入'
+            % (len(sections),
+               '、'.join('Section %d' % s['number'] for s in sections),
+               len(sections)))
+
     levels = split_chapters(cards, sizes)
+    held = [section['number'] for section in sections]
 
     store_key = args.store_key or ('fx_fc_v1:' + args.game_id)
     module = build_module(args.game_id, args.title, args.subject_line,
-                           store_key, levels, args.label)
+                           store_key, levels, args.label, held)
 
     out = args.out or os.path.join(MODULES, args.game_id + '.json')
     if os.path.exists(out) and not args.force:
@@ -269,6 +382,9 @@ def main():
     print('     %d 章 / %d 卡（每章 %s）'
           % (len(sizes), len(cards), ', '.join(str(s) for s in sizes)))
     print('     storeKey %s' % store_key)
+    if held:
+        print('     覆盖的 course section：%s'
+              % '、'.join('Section %d' % s for s in held))
     print('     来源登记：%s' % relative)
 
 

@@ -45,9 +45,7 @@ def read(path):
 
 def source_cards(source_path):
     """The cards of a text list, as the importer makes them."""
-    cards = import_txt.parse_source(read(source_path))
-    for card in cards:
-        card['definition'] = import_txt.tidy(card['definition'])
+    cards, _sections = import_txt.cards_from_source(read(source_path))
     return cards
 
 
@@ -112,6 +110,18 @@ def main():
         if not same_cards(module_cards_found, cards):
             problems.append('%s 与源文件 %s 不是逐卡一致'
                             % (module_id, entry['source']))
+            continue
+
+        # A list that names its course sections says which ones the
+        # deck holds, and the deck has to say the same. The two are
+        # read from different places -- the list's headings and the
+        # module's own field -- so they can drift apart.
+        _cards, sections = import_txt.cards_from_source(read(source_path))
+        named = [section['number'] for section in sections]
+        held = data.get('courseSections')
+        if named and held != named:
+            problems.append('%s 装的是 course section %s，源文件说的是 %s'
+                            % (module_id, held, named))
             continue
 
         print('  ok   %s -> %s（%d 卡 / %d 章）'

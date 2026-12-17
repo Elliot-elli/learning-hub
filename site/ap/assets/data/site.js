@@ -200,10 +200,9 @@ window.LH_SITE = {
           "module": "ap-literature-sections1-3",
           "storeKey": "fx_fc_v1:ap-literature-sections1-3",
           "cards": 61,
-          "chapters": 4,
+          "chapters": 3,
           "chapterCards": [
-            10,
-            11,
+            21,
             21,
             19
           ],

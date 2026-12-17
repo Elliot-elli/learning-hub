@@ -53,14 +53,14 @@ const EXPECTED = [
 
   console.log('\n=== ap ===');
 
-  /* ---------- the courses page lists the four subjects ---------- */
-  await page.goto(u('ap', 'courses.html'));
+  /* ---------- the subjects page lists the four subjects ---------- */
+  await page.goto(u('ap', 'subjects.html'));
   await page.waitForSelector('.tile-card');
-  const courseTitles = await page.locator('.tile-card h3').allTextContents();
-  check('the courses page lists the four subjects',
-    courseTitles.length === 4 &&
-    courseTitles.join(',') === 'Science,Social Science,Fine Arts,Literature',
-    courseTitles.join(','));
+  const subjectTitles = await page.locator('.tile-card h3').allTextContents();
+  check('the subjects page lists the four subjects',
+    subjectTitles.length === 4 &&
+    subjectTitles.join(',') === 'Science,Social Science,Fine Arts,Literature',
+    subjectTitles.join(','));
 
   /* ---------- each product has its row, and it opens its own deck ---- */
   const seenKeys = [];
@@ -164,8 +164,8 @@ const EXPECTED = [
   check('the two decks keep two separate archives',
     new Set(seenKeys).size === seenKeys.length, seenKeys.join(','));
 
-  /* ---------- the courses card counts the subject ---------- */
-  await page.goto(u('ap', 'courses.html'));
+  /* ---------- the subjects card counts the subject ---------- */
+  await page.goto(u('ap', 'subjects.html'));
   await page.waitForSelector('.tile-card');
   for (const item of EXPECTED) {
     const card = await page.evaluate((title) => {
@@ -247,7 +247,7 @@ const EXPECTED = [
   }
 
   /* ---------- the other site is untouched ---------- */
-  await page.goto(u('ad', 'courses.html'));
+  await page.goto(u('ad', 'subjects.html'));
   await page.waitForSelector('.tile-card');
   const adText = await page.locator('body').innerText();
   check('the AD site shows nothing of Fine Arts',

@@ -187,7 +187,7 @@ curl -sS -o /dev/null -w "%{http_code}\n" https://learning-hub-ad.pages.dev/typo
 ```
 
 - [ ] 两站首页能打开，侧栏三项可见
-- [ ] Courses → Subject → Flashcards 四级导航通
+- [ ] Subjects → Subject → Flashcards 四级导航通
 - [ ] Review 页徽标数正确
 - [ ] 闪卡能翻、能存进度
 - [ ] 手机视口不横向溢出

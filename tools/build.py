@@ -97,10 +97,22 @@ def _has_digit(text):
 
 SITE_PAGES = [
     ('index.html', 'overview', SITE_SCRIPTS, SITE_CSS),
-    ('courses.html', 'courses', SITE_SCRIPTS, SITE_CSS),
+    ('subjects.html', 'subjects', SITE_SCRIPTS, SITE_CSS),
     ('subject.html', 'subject', SITE_SCRIPTS, SITE_CSS),
     ('review.html', 'review', REVIEW_SCRIPTS, REVIEW_CSS),
 ]
+
+# Pages this site no longer publishes. A file left behind from an earlier
+# build is served as if it were current, and its view id no longer matches
+# any page the front end renders, so the page comes up empty. The build
+# removes them instead of leaving that to a human.
+RETIRED_PAGES = ['courses.html']
+
+# The old address of the subject list. Links to it are already shared, so
+# the path stays and answers with a permanent redirect to the page that
+# replaced it. Cloudflare reads this file from the root of the published
+# folder.
+REDIRECTS = '/courses /subjects 301\n'
 
 
 def load_json(path):
@@ -457,6 +469,19 @@ def build_site(site, decks):
         'BRAND': site['brand'],
     }, os.path.join(out, '404.html'))
     changed.append(os.path.relpath(os.path.join(out, '404.html'), ROOT))
+
+    # A page the site no longer publishes is removed from the folder, so
+    # the published site holds exactly the pages it declares.
+    for name in RETIRED_PAGES:
+        stale = os.path.join(out, name)
+        if os.path.exists(stale):
+            os.remove(stale)
+            changed.append(os.path.relpath(stale, ROOT))
+
+    # The redirect for the old address of the subject list.
+    path = os.path.join(out, '_redirects')
+    if write_if_changed(path, REDIRECTS):
+        changed.append(os.path.relpath(path, ROOT))
 
     return changed
 

@@ -270,7 +270,7 @@ def check_section_counts(problems):
     """The course section count must agree with the row title it is read
     from.
 
-    The site shows that count on the Courses card and on the overview
+    The site shows that count on the Subjects card and on the overview
     row, and the subject page shows the title it came from. A row can
     hold more than one course section -- the Fine Arts and Literature
     products each arrive holding Sections 1-3 -- so counting the rows

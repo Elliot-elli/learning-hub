@@ -2897,7 +2897,12 @@ window.AP_MODULES = {
               {
                 "term": "Spatial Organization",
                 "definition": "An arrangement of descriptions based on where things are located in relation to one another."
-              },
+              }
+            ]
+          },
+          {
+            "id": "1.4",
+            "cards": [
               {
                 "term": "Compare and Contrast",
                 "definition": "An approach to examining both similarities and differences between subjects or ideas."

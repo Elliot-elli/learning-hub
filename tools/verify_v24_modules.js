@@ -154,12 +154,12 @@ const EXPECTED = [
   check('the decks keep separate archives',
     new Set(seenKeys).size === seenKeys.length, seenKeys.join(','));
 
-  /* ---------- the courses page counts every section of the subject ----------
+  /* ---------- the subjects page counts every section of the subject ----------
      The number the tile shows is read from the site's own data, so the
      check asks the same question the site answers: does the tile show
      the number of sections the subject has, and the number of cards
      those sections hold? */
-  await page.goto(u('ap', 'courses.html'));
+  await page.goto(u('ap', 'subjects.html'));
   await page.waitForSelector('.tile-card');
   const card = await page.evaluate(() => {
     var node = null;
@@ -190,12 +190,12 @@ const EXPECTED = [
       }, 0)
     };
   });
-  check('the courses page counts every section of the subject',
+  check('the subjects page counts every section of the subject',
     card && subjectTotals &&
     card.meta[0] === subjectTotals.courseSections + ' sections',
     JSON.stringify(card && card.meta) + ' vs ' +
     JSON.stringify(subjectTotals));
-  check('the courses page counts every card of the subject',
+  check('the subjects page counts every card of the subject',
     card && subjectTotals &&
     card.meta[1] === subjectTotals.cards + ' cards',
     JSON.stringify(card && card.meta) + ' vs ' +
@@ -214,7 +214,7 @@ const EXPECTED = [
     reviewRows.join(','));
 
   /* ---------- the other site is untouched ---------- */
-  await page.goto(u('ad', 'courses.html'));
+  await page.goto(u('ad', 'subjects.html'));
   await page.waitForSelector('.tile-card');
   const adText = await page.locator('body').innerText();
   check('the AD site shows nothing of Social Science',

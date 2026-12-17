@@ -135,9 +135,9 @@
   align-items:start;
 }
 
-/* ---------- course rows ---------- */
-.course-list{display:flex;flex-direction:column;gap:11px}
-.course-row{
+/* ---------- subject rows ---------- */
+.subject-list{display:flex;flex-direction:column;gap:11px}
+.subject-row{
   display:flex;align-items:center;gap:15px;
   padding:15px 17px;border-radius:var(--radius-md);
   background:var(--surface-alt);
@@ -145,18 +145,18 @@
   color:inherit;text-decoration:none;
   transition:border-color .18s ease,transform .18s ease;
 }
-.course-row:hover{border-color:var(--line-strong);transform:translateY(-1px);text-decoration:none}
-.course-row:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.course-thumb{
+.subject-row:hover{border-color:var(--line-strong);transform:translateY(-1px);text-decoration:none}
+.subject-row:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.subject-thumb{
   display:inline-flex;align-items:center;justify-content:center;
   width:46px;height:46px;flex:none;border-radius:12px;
   background:var(--pastel-lilac);color:var(--brand-deep);
 }
-.course-thumb svg{width:22px;height:22px}
-.course-body{flex:1;min-width:0}
-.course-title{margin:0;font-size:1rem;font-weight:700;letter-spacing:-.015em}
-.course-sub{margin:3px 0 0;color:var(--muted);font-size:.79rem}
-.course-side{display:flex;align-items:center;gap:14px;flex:none}
+.subject-thumb svg{width:22px;height:22px}
+.subject-body{flex:1;min-width:0}
+.subject-title{margin:0;font-size:1rem;font-weight:700;letter-spacing:-.015em}
+.subject-sub{margin:3px 0 0;color:var(--muted);font-size:.79rem}
+.subject-side{display:flex;align-items:center;gap:14px;flex:none}
 .meter{width:132px}
 .meter-label{display:flex;justify-content:space-between;gap:10px;font-size:.72rem;color:var(--muted);margin-bottom:5px}
 .meter-track{height:7px;border-radius:99px;background:var(--surface-sunk);overflow:hidden}
@@ -289,8 +289,8 @@
   .stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
   .stat-tile{padding:15px 16px}
   .stat-tile .tile-value{font-size:1.7rem}
-  .course-row{flex-wrap:wrap}
-  .course-side{width:100%;justify-content:space-between}
+  .subject-row{flex-wrap:wrap}
+  .subject-side{width:100%;justify-content:space-between}
   .meter{width:auto;flex:1}
   /* The subject row has four parts. On a narrow screen the name takes
      a line of its own and the bar moves below, so the figures and the

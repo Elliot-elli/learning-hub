@@ -43,7 +43,7 @@ CASES = [
                 "      var arrow = el('a', 'icon-cta tile-arrow');\n"
                 '      arrow.href = subjectHref(subject);\n'
                 '      top.appendChild(arrow);\n'),
-        'expect': 'the courses page carries no arrow button',
+        'expect': 'the subjects page carries no arrow button',
     },
     {
         'name': 'the subject card stops being the link itself',

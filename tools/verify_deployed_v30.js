@@ -197,8 +197,8 @@ const check = (n, ok, d) => {
     JSON.stringify(other.chapterSizes) === JSON.stringify([24, 24, 23]),
     JSON.stringify(other));
 
-  /* ---- the courses page counts the subject as it is ---- */
-  await page.goto(root + '/courses.html', { waitUntil: 'load' });
+  /* ---- the subjects page counts the subject as it is ---- */
+  await page.goto(root + '/subjects.html', { waitUntil: 'load' });
   await page.waitForSelector('.tile-card', { timeout: 20000 });
   const card = await page.evaluate(() => {
     var node = null;
@@ -214,9 +214,9 @@ const check = (n, ok, d) => {
   /* Three rows, but five course sections: the product's row covers
      three and each new row covers one. The card counts course
      sections, not rows. */
-  check('the courses page counts the five course sections',
+  check('the subjects page counts the five course sections',
     card && card[0] === '5 sections', JSON.stringify(card));
-  check('the courses page counts every card of the subject',
+  check('the subjects page counts every card of the subject',
     card && card[1] === '164 cards', JSON.stringify(card));
 
   check('no console errors', errors.length === 0, errors.slice(0, 3).join(' | '));

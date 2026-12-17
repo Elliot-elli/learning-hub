@@ -2624,3 +2624,96 @@ CF Pages 从 main 自动发布（构建命令留空，直接发已入库的 `sit
 
 - 标签序列：下一个是 `v1.5.8`
 - CNAD（10 份成品）侧待接，其中 Art History 那份要先跟用户确认换不换
+
+---
+
+## iter-2026-12-17-01 — V3.1：Courses 改名 Subjects（页面、导航与路径同步）
+
+**分支**：feature/iter-2026-12-17-01
+**版本**：v1.5.8
+**线上地址**：
+- AP：https://learning-hub-ap.pages.dev
+- AD：https://learning-hub-ad.pages.dev
+
+### 改动
+
+**页面改名（站点层）**
+
+- `courses.html` → `subjects.html`，视图 id `courses` → `subjects`
+- 侧栏标签 `Courses` → `Subjects`，页面标题同改
+- 面包屑 `Courses / <学科>` → `Subjects / <学科>`；返回键指向 `subjects.html`
+- 学科页的返回键文案 `Back to Courses` → `Back to Subjects`
+- 404 页文案：`open Courses to pick a subject` → `open Subjects to pick a subject`
+- CSS 类名 `.course-*` → `.subject-*`（`.subject-list` / `.subject-row` / `.subject-thumb` /
+  `.subject-body` / `.subject-title` / `.subject-sub` / `.subject-side`）
+- `tools/build.py` 的 `SITE_PAGES` 同步；`tools/shots.js` 的截图页清单同步
+
+**旧路径跳转**
+
+- 站点根新增 `_redirects`：`/courses /subjects 301`。已分享出去的旧链接仍然可用，
+  落到新页面；`courses.html` 本身从产物里移除（`RETIRED_PAGES`），不留空壳页。
+
+### 🔴 「course」这个词在本项目有两个含义，改名只动其中一个
+
+| 含义 | 例子 | 本轮处理 |
+|---|---|---|
+| **页面名**（站内导航层级） | Courses → Subjects、`courses.html`、`.course-row` | **改名** |
+| **AP 课程大节**（课程体系里的 Section 1/2/3） | `courseSections()`、`courseSections` 数据字段、`"3 sections"` 文案 | **一字不动** |
+
+第二类指的是 AP 课程本身的 Section（Fine Arts 的 Section 4、Science 的 Section 2），
+与站内导航层级无关。误改会连带破坏 `content/modules/*.json` 的数据契约、
+`verify_content.py` 的逐卡核对与 V3.0 刚定下的「一份词库只带一个 course section」规则。
+
+因此以下全部保留原样：`build.py` 的 `course_section_span()` / `course_section_count()` /
+`subject_sections()`、`courseSections` 数据字段、`site.js` 的 `courseSections(subject)`、
+界面上的 `plural(courseSections(subject), 'section')` 文案，以及全部反向验证脚本里
+与 course section 相关的期望串。
+
+### 校验脚本同步（判据强度不变，只换标识）
+
+- `verify_browser.js`（232 项）、`verify_file_mode.js`、`verify_v23_ui.js`、
+  `verify_v24`~`verify_v30_modules.js`、`verify_deployed_v27`~`verify_deployed_v30.js`：
+  页面路径、导航文本断言、CSS 选择器全部换成 subjects
+- `verify_v23_negatives.py` 的期望串改为 `the subjects page carries no arrow button`
+  —— 期望串必须与新判据逐字一致，否则反向验证会「假 FAIL」
+- `verify_v22_negatives.py` 注入的路径行文本 `Courses` → `Subjects`
+
+### 变更纪律
+
+- 派生脚本 grep 旧名字后逐项替换，**不靠通配符盲改**：`course sections` 语义
+  与 `RETIRED_PAGES`（故意保留的旧名）都被排除在替换之外
+- 全量 grep 复核：改完后 `tools/` 下只剩 `RETIRED_PAGES` 一处 `courses.html`（故意）
+
+### 待办
+
+- 标签序列：下一个是 `v1.5.9`
+
+### 🔴 本轮撞出的既有问题（与改名无关，已用对照组证实）
+
+`verify_v24_negatives.py` 与 `verify_v25_negatives.py` 各有 2 组用例不按预期报错：
+
+- `two sections of the subject share one title`
+- `the Section 3 row is taken off the subject page`（v25 是 Section 2）
+
+**归因**：这两组用例改的是 `content/sites/ap.json`，用浏览器判据检查，与本轮的页面改名
+没有交集。在**改动前的 main**（`v1.5.7`）上用同一组脚本跑对照，结果完全一致
+——同样是这 2 组不按预期报错。
+
+→ **既有问题，不是本轮改动引入的**。这两组用例注入的是 content 层的行标题与行缺失，
+而 v24/v25 的浏览器判据读的是**已建好的产物**；注入后若产物未重建，判据读到的仍是旧产物，
+于是「改动没被看见」而非「改动没被查出来」。
+
+本轮不擅自修（超出改名范围），但记在案上：**凡是会重建产物的脚本，收尾都必须重建产物**，
+否则下一轮会把它误判成本轮引入的缺陷。
+
+### 本轮验证结果
+
+| 类别 | 内容 | 结果 |
+|---|---|---|
+| 静态 | build / verify_content（**715 卡**逐条对账）/ verify_baseline / check_css_vars | 全绿 |
+| 浏览器 | verify_browser（**232 项**）/ file-mode（23）/ flashcard-back / overview-progress | 全绿 |
+| 专项 | v23 UI / v24~v30 modules（共 8 个专项） | 全绿 |
+| 反向 | v22（**10 组**）/ v23（**5 组**）全被抓住；v31 改名判据 **3 组**全被抓住 | 全绿 |
+| 改名专项 | `tools/verify_v31_rename.py`（新增） | 全绿 |
+| 文案 | check_copy P0/P1/P2 | 全绿 |
+| 跳转 | 本地实测 `/courses` → **301** → `/subjects` → 200 | 通过 |

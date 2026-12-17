@@ -1,18 +1,18 @@
 /* Learning Hub -- shared site front end.
  *
  * One file serves every page of a site. The page type comes from
- * body[data-view]: overview | courses | subject | review.
+ * body[data-view]: overview | subjects | subject | review.
  *
  * The sidebar holds three independent sections of the site. Each one is
- * a top level in its own right: picking Courses opens Courses, not a
+ * a top level in its own right: picking Subjects opens Subjects, not a
  * child of Overview. A page that is not a child of anything therefore
  * shows no way back, and the only way out is the sidebar.
  *
  *   Overview   the dashboard
- *   Courses    subjects of this site, then their sections
+ *   Subjects   subjects of this site, then their sections
  *   Review     terms waiting to be looked at again
  *
- * Courses reaches down to Subject, and Subject reaches down to the
+ * Subjects reaches down to Subject, and Subject reaches down to the
  * flashcards. Those two are the only pages with a back control, and it
  * always points one level up inside the same section.
  *
@@ -50,7 +50,7 @@
   /* ---------- icons ---------- */
   var ICONS = {
     overview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
-    courses: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 5.5v15"/></svg>',
+    subjects: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 5.5v15"/></svg>',
     review: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="m9 10 2 2 4-4"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
     cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v13"/></svg>',
@@ -263,19 +263,19 @@
 
   /* ---------- sidebar ----------
      Three entries, each a top level page of its own. The selected entry
-     follows the page: a subject page keeps Courses selected because it
-     sits below Courses. */
+     follows the page: a subject page keeps Subjects selected because it
+     sits below Subjects. */
   var NAV_ITEMS = [
     { id: 'overview', label: 'Overview', icon: 'overview', href: 'index.html' },
-    { id: 'courses', label: 'Courses', icon: 'courses', href: 'courses.html' },
+    { id: 'subjects', label: 'Subjects', icon: 'subjects', href: 'subjects.html' },
     { id: 'review', label: 'Review', icon: 'review', href: 'review.html' }
   ];
 
   /* Which sidebar entry reads as selected on each page. */
   var SELECTED_BY_VIEW = {
     overview: 'overview',
-    courses: 'courses',
-    subject: 'courses',
+    subjects: 'subjects',
+    subject: 'subjects',
     review: 'review'
   };
 
@@ -454,27 +454,27 @@
     var split = el('div', 'split');
     split.style.marginTop = '16px';
 
-    var courses = el('section', 'panel');
-    courses.appendChild(panelHead('Subjects'));
-    var list = el('div', 'course-list');
+    var subjectsPanel = el('section', 'panel');
+    subjectsPanel.appendChild(panelHead('Subjects'));
+    var list = el('div', 'subject-list');
     subjects.forEach(function (subject) {
-      /* The whole row is the way in, the same way the cards on Courses
+      /* The whole row is the way in, the same way the cards on Subjects
          are. A separate arrow button beside the name asked the learner
          to aim at a circle to reach the row they were already reading. */
-      var row = el('a', 'course-row');
+      var row = el('a', 'subject-row');
       row.href = subjectHref(subject);
-      var thumb = el('span', 'course-thumb');
+      var thumb = el('span', 'subject-thumb');
       thumb.innerHTML = ICONS.layers;
       row.appendChild(thumb);
 
-      var rowBody = el('div', 'course-body');
-      rowBody.appendChild(el('h3', 'course-title', subject.title));
+      var rowBody = el('div', 'subject-body');
+      rowBody.appendChild(el('h3', 'subject-title', subject.title));
       var total = subject.sections.reduce(function (sum, s) { return sum + s.cards; }, 0);
-      rowBody.appendChild(el('p', 'course-sub',
+      rowBody.appendChild(el('p', 'subject-sub',
         plural(courseSections(subject), 'section') + ' · ' + plural(total, 'card')));
       row.appendChild(rowBody);
 
-      var side = el('div', 'course-side');
+      var side = el('div', 'subject-side');
       var cleared = subject.sections.reduce(function (sum, s) { return sum + sectionProgress(s).cleared; }, 0);
       var chapters = subject.sections.reduce(function (sum, s) { return sum + s.chapters; }, 0);
       var pct = chapters ? Math.round((cleared / chapters) * 100) : 0;
@@ -482,8 +482,8 @@
       row.appendChild(side);
       list.appendChild(row);
     });
-    courses.appendChild(list);
-    split.appendChild(courses);
+    subjectsPanel.appendChild(list);
+    split.appendChild(subjectsPanel);
 
     var side = el('div', 'side-stack');
     side.appendChild(performancePanel());
@@ -492,11 +492,11 @@
     main.appendChild(split);
   }
 
-  function renderCourses() {
-    /* Courses is a top level page: it has no parent, so it carries no
+  function renderSubjects() {
+    /* Subjects is a top level page: it has no parent, so it carries no
        back control and no trail above it. */
     buildCrumbs([]);
-    titleEl.textContent = 'Courses';
+    titleEl.textContent = 'Subjects';
 
     var grid = el('div', 'card-grid');
     subjects.forEach(function (subject) {
@@ -530,18 +530,18 @@
   function renderSubject() {
     var subject = findSubject(param('subject'));
     if (!subject) {
-      location.replace('courses.html');
+      location.replace('subjects.html');
       return;
     }
 
-    /* The subject sits under Courses, so the trail starts there and the
+    /* The subject sits under Subjects, so the trail starts there and the
        back control points at the same place. */
     buildCrumbs([
-      { label: 'Courses', href: 'courses.html' },
+      { label: 'Subjects', href: 'subjects.html' },
       { label: subject.title }
     ]);
     titleEl.textContent = subject.title;
-    addBack({ href: 'courses.html' }, 'Back to Courses');
+    addBack({ href: 'subjects.html' }, 'Back to Subjects');
 
     var panel = el('section', 'panel');
     var rows = el('div', 'section-list');
@@ -554,7 +554,7 @@
       /* The whole row is the target. A separate arrow button beside the
          title asked the learner to aim at a small circle to get at the
          row they were already looking at. */
-      var row = el('a', 'section-row');
+      var row = el('div', 'section-row');
       row.href = sectionHref(section);
       /* The row carries its own id, so a check can tell the rows apart
          by what they are rather than by the title they happen to show.
@@ -601,7 +601,7 @@
       window.LH_REVIEW_CENTER.mount();
     }
   } else if (view === 'overview') renderOverview();
-  else if (view === 'courses') renderCourses();
+  else if (view === 'subjects') renderSubjects();
   else if (view === 'subject') renderSubject();
 
   /* Restore the offset after the content is in the document: scrolling

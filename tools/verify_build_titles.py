@@ -5,7 +5,7 @@ Usage:
     python tools/verify_build_titles.py
 
 A row's title says how many course sections the row holds. The site
-reads that number off the title and shows it on the Courses card, so a
+reads that number off the title and shows it on the Subjects card, so a
 title that says the wrong thing makes the site say the wrong thing.
 
 This round a title may carry a name in brackets: "Section 4 (First Four

@@ -70,9 +70,9 @@ async function testSite(browser, site, expectedSubjects) {
   /* ---- the sidebar holds the three top level pages ---- */
   const navLabels = (await page.locator('#site-nav .nav-item').allTextContents())
     .map((t) => t.trim().split('\n')[0]);
-  check(site + ': sidebar shows Overview, Courses and Review',
+  check(site + ': sidebar shows Overview, Subjects and Review',
     navLabels.length === 3 &&
-    navLabels[0] === 'Overview' && navLabels[1] === 'Courses' &&
+    navLabels[0] === 'Overview' && navLabels[1] === 'Subjects' &&
     navLabels[2] === 'Review', navLabels.join(','));
 
   const bodyText = await page.locator('body').innerText();
@@ -96,10 +96,10 @@ async function testSite(browser, site, expectedSubjects) {
   /* ---- the subject row on the overview is the way in too ----
      No arrow to aim at, and the row itself is the link. */
   check(site + ': the overview subject row has no arrow button',
-    (await page.locator('.course-row .icon-cta').count()) === 0);
+    (await page.locator('.subject-row .icon-cta').count()) === 0);
   check(site + ': the overview subject row is itself the link',
-    (await page.locator('.course-row a').count()) === 0 &&
-    (await page.locator('.course-row').first().evaluate((n) => n.tagName)) === 'A');
+    (await page.locator('.subject-row a').count()) === 0 &&
+    (await page.locator('.subject-row').first().evaluate((n) => n.tagName)) === 'A');
 
   /* ---- the performance panel holds the whole picture ----
      One panel: the site at the top, each subject below it. The
@@ -142,30 +142,30 @@ async function testSite(browser, site, expectedSubjects) {
   check(site + ': no MCQ entry', !/\bMCQ\b/.test(bodyText));
   check(site + ': no Planned badge', !/Planned/.test(bodyText));
 
-  /* ---- Courses is a top level page of its own ---- */
-  await page.locator('#site-nav a', { hasText: 'Courses' }).click();
+  /* ---- Subjects is a top level page of its own ---- */
+  await page.locator('#site-nav a', { hasText: 'Subjects' }).click();
   await page.waitForSelector('.tile-card');
   const subjectTitles = await page.locator('.tile-card h3').allTextContents();
-  check(site + ': courses page lists this site\'s subjects',
+  check(site + ': subjects page lists this site\'s subjects',
     subjectTitles.length === expectedSubjects.length &&
     expectedSubjects.every((s) => subjectTitles.includes(s)),
     subjectTitles.join(','));
 
-  /* Picking Courses from the sidebar makes Courses the first level of
+  /* Picking Subjects from the sidebar makes Subjects the first level of
      that interface, so it must not offer a route back to Overview. */
-  check(site + ': the courses page has no back control',
+  check(site + ': the subjects page has no back control',
     (await page.locator('.back-icon').count()) === 0);
-  check(site + ': the courses page breadcrumb does not mention Overview',
+  check(site + ': the subjects page breadcrumb does not mention Overview',
     !(await crumbText(page)).includes('Overview'),
     (await crumbText(page)).join('/'));
-  check(site + ': the courses page has no trail at all',
+  check(site + ': the subjects page has no trail at all',
     (await crumbText(page)).length === 0);
 
-  const activeOnCourses = await page.locator('#site-nav .nav-item.is-active')
+  const activeOnSubjects = await page.locator('#site-nav .nav-item.is-active')
     .allTextContents();
-  check(site + ': Courses is selected on the courses page',
-    activeOnCourses.length === 1 && activeOnCourses[0].startsWith('Courses'),
-    activeOnCourses.join(','));
+  check(site + ': Subjects is selected on the subjects page',
+    activeOnSubjects.length === 1 && activeOnSubjects[0].startsWith('Subjects'),
+    activeOnSubjects.join(','));
 
   /* ---- the subject card is the way in ----
      The card carries the name and the figures and nothing else: no
@@ -179,12 +179,12 @@ async function testSite(browser, site, expectedSubjects) {
     (await page.locator('.tile-card a').count()) === 0 &&
     (await page.locator('.tile-card').first().evaluate((n) => n.tagName)) === 'A');
 
-  /* ---- subject page: it sits under Courses ---- */
+  /* ---- subject page: it sits under Subjects ---- */
   await page.locator('.tile-card').first().click();
   await page.waitForSelector('.section-row');
   const subjectCrumb = await crumbText(page);
-  check(site + ': subject page breadcrumb reads Courses / subject',
-    subjectCrumb.length === 2 && subjectCrumb[0] === 'Courses',
+  check(site + ': subject page breadcrumb reads Subjects / subject',
+    subjectCrumb.length === 2 && subjectCrumb[0] === 'Subjects',
     subjectCrumb.join('/'));
   check(site + ': subject page has a back control',
     (await page.locator('.back-icon').count()) === 1);
@@ -192,13 +192,13 @@ async function testSite(browser, site, expectedSubjects) {
   /* The back control is a shape, not a word. */
   check(site + ': the back control shows no text',
     (await hasNoText(page, '.back-icon')) === true);
-  check(site + ': the back control points at Courses',
-    (await page.locator('.back-icon').getAttribute('href')) === 'courses.html');
+  check(site + ': the back control points at Subjects',
+    (await page.locator('.back-icon').getAttribute('href')) === 'subjects.html');
 
   const activeOnSubject = await page.locator('#site-nav .nav-item.is-active')
     .allTextContents();
-  check(site + ': Courses stays selected on the subject page',
-    activeOnSubject.length === 1 && activeOnSubject[0].startsWith('Courses'),
+  check(site + ': Subjects stays selected on the subject page',
+    activeOnSubject.length === 1 && activeOnSubject[0].startsWith('Subjects'),
     activeOnSubject.join(','));
 
   const sectionHref = await page.locator('.section-row').first().getAttribute('href');
@@ -476,14 +476,14 @@ async function testSite(browser, site, expectedSubjects) {
   check(site + ': browser forward returns to the flashcards page',
     (await page.locator('#startBtn').count()) === 1);
 
-  /* ---- the back control on the subject page leads to courses ---- */
+  /* ---- the back control on the subject page leads to subjects ---- */
   await page.goBack();
   await page.waitForSelector('.section-row');
   await page.locator('.back-icon').click();
   await page.waitForSelector('.tile-card');
-  check(site + ': the back control leads to the courses page',
+  check(site + ': the back control leads to the subjects page',
     (await page.locator('.tile-card').count()) > 0);
-  check(site + ': the courses page still offers no way back',
+  check(site + ': the subjects page still offers no way back',
     (await page.locator('.back-icon').count()) === 0);
 
   /* ---- scroll position is restored on the way back ----

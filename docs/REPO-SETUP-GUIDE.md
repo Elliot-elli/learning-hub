@@ -1062,7 +1062,7 @@ Cloudflare 后台 → GitHub Apps → 授权 `Elliot-elli/learning-hub`。
 ### 8.3 上线后的验收清单
 
 - [ ] `https://learning-hub-ap.pages.dev` 能打开，侧栏三项可见
-- [ ] Courses → Subject → Flashcards 四级导航走通
+- [ ] Subjects → Subject → Flashcards 四级导航走通
 - [ ] Review 页徽标数正确
 - [ ] 闪卡能翻、能存进度
 - [ ] 手机视口不横向溢出

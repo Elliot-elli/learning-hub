@@ -54,9 +54,9 @@ function url(site, file) {
     check(site + ': the overview renders from disk',
       (await page.locator('.stat-tile').count()) === 4);
 
-    await page.locator('#site-nav a', { hasText: 'Courses' }).click();
+    await page.locator('#site-nav a', { hasText: 'Subjects' }).click();
     await page.waitForSelector('.tile-card');
-    check(site + ': the courses page renders from disk',
+    check(site + ': the subjects page renders from disk',
       (await page.locator('.tile-card').count()) > 0);
 
     await page.locator('.tile-card').first().click();

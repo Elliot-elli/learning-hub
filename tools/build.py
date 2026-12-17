@@ -79,6 +79,12 @@ REVIEW_CSS = '<link rel="stylesheet" href="assets/css/review.css">'
 # The number the site shows for a subject is read from these titles, so
 # the count on the tile and the title on the subject page are the same
 # fact read twice, and they cannot drift apart.
+#
+# A title names a range of course sections: "Section 4" names one of
+# them, "Sections 4-5" names two. The range may start anywhere -- a
+# subject can hold several products side by side, and each row says
+# which part of the course it carries. Whether the rows of one subject
+# add up is a separate question, answered in subject_sections() below.
 SECTION_TITLE = re.compile(
     r'^\s*Sections?\s+(\d+)\s*(?:[-‐‑‒–—―]|\s+to\s+)?\s*(\d+)?'
     r'(?:\s*\(([^()]*)\))?\s*$',
@@ -101,16 +107,14 @@ def load_json(path):
         return json.load(fh)
 
 
-def course_section_count(title):
-    """How many course sections a row covers, read from the row's title.
+def course_section_span(title):
+    """The course sections a row's title names, as (first, last).
 
-    "Section 2" covers one of them. "Sections 1-3" covers three.
-    "Section 4 (First Four Shorter Selections)" covers one of them --
-    the name in brackets does not change the count.
+    "Section 4" names one of them; "Sections 4-5" names two.
 
-    None means the title does not say, and the caller refuses to build:
-    a row that does not say how many course sections it holds has no
-    number that can be shown next to its title.
+    None means the title does not say, and the caller refuses to
+    build: a row that does not say how many course sections it covers
+    has no number that can be shown next to its title.
     """
     m = SECTION_TITLE.match(title or '')
     if not m:
@@ -124,12 +128,51 @@ def course_section_count(title):
     last = int(m.group(2)) if m.group(2) else first
     if last < first:
         return None
-    # A range has to start at the first one: the deck's chapters run
-    # 1..N, so a title counting from 2 would describe chapters that are
-    # not in the deck.
-    if m.group(2) and first != 1:
+    return first, last
+
+
+def course_section_count(title):
+    """How many course sections a row covers, read from the row's title.
+
+    "Section 2" covers one of them. "Sections 1-3" covers three.
+    "Section 4 (First Four Shorter Selections)" covers one of them --
+    the name in brackets does not change the count.
+    """
+    span = course_section_span(title)
+    if span is None:
         return None
-    return last - first + 1
+    return span[1] - span[0] + 1
+
+
+def subject_sections(rows):
+    """The course sections a subject's rows cover together.
+
+    The rows of one subject have to tile the course: every section
+    from 1 up to the last one covered, each of them exactly once. A
+    gap means the subject is missing a course section; an overlap
+    means two rows claim the same one, and the number the site shows
+    would then be larger than the number of sections there are.
+
+    A row whose title does not say is left out here -- it is reported
+    on its own, and it would only make this message less clear.
+
+    Returns (first, last), or None when the rows do not tile.
+    """
+    covered = {}
+    for row in rows:
+        span = course_section_span(row.get('title'))
+        if span is None:
+            continue
+        for number in range(span[0], span[1] + 1):
+            if number in covered:
+                return None
+            covered[number] = row.get('id')
+    if not covered:
+        return None
+    last = max(covered)
+    if set(covered) != set(range(1, last + 1)):
+        return None
+    return 1, last
 
 
 def deck_stats(deck):
@@ -187,7 +230,8 @@ def validate(sites, decks):
             subject_ids.add(subject.get('id'))
 
             section_ids = set()
-            for section in subject.get('sections', []):
+            rows = subject.get('sections', [])
+            for section in rows:
                 if section.get('id') in section_ids:
                     problems.append('duplicate section id %s in %s'
                                     % (section.get('id'), sid))
@@ -205,6 +249,22 @@ def validate(sites, decks):
                     problems.append('row title does not say how many course '
                                     'sections it covers: %s in %s'
                                     % (section.get('title'), sid))
+                else:
+                    # A deck that says which course sections it holds
+                    # has to agree with the row that carries it. The
+                    # deck knows from the list it came from; the row
+                    # says it to the learner. Two accounts of one fact
+                    # that can drift apart are worth checking while
+                    # the build is still able to refuse.
+                    held = deck.get('courseSections')
+                    if held is not None:
+                        span = course_section_span(section['title'])
+                        named = list(range(span[0], span[1] + 1))
+                        if list(held) != named:
+                            problems.append(
+                                'deck %s holds course sections %s but its '
+                                'row title says %s'
+                                % (mid, held, named))
                 key = deck.get('storeKey')
                 if not key:
                     problems.append('deck without storeKey: ' + mid)
@@ -225,6 +285,16 @@ def validate(sites, decks):
                 if dupes:
                     problems.append('duplicate terms in %s: %s'
                                     % (mid, ', '.join(dupes)))
+
+            # The rows of one subject have to cover the course's
+            # sections between them, each of them once. A gap means a
+            # course section nobody covers; an overlap means two rows
+            # claim the same one, and the number the site shows would
+            # be bigger than the number of sections there are.
+            if rows and subject_sections(rows) is None:
+                problems.append('the rows of %s do not cover the course '
+                                'sections between them: %s'
+                                % (subject.get('id'), sid))
 
     if problems:
         raise SystemExit('content validation failed:\n  - '

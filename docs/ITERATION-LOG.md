@@ -2292,3 +2292,143 @@ V2.7 修了 v24（Social Science），V2.8 修了 v25（Science），
 - Social Science S4、Science S3、Literature S4 均已从 txt 词库接入
 - 转 CNAD（10 份成品），其中 Art History 那份要先跟用户确认换不换
 - 标签序列：下一个是 `v1.5.7`
+
+---
+
+## 附录 · iter-2026-12-16-03 · V3.0：接入 CNAP Fine Arts Sections 4-5（txt 词库直接进站）
+
+> 本轮从 V2.9 的断点续接。接手时 `tools/import_txt.py` 已重写完（识别标题行、
+> 剥离词条尾部方括号、拒绝跨 course section 切章），源 txt 已建立，
+> 但规则改造、模块生成、导航登记、判据、校验、部署、文档都还没做。
+
+### 交付什么
+
+| 项 | 值 |
+|---|---|
+| 新增牌组 | `ap-fine-arts-sections4-5`（**93 卡 / 5 章**：19/18/21/17/18） |
+| storeKey | `fx_fc_v1:ap-fine-arts-sections4-5` |
+| 源文件 | `docs/sources/ap-fine-arts-sections4-5.txt`（**逐字保留**，95 行 = 93 卡 + 2 个标题行） |
+| 导航行 | `Sections 4-5` → 模块 `ap-fine-arts-sections4-5` |
+| Fine Arts | 2 行 / **5 个 course section**（3+2）/ 164 张卡 |
+| 全站 | 622 → **715 张卡**（AP 710 + AD 5） |
+
+### 为什么是「一个牌组装 Sections 4-5」而不是拆成两个
+
+站内已有先例（Literature）：CNAP 成品装 Sections 1-3 是一个入口，
+txt 词库是另一个入口，两种来源**不合并**、各存各的存档键。
+本轮是同一份 txt 词库覆盖 Section 4 与 Section 5 两节，
+按 §2 第 17 条「一份来源装多个 course section」的做法，
+**仍是一个牌组、一行导航**，与 CNAP 成品那一行并列。
+
+成品牌组 `ap-fine-arts-sections1-3` **一个字都没动**：
+71 卡 / 3 章 / 24-24-23 / 存档键原样，反向验证专门验了这一条。
+
+### 行标题规则：从「区间必须从 1 起」升级为「学科级不重不漏」
+
+旧规则假定一个成品装 Sections 1-3、牌组章节 1..3 与 course section 一一对应，
+所以标题不能从 2 起数。站内出现第二个带多行的学科后
+（Fine Arts 的 `Sections 1-3` + `Sections 4-5`），这条规则会把第二个入口
+判成「说不出几个 section」——**误伤**。
+
+约束没有删，是**升级**了：
+
+- 标题级：区间可以从任意数字起（`Sections 4-5` → 2）；
+- 学科级：一个学科的所有行合起来必须把 course section 1..N
+  **覆盖齐、不重不漏**（`build.py` 的 `subject_sections()`）。
+
+旧规则挡不住的场景现在挡住了：
+
+| 缺陷 | 旧规则 | 新规则 |
+|---|---|---|
+| `Sections 1-3` + `Sections 4-5` | 拒绝（区间不从 1 起） | **接受**（覆盖 1..5） |
+| `Sections 1-3` + `Section 5` | 拒绝 | 拒绝（漏了 Section 4） |
+| `Sections 1-3` + `Sections 3-5` | 拒绝 | 拒绝（两行抢 Section 3） |
+
+后两条是旧规则**根本没管**的：重复计数会让站内显示的 section 数
+（求和）与真实的 course section 数不符。
+
+### 牌组自称的 course section 与行标题互相核对
+
+txt 牌组的模块带 `courseSections`（从源文件标题行读出来的 `[4, 5]`），
+行标题说的是同一件事的另一种说法。两处独立记录若不核对，
+改一处不改正处，站内会显示「2 个 course section」而牌组实际装的是别的。
+
+→ 构建阶段核对：模块的 `courseSections` 必须等于行标题区间的展开。
+→ 反向验证注入「行标题改成 `Section 4`（说 1 个）」，构建当场拒绝。
+
+### 词条尾部的方括号标记
+
+源文件里 `in Pursuit of Venus [infected]` 带了清单作者留的批注。
+站内 606 个词条无一带方括号 → 卡面上撞见一个看不懂的括号没有意义。
+→ 清洗规则加第 4 项：词条尾部方括号标记去掉，**词条本身不动**。
+→ 源文件逐字保留（`docs/sources/` 里那行仍带标记），清洗只发生在站内模块一侧。
+
+### 章节切分：按作品组边界
+
+93 张卡切 5 章，每章不跨 course section 边界：
+
+| 章 | 张数 | 覆盖 |
+|---|---|---|
+| 1 | 19 | Section 4：北极航路与普雷特画派 + 毛利/太平洋影像装置 |
+| 2 | 18 | Section 4：奥斯曼与东方主义 + 墨西哥 + 离散与黑人艺术 |
+| 3 | 21 | Section 5：浪漫主义艺术歌曲与其技法 |
+| 4 | 17 | Section 5：摇滚与民谣流行 |
+| 5 | 18 | Section 5：音乐剧与影视配乐 |
+
+### 导入器扩展（V2.9 断点处已重写，本轮验证后定稿）
+
+- **识别标题行**：`Section 4 Global Currents` 这样的行把词库分成多个 course section。
+  判据是**两个条件同时成立**：上一张卡的释义已完句 **且** section 号递增 ——
+  只看一个都会误判（一个把续行读成标题，一个把定义读成标题）。
+- **拒绝跨 course section 切章**：一章是一段学习，course section 是课程自己的划分。
+- **共用一个读法**：导入器与校验器都调 `cards_from_source()`，
+  「源文件怎么读」只有一处定义，不会两边跑偏。
+- **连带修**：`verify_txt_sources.py` 还在调签名已变的 `parse_source()`，改为共用入口。
+
+### 本轮撞出的三个真问题
+
+1. **反向验证污染构建产物，而「树干净」不覆盖产物**
+   —— 注入「删掉成品牌组一张卡」后重建站点，撤销时只还原源文件、**不重建产物**
+   → `site/ap/assets/data/modules.js` 留着那张被删的卡。
+   下一轮 `verify_v26_modules.js` 报「成品牌组 70 卡 ≠ 71 卡」，
+   看起来像成品牌组被改了，实际是**产物陈旧**。
+   `tracked_files()` 原本只列 `assets/content/templates/tools/docs`，**不含 `site/`**
+   → 残留对「树干净」完全隐形。
+   **修法**：新增 `product_files()`，反向验证跑完**先重建再比对**，产物与源一起纳入 digest。
+   v29 与 v30 两个脚本都改了。
+
+2. **json 缩进错了也能解析，后果是「行被悄悄丢掉」**
+   —— 编辑 `content/sites/ap.json` 时把 `sections` 数组提前闭合，
+   JSON 依然合法，但那一行学科被挪到了数组外面，构建照跑、导航少一行、零报错。
+   反向验证脚本开头的「json 往返一致」检查抓到了它 ——
+   **排版检查恰好是这类错误的哨兵**。
+
+3. **跨牌组重名要查，但不用改**
+   —— `Portolan chart` 与 `Sequence` 在新词库里各出现一次，
+   也都在成品牌组 `ap-fine-arts-sections1-3` 里。
+   Literature 已有先例（Symbol / External / Internal Conflict），
+   **跨牌组同名合法**：复习主键含 sectionId，跨牌组同名不冲突。
+   站内 606 个词条逐个比对新词库，**无内部重复**。
+
+### 校验
+
+| 类别 | 结果 |
+|---|---|
+| 静态 | build / content（**715 卡**逐条对账）/ baseline / css-vars / cnap-sources / txt-sources / build-titles 全绿 |
+| 浏览器 | v24-v30 专项全绿；browser 232 项 / file-mode 23 项 / v22 / v23 / flashcard-back / overview-progress 全绿 |
+| 反向 | v30 **16 组**缺陷注入全部抓住；v29 与 v30 跑完**产物逐字节归位** |
+| 溢出 | 新牌组 93 卡 × 3 视口逐卡实测，**零溢出**（最长释义 167 字符，最紧余 105px） |
+| 行标题 | 标题级 23 条 + 学科级 9 条，全绿 |
+| 站点隔离 | AD 站 `site.js` 无任何 fine-arts 字样 |
+
+### 本轮未做（有意排除）
+
+- **不合并成品牌组**：`ap-fine-arts-sections1-3` 一个字没动，
+  合并就得改 storeKey，已用过的学生会进度失联。
+- **不改站内 606 个既有词条**：`Portolan chart` / `Sequence` 的重名不动。
+- **不部署生产站**：本轮先出预览站供验收，验收通过后再合并 main、打标签、发生产。
+
+### 下一轮
+
+- 标签序列：下一个是 `v1.5.7`
+- CNAD（10 份成品）侧待接，其中 Art History 那份要先跟用户确认换不换

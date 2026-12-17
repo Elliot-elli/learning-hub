@@ -155,6 +155,24 @@ window.LH_SITE = {
           "courseSections": 3,
           "deckTitle": "AP Fine Arts",
           "subjectLine": "AP Fine Arts Sections 1-3"
+        },
+        {
+          "id": "fine-arts-sections4-5",
+          "title": "Sections 4-5",
+          "module": "ap-fine-arts-sections4-5",
+          "storeKey": "fx_fc_v1:ap-fine-arts-sections4-5",
+          "cards": 93,
+          "chapters": 5,
+          "chapterCards": [
+            19,
+            18,
+            21,
+            17,
+            18
+          ],
+          "courseSections": 2,
+          "deckTitle": "AP Fine Arts",
+          "subjectLine": "AP Fine Arts Sections 4-5"
         }
       ]
     },

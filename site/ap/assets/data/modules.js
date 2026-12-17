@@ -2411,6 +2411,422 @@ window.AP_MODULES = {
       }
     ]
   },
+  "ap-fine-arts-sections4-5": {
+    "id": "ap-fine-arts-sections4-5",
+    "type": "flashcards",
+    "title": "AP Fine Arts",
+    "subjectLine": "AP Fine Arts Sections 4-5",
+    "storeKey": "fx_fc_v1:ap-fine-arts-sections4-5",
+    "courseSections": [
+      4,
+      5
+    ],
+    "sections": [
+      {
+        "num": 1,
+        "label": "Sections 4-5",
+        "levels": [
+          {
+            "id": "1.1",
+            "cards": [
+              {
+                "term": "The North-West Passage",
+                "definition": "An 1874 British painting of an aging sailor and a young woman that combines symbols of naval power with anxiety over dangerous Arctic exploration."
+              },
+              {
+                "term": "Sir John Everett Millais",
+                "definition": "The British artist and founding member of a mid-nineteenth-century reformist painters' group who created an image of family sorrow associated with an Arctic sea route."
+              },
+              {
+                "term": "Northwest Passage",
+                "definition": "The historically sought water route through the Arctic north of Canada connecting the Atlantic and Pacific Oceans."
+              },
+              {
+                "term": "Pre-Raphaelite Brotherhood",
+                "definition": "A group of young English painters founded in 1848 that rejected academic idealization in favor of close observation, vivid color, and intricate detail."
+              },
+              {
+                "term": "Royal Academy of Art",
+                "definition": "The influential British institution where young painters trained and exhibited, and where the featured Victorian artist studied as a child."
+              },
+              {
+                "term": "Idealization",
+                "definition": "The representation of people or things as perfected forms rather than with all the imperfections of direct observation."
+              },
+              {
+                "term": "Portolan chart",
+                "definition": "A historical navigational map emphasizing coastlines, ports, and routes used by sailors."
+              },
+              {
+                "term": "Franklin expedition",
+                "definition": "The ill-fated 1845 British Arctic voyage involving two ships whose crews were lost while seeking a northern trade route."
+              },
+              {
+                "term": "Imperial heroism",
+                "definition": "A patriotic portrayal of courage and sacrifice in service of a powerful state's overseas ambitions."
+              },
+              {
+                "term": "in Pursuit of Venus",
+                "definition": "A large-scale, scrolling digital video installation that reimagines European encounters with Indigenous Pacific communities through staged performances."
+              },
+              {
+                "term": "Lisa Reihana",
+                "definition": "The Māori artist from New Zealand whose moving-image work revisits colonial encounters in Oceania from Indigenous perspectives."
+              },
+              {
+                "term": "Māori",
+                "definition": "The Indigenous people of New Zealand whose customary arts, performances, and ancestral traditions inform a featured video installation."
+              },
+              {
+                "term": "Mana",
+                "definition": "A sacred or spiritual power understood in Māori culture to be present in people, objects, and artistic creations."
+              },
+              {
+                "term": "Panorama",
+                "definition": "A wide, continuous pictorial spectacle designed to immerse spectators in an expansive or seemingly moving scene."
+              },
+              {
+                "term": "Video installation",
+                "definition": "An artwork displayed in a physical space using projected or screen-based moving images, often combined with sound."
+              },
+              {
+                "term": "Les Sauvages de la Mer Pacifique",
+                "definition": "An early nineteenth-century French panoramic wallpaper portraying an idealized view of Pacific peoples and landscapes."
+              },
+              {
+                "term": "Intangible cultural heritage",
+                "definition": "Practices and knowledge passed across generations, including oral traditions, rituals, performing arts, and customary skills."
+              },
+              {
+                "term": "Taonga",
+                "definition": "A Māori term for treasured possessions that can encompass material objects as well as valued cultural practices."
+              },
+              {
+                "term": "Cultural encounter",
+                "definition": "An interaction between peoples from different traditions that can bring exchange, misunderstanding, conflict, or lasting change."
+              }
+            ]
+          },
+          {
+            "id": "1.2",
+            "cards": [
+              {
+                "term": "Young Woman Reading",
+                "definition": "An 1880 painting depicting a fashionably dressed, educated Muslim woman studying a sacred text in a carefully rendered Ottoman interior."
+              },
+              {
+                "term": "Osman Hamdi Bey",
+                "definition": "An Ottoman painter, archaeologist, and museum director who employed European pictorial techniques to represent complex contemporary Turkish life."
+              },
+              {
+                "term": "Orientalism",
+                "definition": "A European tradition of representing North Africa and the Middle East through imagined, often exoticized scenes shaped by Western expectations."
+              },
+              {
+                "term": "Ottoman Empire",
+                "definition": "The historical state centered on present-day Turkey whose cultural traditions and institutions shaped the career of the featured Turkish painter."
+              },
+              {
+                "term": "Paris Salon",
+                "definition": "A major French exhibition venue at which nineteenth-century painters presented works to public audiences and critics."
+              },
+              {
+                "term": "Self-Portrait on the Borderline between Mexico and the United States",
+                "definition": "A 1932 painting placing its creator between a landscape of Mexican history and nature and one of American machines and industry."
+              },
+              {
+                "term": "Frida Kahlo",
+                "definition": "The Mexican painter renowned for intimate symbolic portrayals of personal identity, bodily experience, and national heritage."
+              },
+              {
+                "term": "Mestizaje",
+                "definition": "The experience or concept of mixed ancestry, especially the blending of Indigenous and European heritage in Latin American identity."
+              },
+              {
+                "term": "Indigenismo",
+                "definition": "A cultural and political emphasis on Indigenous peoples and traditions within the formation of modern Mexican national identity."
+              },
+              {
+                "term": "Mexican muralism",
+                "definition": "A twentieth-century movement producing large public wall paintings that emphasized social themes and the nation's Indigenous heritage."
+              },
+              {
+                "term": "Retablo",
+                "definition": "A small devotional image or altarpiece, often made on inexpensive metal for personal or household religious use in Mexican traditions."
+              },
+              {
+                "term": "Pan-American identity",
+                "definition": "A sense of cultural or historical connection extending across the peoples and nations of the Americas."
+              },
+              {
+                "term": "Diaspora",
+                "definition": "A population dispersed from a shared homeland whose members may retain cultural memories and connections across countries."
+              },
+              {
+                "term": "Between the Two My Heart is Balanced",
+                "definition": "A 1991 painting of two Black women traveling in a boat and throwing away maps, reflecting on displacement and freedom to define one's own journey."
+              },
+              {
+                "term": "Lubaina Himid",
+                "definition": "A British artist born in Zanzibar whose paintings and installations explore African diasporic histories and overlooked Black experiences."
+              },
+              {
+                "term": "Black British Art Movement",
+                "definition": "A late twentieth-century movement seeking greater visibility for artists of African and Caribbean heritage and challenging exclusions in British art history."
+              },
+              {
+                "term": "The Slave Ship",
+                "definition": "An 1840 British Romantic painting confronting the brutality of the transatlantic trade in enslaved Africans."
+              },
+              {
+                "term": "Windrush era",
+                "definition": "The period of substantial post-1948 Caribbean migration to Britain associated with the arrival of a named passenger ship."
+              }
+            ]
+          },
+          {
+            "id": "1.3",
+            "cards": [
+              {
+                "term": "Hebrides Overture",
+                "definition": "An orchestral piece inspired by a German composer's visit to Scottish scenery, including a famous sea cave."
+              },
+              {
+                "term": "Saudades do Brasil",
+                "definition": "A set of twelve piano works in which a French composer recalled his experiences in South America."
+              },
+              {
+                "term": "Fanny Mendelssohn Hensel",
+                "definition": "A nineteenth-century German composer whose optimistic setting of a Goethe poem about wandering was published in 1846."
+              },
+              {
+                "term": "Franz Schubert",
+                "definition": "The Austrian composer who wrote two celebrated linked collections of songs about wandering and personal sorrow."
+              },
+              {
+                "term": "Song cycle",
+                "definition": "A group of individual vocal compositions connected by a shared narrative, theme, or musical elements."
+              },
+              {
+                "term": "Die schöne Müllerin",
+                "definition": "A set of twenty songs tracing a traveling young miller's hopes, unrequited love, and unhappiness."
+              },
+              {
+                "term": "Winterreise",
+                "definition": "A linked collection of songs portraying a heartbroken traveler moving through a bleak winter landscape."
+              },
+              {
+                "term": "Lied",
+                "definition": "A German-language art song, typically composed for solo voice with piano accompaniment."
+              },
+              {
+                "term": "Wanderlied",
+                "definition": "A German art song published as the second piece of a six-song collection, setting optimistic poetry about movement and accomplishment."
+              },
+              {
+                "term": "Sechs Lieder Op 1",
+                "definition": "A set of six published songs whose second selection is an uplifting setting of poetry by Johann Wolfgang von Goethe."
+              },
+              {
+                "term": "Word-painting",
+                "definition": "A compositional method in which musical gestures directly imitate or illustrate the literal meaning of sung text."
+              },
+              {
+                "term": "Text expression",
+                "definition": "The shaping of musical ideas to reinforce the emotional or rhetorical meaning of lyrics without necessarily depicting them literally."
+              },
+              {
+                "term": "Arpeggio",
+                "definition": "The successive sounding of the individual pitches of a chord rather than their simultaneous presentation."
+              },
+              {
+                "term": "Block chord",
+                "definition": "A harmonic sonority whose component pitches are sounded together rather than one after another."
+              },
+              {
+                "term": "Melisma",
+                "definition": "The singing of several pitches on a single syllable of text."
+              },
+              {
+                "term": "Syllabic text-setting",
+                "definition": "A vocal style in which each syllable of the words is generally matched to one musical note."
+              },
+              {
+                "term": "Strophic form",
+                "definition": "A design in which successive verses of different words are sung to essentially the same melody."
+              },
+              {
+                "term": "Sequence",
+                "definition": "The repetition of a melodic or harmonic pattern at a higher or lower pitch level."
+              },
+              {
+                "term": "Chromaticism",
+                "definition": "The use of pitches or harmonic motion outside the basic notes of the prevailing key or scale."
+              },
+              {
+                "term": "Crescendo",
+                "definition": "A gradual increase in musical loudness."
+              },
+              {
+                "term": "Train rhythm",
+                "definition": "A repeated rhythmic accompaniment evoking the continuous chugging or motion of a locomotive."
+              }
+            ]
+          },
+          {
+            "id": "1.4",
+            "cards": [
+              {
+                "term": "Born to Be Wild",
+                "definition": "A 1968 Steppenwolf hit inspired by its writer's automobile journeys and later closely associated with motorcycle culture through a 1969 film."
+              },
+              {
+                "term": "Mars Bonfire",
+                "definition": "The songwriter who wrote Steppenwolf's famous highway anthem after driving through Southern California in a used Ford Falcon."
+              },
+              {
+                "term": "Steppenwolf",
+                "definition": "The hard-rock band whose 1968 recording of a celebrated song about open-road freedom reached number two on the American charts."
+              },
+              {
+                "term": "Easy Rider",
+                "definition": "A 1969 counterculture film about two motorcyclists that prominently featured a famous Steppenwolf track."
+              },
+              {
+                "term": "Riff",
+                "definition": "A short, repeated and recognizable musical pattern, especially one that drives a rock song."
+              },
+              {
+                "term": "Verse-chorus form",
+                "definition": "A popular-song design alternating narrative or changing lyrical sections with a recurring refrain."
+              },
+              {
+                "term": "Pre-chorus",
+                "definition": "A transitional section that builds from a verse toward the recurring main refrain, often changing the harmony."
+              },
+              {
+                "term": "Outro",
+                "definition": "The concluding passage of a popular song, often played by instruments alone."
+              },
+              {
+                "term": "Diminuendo",
+                "definition": "A gradual decrease in musical loudness."
+              },
+              {
+                "term": "Rock fade",
+                "definition": "An ending in which the music continues while its volume gradually diminishes."
+              },
+              {
+                "term": "Heavy metal",
+                "definition": "A loud rock genre generally associated with strongly amplified or distorted guitars, prominent beats, and extended instrumental solos."
+              },
+              {
+                "term": "Fast Car",
+                "definition": "A 1988 song in which a vehicle initially symbolizes escape from poverty, but the narrator gradually confronts persistent personal and financial difficulties."
+              },
+              {
+                "term": "Tracy Chapman",
+                "definition": "The American singer-songwriter whose 1988 breakthrough track explored economic struggle, aspiration, and an unequal relationship."
+              },
+              {
+                "term": "Luke Combs",
+                "definition": "The country singer whose later recording of a well-known 1988 song achieved major success and led to a duet with its original writer."
+              },
+              {
+                "term": "Hook",
+                "definition": "The memorable melodic or lyrical idea that draws listeners' attention and anchors a popular song."
+              },
+              {
+                "term": "Bridge",
+                "definition": "A contrasting section that may interrupt repeated verses and refrains before earlier material returns."
+              },
+              {
+                "term": "Pedal steel guitar",
+                "definition": "A string instrument played on a horizontal console with mechanisms that allow the performer to alter pitches and tone while sounding notes."
+              }
+            ]
+          },
+          {
+            "id": "1.5",
+            "cards": [
+              {
+                "term": "Titanic the musical",
+                "definition": "A 1997 Broadway production about the doomed ocean liner whose music and lyrics were written by Maury Yeston."
+              },
+              {
+                "term": "Maury Yeston",
+                "definition": "The American composer and lyricist who created the score for a Tony-winning Broadway production about a famous ocean liner."
+              },
+              {
+                "term": "Musical theater book",
+                "definition": "The spoken dialogue and overall dramatic narrative of a stage musical, distinct from its lyrics and score."
+              },
+              {
+                "term": "Orchestration",
+                "definition": "The assignment of musical material to particular instruments and instrumental combinations."
+              },
+              {
+                "term": "The Launching",
+                "definition": "An opening sequence of a Broadway maritime musical that portrays the grandeur of an ocean liner and the excitement of its departure."
+              },
+              {
+                "term": "Disjunct melody",
+                "definition": "A melodic line that moves chiefly by skips and leaps rather than adjacent scale steps."
+              },
+              {
+                "term": "Conjunct melody",
+                "definition": "A melodic line that moves mainly by neighboring notes or small stepwise intervals."
+              },
+              {
+                "term": "Hemiola",
+                "definition": "A rhythmic effect in which accents or note groupings suggest a different meter from the prevailing pulse."
+              },
+              {
+                "term": "Modulation",
+                "definition": "A shift from one tonal center or key to another within a musical passage."
+              },
+              {
+                "term": "Segue",
+                "definition": "A continuous transition from one musical number or section into another without a pause."
+              },
+              {
+                "term": "Star Trek Main Title",
+                "definition": "A 1966 television theme by Alexander Courage that combines an atmospheric opening, a recurring spacecraft fanfare, and a lively final melody."
+              },
+              {
+                "term": "Alexander Courage",
+                "definition": "The composer of the original theme for a science-fiction television series featuring the starship Enterprise."
+              },
+              {
+                "term": "Gene Roddenberry",
+                "definition": "The creator of a 1960s science-fiction television series who later supplied lyrics to its originally wordless theme."
+              },
+              {
+                "term": "Enterprise Fanfare",
+                "definition": "A brass motif linked to exterior images of a fictional spaceship and reused across many episodes and later productions."
+              },
+              {
+                "term": "Space Theme",
+                "definition": "The opening portion of a 1960s science-fiction title cue, marked by slow, widely spaced, bell-like tones."
+              },
+              {
+                "term": "Beguine",
+                "definition": "A Caribbean-derived dance style with a characteristic syncopated accompaniment, also used as the name for the final portion of a television theme."
+              },
+              {
+                "term": "Wordless voice",
+                "definition": "A vocal sound produced without meaningful lyrics, often by sustaining open vowels over an instrumental accompaniment."
+              },
+              {
+                "term": "Quartal harmony",
+                "definition": "An approach to chord construction emphasizing intervals of a fourth rather than conventional stacks of thirds."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "ap-literature-sections1-3": {
     "id": "ap-literature-sections1-3",
     "type": "flashcards",

@@ -141,9 +141,26 @@
       是同一件事读两遍，不可能互相矛盾。
       - 推导在 `tools/build.py` 的 `course_section_count()`；
         构建时会**拒绝说不出几个 course section 的行标题**。
+      - 🔴 **行标题的区间可以从任意数字起**（2026-12-17 改）：
+        一个学科可以有多行，每行说它带的是课程里的哪一段 ——
+        Literature 的 `Sections 1-3` + `Section 4`、
+        Fine Arts 的 `Sections 1-3` + `Sections 4-5` 都是这种。
+        旧规则「区间必须从 1 起」是为「一个成品装 Sections 1-3」那种
+        单一入口定的，多行并存后它会误伤第二行。
+      - 🔴 **改由学科级约束接管**：一个学科的所有行合起来必须
+        **把 course section 1..N 覆盖齐、且不重不漏**
+        （`build.py` 的 `subject_sections()`）。
+        漏一节（`Sections 1-3` + `Section 5`）或两行抢一节
+        （`Sections 1-3` + `Sections 3-5`）都会让构建拒绝 ——
+        重复计数会让站内显示的 section 数比真实的少或多。
       - 站点层用 `assets/js/site.js` 的 `courseSections(subject)` 求和。
       - 判据：`tools/verify_content.py`（行标题与产物里的数字一致 +
-        站点层没有退回按行数数）、`tools/verify_v26_modules.js`（卡面数字与行标题一致）。
+        站点层没有退回按行数数）、`tools/verify_v26_modules.js`（卡面数字与行标题一致）、
+        `tools/verify_build_titles.py`（标题规则 + 学科级覆盖，两层各一组用例）。
+    - 🔴 **牌组自称的 course section 与行标题要互相核对**（2026-12-17 加）：
+      txt 牌组的模块带 `courseSections`（从源文件标题行读出来的），
+      行标题说的是同一件事的另一种说法 —— 构建阶段核对两者一致，
+      一处改了另一处没改，当场拒绝。
     - ⚠️ **不要为了让数据「更真」把牌组内部拆成 3 个 section**：
       引擎在 `GAME.sections.length > 1` 时会显示分组标题，
       于是每组只有一个按钮，还多一行「SECTION 1 / chapter1」的重复说明 ——
@@ -154,10 +171,20 @@
     - **源文件逐字保留**：txt 原样存进 `docs/sources/<模块 id>.txt`，
       一行一个「Term: definition」，包括源文里的换行与标点原样。
       站内模块是它的重塑，不是重写。
-    - **只做三项排版清理，一字不改**：① 释义跨行时接回一行
+    - **只做四项排版清理，一字不改**：① 释义跨行时接回一行
       （词表会折行，卡片只有一行）；② 去掉释义开头遗留的分隔破折号；
-      ③ 释义首字母大写、句末补句号 —— 全站卡片都这么读。
+      ③ 释义首字母大写、句末补句号 —— 全站卡片都这么读；
+      ④ 词条尾部方括号里的标记（如 `[infected]`）是清单作者留的批注，
+      不是词条的一部分 —— 站内 606 个词条无一带方括号，
+      让学生在卡面上撞见一个看不懂的括号没有意义。
       实测 67 条里动了 5 条，其余 62 条一字未动。
+    - **一份词库可以覆盖多个 course section**：源文件里用标题行分隔
+      （`Section 4 Global Currents` / `Section 5 Journeys of Hope`），
+      导入器读这些标题、记进模块的 `courseSections`，
+      并拒绝把一个 course section 切到两章里 ——
+      一章是一段学习，course section 是课程自己的划分。
+      🔴 **标题行不能与续行混淆**：判据是「上一张卡的释义已完句」
+      且「section 号递增」，两个条件缺一不可。
     - **章节切分是决定，写进登记**：txt 没有章节结构，
       切分由 `--chapter-sizes` 指定，并记在 `docs/baseline/txt-sources.json`，
       校验脚本据此复核。**章节数是存档契约的一部分**（引擎按
@@ -219,16 +246,23 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
 | AP Social Science | `fx_fc_v1:ap-social-science-section3` | 77 | 3 | CNAP 成品 |
 | AP Social Science | `fx_fc_v1:ap-social-science-section4` | 67 | 4 | **txt 词库**（2026-12-15） |
 | AP Fine Arts | `fx_fc_v1:ap-fine-arts-sections1-3` | 71 | 3 | CNAP 成品（Sections 1-3 合体） |
+| AP Fine Arts | `fx_fc_v1:ap-fine-arts-sections4-5` | 93 | 5 | **txt 词库**（2026-12-17） |
 | AP Literature | `fx_fc_v1:ap-literature-sections1-3` | 61 | 3 | CNAP 成品（Sections 1-3 合体） |
 | AP Literature | `fx_fc_v1:ap-literature-section4` | 16 | 2 | **txt 词库**（2026-12-16） |
 | AD Art History | `fx_fc_v1:ad-art-history-section1` | 5 | 1 | 早期产物（与 CNAD 归档那份不是同一份） |
 
-- 合计 **622 张卡**（AP 站 617 + AD 站 5）。
+- 合计 **715 张卡**（AP 站 710 + AD 站 5）。
 - ⚠️ **Literature 现在有两行、两副牌组**：`Sections 1-3`（CNAP 成品，合体一行）
   与 `Section 4`（txt 词库，独立一行）。
   成品是一份文件装三个 course section，txt 词库没有这个结构 ——
   **两种来源不合并，各存各的存档键**。合并就得改 storeKey，
   已用过的学生会进度失联（§2 第 15 条）。
+- ⚠️ **Fine Arts 现在也是两行、两副牌组**（2026-12-17）：
+  `Sections 1-3`（CNAP 成品）与 `Sections 4-5`（txt 词库，93 卡 / 5 章）。
+  站内现在有两个学科带多行，行标题的区间因此**不再从 1 起**
+  （`Sections 4-5` 是第二个入口），由学科级「不重不漏」约束接管（§2 第 16 条）。
+  Courses 卡上的 Fine Arts 仍显示正确的 **5 个 course section**（3+2），
+  因为站点层是现算的，从没写死过数字。
 - 章节编号**全局按牌组顺序** `chapter1`、`chapter2`……，**不是** `2.1` / `2.2`。
 - 三个 storeKey 与 v2 逐字符相同 → v2 时期学生的复习进度直接可用。
 
@@ -326,12 +360,12 @@ export NODE_PATH=C:/Users/EDY/.workbuddy/binaries/node/workspace/node_modules
 
 "$PY" tools/build.py                       # 构建两个站
 "$PY" tools/build.py ap                    # 只构建 AP（AD 产物逐字节不变）
-"$PY" tools/verify_content.py              # 622 卡逐条对账 + 章节切分 + 站点隔离 + section 数口径
+"$PY" tools/verify_content.py              # 715 卡逐条对账 + 章节切分 + 站点隔离 + section 数口径
 "$PY" tools/verify_baseline.py             # 游戏资产 sha256
 "$PY" tools/check_css_vars.py              # CSS 变量全部可解析
 "$PY" tools/verify_cnap_sources.py         # 站内模块与 CNAP 成品逐卡一致
-"$PY" tools/verify_txt_sources.py          # 站内模块与源 txt 逐卡一致
-"$PY" tools/verify_build_titles.py         # 行标题规则（章节数读取 + 括号标注）
+"$PY" tools/verify_txt_sources.py          # 站内模块与源 txt 逐卡一致 + course section 对得上
+"$PY" tools/verify_build_titles.py         # 行标题规则（章节数读取 + 括号标注 + 学科级不重不漏）
 "$PY" "C:/Users/EDY/.workbuddy/skills/stop-waffling-skills/scripts/check_copy.py" . --severity P0,P1,P2
 node tools/verify_browser.js               # 浏览器实测（232 项）
 node tools/verify_v22_interactions.js      # V2.2 三项需求专项
@@ -342,6 +376,7 @@ node tools/verify_v26_modules.js           # V2.6 Fine Arts / Literature 接入�
 node tools/verify_v27_modules.js           # V2.7 Social Science Section 4（txt 接入）专项（19 项）
 node tools/verify_v28_modules.js           # V2.8 Science Section 3（txt 接入）专项（19 项）
 node tools/verify_v29_modules.js           # V2.9 Literature Section 4（txt 接入）专项（26 项）
+node tools/verify_v30_modules.js           # V3.0 Fine Arts Sections 4-5（txt 接入）专项（29 项）
 "$PY" tools/verify_v23_negatives.py        # V2.3 反向验证（5 组缺陷注入必须被抓）
 "$PY" tools/verify_v24_negatives.py        # V2.4 反向验证（10 组缺陷注入必须被抓）
 "$PY" tools/verify_v25_negatives.py        # V2.5 反向验证（14 组缺陷注入必须被抓）
@@ -349,6 +384,7 @@ node tools/verify_v29_modules.js           # V2.9 Literature Section 4（txt 接
 "$PY" tools/verify_v27_negatives.py        # V2.7 反向验证（10 组缺陷注入必须被抓）
 "$PY" tools/verify_v28_negatives.py        # V2.8 反向验证（10 组缺陷注入必须被抓）
 "$PY" tools/verify_v29_negatives.py        # V2.9 反向验证（14 组缺陷注入必须被抓）
+"$PY" tools/verify_v30_negatives.py        # V3.0 反向验证（16 组缺陷注入必须被抓）
 "$PY" tools/verify_txt_negatives.py        # txt 来源反向验证（6 组缺陷注入必须被抓）
 node tools/verify_file_mode.js             # file:// 双击打开（23 项）
 node tools/verify_card_overflow.js <module-id>  # 卡面溢出实测（桌面/平板/手机三档）
@@ -523,6 +559,61 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
       要造就得造到**缩到下限仍装不下**（约 2000 字符），
       实测抓出 3 处、退出码 1。
 
+29. **反向验证的注入会污染构建产物，而「树干净」不覆盖产物**
+    （V3.0 撞出，V2.9 脚本同源缺陷一并修）——
+    注入「删掉成品牌组一张卡」后重建站点，注入撤销时**只还原源文件，
+    不重建产物** → `site/ap/assets/data/modules.js` 留着那张被删的卡。
+    下一轮跑 `verify_v26_modules.js` 就报「成品牌组 70 卡 ≠ 71 卡」，
+    看起来像成品牌组被改了，实际是**产物陈旧**。
+    🔴 **排查这类「明明没改却 FAIL」先重建产物再判** ——
+    否则会去查一个根本没被碰过的文件。
+    → `tracked_files()` 原本只列 `assets/content/templates/tools/docs`，
+      **不含 `site/`** → 产物残留对「树干净」完全隐形。
+    → 修法：`product_files()` 单独列出产物，
+      反向验证跑完**先重建再比对**，产物与源一起纳入 digest 比较。
+    → 反向验证的两个脚本（v29 / v30）都改了。
+
+30. **json 缩进错了也能解析，且后果是「行被悄悄丢掉」**
+    （V3.0 撞出）——
+    编辑 `content/sites/ap.json` 时把某个学科的 `sections` 数组
+    提前闭合，**JSON 依然合法**，但那一行学科被挪到了数组外面 ——
+    构建照跑，导航少一行，没人报错。
+    → 反向验证脚本开头的「json 往返一致」检查能抓住：
+      它要求文件渲染回 json 后与原文逐字节相同，缩进一错立刻 FAIL。
+      这是「排版检查」而不是「语义检查」，但恰好是这类错误的哨兵。
+    → 反向验证跑失败后**先重建产物**（见第 29 条），再继续下一轮。
+
+31. **行标题的「区间必须从 1 起」是单入口时代的规则，多行并存后会误伤**
+    （V3.0 改）——
+    旧规则假定一个成品装 Sections 1-3、牌组章节 1..3 与之一一对应，
+    所以标题不能从 2 起数。站内出现第二个带多行的学科后
+    （Fine Arts 的 `Sections 1-3` + `Sections 4-5`），
+    这条规则会把第二个入口判成「说不出几个 section」。
+    → 不是删掉了事：约束**升级**为学科级 ——
+      一个学科的所有行合起来必须把 course section 1..N 覆盖齐、不重不漏
+      （`build.py` 的 `subject_sections()`）。
+    → 旧规则挡不住的场景现在挡住了：
+      漏一节（`Sections 1-3` + `Section 5`）与两行抢一节
+      （`Sections 1-3` + `Sections 3-5`）都会让构建拒绝 ——
+      重复计数会让站内显示的 section 数与真实的不符。
+    → `verify_build_titles.py` 两层各一组用例：标题级 23 条 + 学科级 9 条。
+
+32. **牌组自称的 course section 与行标题是两处独立记录，必须互相核对**
+    （V3.0 加）——
+    txt 牌组的模块带 `courseSections`（从源文件标题行读出），
+    行标题说的是同一件事。两者若不核对，改一处不改正处，
+    站内会显示「2 个 course section」而牌组实际装的是别的。
+    → 构建阶段核对：模块的 `courseSections` 必须等于行标题区间的展开。
+    → 反向验证注入「行标题改成 `Section 4`（说 1 个）」，
+      构建当场拒绝（`holds course sections`）。
+
+33. **词条尾部的方括号标记不是词条的一部分**（V3.0 加进清理项）——
+    源文件里 `in Pursuit of Venus [infected]` 带了作者留的批注。
+    站内 606 个词条无一带方括号 → 卡面上撞见一个看不懂的括号没有意义。
+    → 清洗规则加第 4 项：词条尾部方括号标记去掉，词条本身不动。
+    → 源文件**逐字保留**（`docs/sources/` 里那行仍带标记），
+      清洗只发生在站内模块这一侧。
+
 ---
 
 ## 9. 已知取舍（别当 bug 修）
@@ -593,7 +684,8 @@ tools/{build.py,import_cnap.py,import_txt.py,register_module.py,check_css_vars.p
       verify_txt_negatives.py,verify_build_titles.py,verify_browser.js,verify_file_mode.js,
       verify_card_overflow.js,verify_v24_modules.js,
       verify_v25_modules.js,verify_v27_modules.js,verify_v28_modules.js,
-      verify_v29_modules.js,verify_v29_negatives.py,shots.js,
+      verify_v29_modules.js,verify_v29_negatives.py,
+      verify_v30_modules.js,verify_v30_negatives.py,shots.js,
       game-baseline.json}
 ```
 

@@ -14,6 +14,18 @@ number still comes from the part in front. The build has to accept that
 and refuse the titles that would make the number disagree with the
 title.
 
+The rule has two parts, and they sit at different levels:
+
+  * a title has to say something -- "Section 4" names one section,
+    "Sections 4-5" names two. A range may start anywhere, because a
+    subject can hold several rows side by side and each says which
+    part of the course it carries;
+  * the rows of one subject have to cover the course's sections
+    between them, each of them once. A gap leaves a section nobody
+    covers; an overlap makes two rows claim the same one, and the
+    number the site shows would be bigger than the number of sections
+    there are.
+
 Every case here is checked against the build alone: the point is the
 rule that reads the title, not what the page shows afterwards.
 """
@@ -47,15 +59,18 @@ def render(data):
     return json.dumps(data, ensure_ascii=False, indent=2) + '\n'
 
 
-# (title, expected count). None means the build must refuse the title:
-# there is no number to show next to it.
+# (title, expected count). None means the title does not say, so there
+# is no number to show next to it.
 CASES = [
     ('Section 1', 1),
     ('Section 4', 1),
     ('Sections 1-3', 3),
     ('Sections 1-2', 2),
-    ('Sections 4 to 6', None),
-    ('Sections 2-3', None),
+    # A range may start anywhere: a subject can hold a row that
+    # carries the second half of the course.
+    ('Sections 4-5', 2),
+    ('Sections 4 to 6', 3),
+    ('Sections 2-3', 2),
     ('All Sections', None),
     ('', None),
     ('Section', None),
@@ -75,6 +90,24 @@ CASES = [
     # Unbalanced brackets are a typo, not a note.
     ('Section 4 (First Four Shorter Selections', None),
     ('Section 4 First Four Shorter Selections)', None),
+    # A range that ends before it starts names nothing.
+    ('Sections 3-1', None),
+]
+
+# The rows of one subject have to cover the course's sections between
+# them. These are lists of titles: None means the rows do not tile.
+TILING = [
+    (['Section 1'], (1, 1)),
+    (['Sections 1-3'], (1, 3)),
+    (['Sections 1-3', 'Sections 4-5'], (1, 5)),
+    (['Sections 1-3', 'Section 4'], (1, 4)),
+    (['Section 1', 'Section 2', 'Section 3'], (1, 3)),
+    # A gap: section 2 belongs to nobody.
+    (['Section 1', 'Section 3'], None),
+    (['Sections 1-2', 'Sections 4-5'], None),
+    # An overlap: two rows claim section 2.
+    (['Sections 1-3', 'Sections 3-5'], None),
+    (['Section 2', 'Section 2'], None),
 ]
 
 
@@ -96,6 +129,21 @@ def main():
         else:
             print('  FAIL  %-46r -> %s, expected %s' % (title, got, expected))
             failures.append(title)
+
+    print('\n=== the rule that reads a subject\'s rows together ===')
+    for titles, expected in TILING:
+        rows = [{'id': 'row%d' % i, 'title': t}
+                for i, t in enumerate(titles)]
+        try:
+            got = build.subject_sections(rows)
+        except Exception as exc:
+            got = 'raised %s' % type(exc).__name__
+        if got == expected:
+            print('  ok    %-46r -> %s' % (titles, got))
+        else:
+            print('  FAIL  %-46r -> %s, expected %s'
+                  % (titles, got, expected))
+            failures.append(str(titles))
 
     # The rule is also used to refuse the whole site, so a title the
     # rule cannot read has to stop the build. This is checked on the
@@ -151,6 +199,54 @@ def main():
                 'ok   ' if ok else 'FAIL ', value))
         if not ok:
             failures.append(value)
+
+    # A subject whose rows leave a gap, or claim the same section
+    # twice, has to stop the build as well.
+    print('\n=== the build refuses rows that do not cover the sections ===')
+
+    def with_fine_arts_titles(values):
+        copy = json.loads(original)
+        for subject in copy['subjects']:
+            if subject['id'] != 'fine-arts':
+                continue
+            for row, value in zip(subject['sections'], values):
+                row['title'] = value
+        return render(copy)
+
+    for values, should_fail in [
+        (['Sections 1-3'], False),
+        (['Sections 1-3', 'Sections 4-5'], False),
+        # A gap: section 4 belongs to nobody.
+        (['Sections 1-3', 'Section 5'], True),
+        # An overlap: two rows claim section 3.
+        (['Sections 1-3', 'Sections 3-5'], True),
+    ]:
+        write(path, with_fine_arts_titles(values))
+        crashed = False
+        try:
+            result = subprocess.run([PY, os.path.join(TOOLS, 'build.py')],
+                                    cwd=ROOT, capture_output=True, text=True)
+            output = result.stdout + result.stderr
+            refused = result.returncode != 0
+            said = 'do not cover the course sections' in output
+            crashed = 'Traceback' in output
+        except Exception:
+            refused = True
+            said = True
+            crashed = True
+        finally:
+            write(path, original)
+
+        if should_fail:
+            ok = refused and said and not crashed
+            print('  %s  %-46r -> the build refused it' % (
+                'ok   ' if ok else 'FAIL ', values))
+        else:
+            ok = not refused and not crashed
+            print('  %s  %-46r -> the build accepted it' % (
+                'ok   ' if ok else 'FAIL ', values))
+        if not ok:
+            failures.append(str(values))
 
     # The file has to be back exactly as it was.
     if read(path) != original:

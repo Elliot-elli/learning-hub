@@ -108,10 +108,9 @@ CASES = [
         'file': SITES,
         'edit': 'numbered_note',
         'check': 'browser',
-        # The note is allowed to name the section, but not to carry a
-        # number of its own: the number the site shows comes from the
-        # front of the title, and a second one would only let the two
-        # disagree.
+        # The note is allowed to name the section. A number of its own
+        # is not: the site shows the one in front of the brackets, so
+        # two of them means no way to choose.
         'expect': ['does not say how many course sections',
                    'duplicate storeKey'],
     },
@@ -210,9 +209,8 @@ def apply_edit(text, kind):
                 row['title'] = 'Part Four'
     elif kind == 'numbered_note':
         # The bracketed name carries a number of its own. The build has
-        # to refuse it: the number the site shows is the one in front
-        # of the brackets, and a second one would only let them
-        # disagree.
+        # to refuse it: the site shows the one in front of the
+        # brackets, so two of them means no way to choose.
         subject = [s for s in data['subjects'] if s['id'] == 'literature'][0]
         for row in subject['sections']:
             if row['id'] == 'literature-section4':
@@ -273,6 +271,24 @@ def tracked_files():
     return sorted(out)
 
 
+def product_files():
+    """The built site, which the injections also change.
+
+    A case that edits a deck and rebuilds leaves the product with the
+    defect in it. The source file is put back, but the product is not
+    rebuilt, so it keeps the card that was dropped. The next round of
+    checks would then read a product nobody shipped. So the product
+    is rebuilt when the run is over and compared here as well.
+    """
+    out = []
+    base = os.path.join(ROOT, 'site')
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = [d for d in dirnames if d != 'legacy']
+        for name in filenames:
+            out.append(os.path.relpath(os.path.join(dirpath, name), ROOT).replace('\\', '/'))
+    return sorted(out)
+
+
 def build():
     result = subprocess.run([PY, os.path.join(TOOLS, 'build.py')],
                             cwd=ROOT, capture_output=True, text=True)
@@ -315,7 +331,7 @@ def main():
             raise SystemExit('[FAIL] %s 的排版与 json 往返不一致，先统一格式'
                              % case['file'])
 
-    watched = tracked_files()
+    watched = tracked_files() + product_files()
     before = digest_tree(watched)
 
     failures = []
@@ -339,7 +355,11 @@ def main():
             print('  FAIL  %s -> the check still passed (code=%s)' % (case['name'], code))
             failures.append(case['name'])
 
-    build()
+    code, output = build()
+    if code != 0:
+        print('\nFAIL: the site does not build again')
+        print(output)
+        failures.append('the site does not build again')
     after = digest_tree(watched)
     if after != before:
         changed = [k for k in before if before[k] != after.get(k)]

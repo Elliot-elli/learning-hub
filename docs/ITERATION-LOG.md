@@ -2717,3 +2717,27 @@ CF Pages 从 main 自动发布（构建命令留空，直接发已入库的 `sit
 | 改名专项 | `tools/verify_v31_rename.py`（新增） | 全绿 |
 | 文案 | check_copy P0/P1/P2 | 全绿 |
 | 跳转 | 本地实测 `/courses` → **301** → `/subjects` → 200 | 通过 |
+
+### 🔴 差点污染提交的坑：反向验证的注入残留被 `git add -A` 一起提交
+
+跑完 `verify_v26_negatives.py` 后，那组「AD 站被塞进 AP 牌组」的注入**没有还原干净**：
+`content/sites/ad.json` 里多出一行指向 `ap-fine-arts-sections1-3` 的学科行。
+此时 `git add -A` 把它连同本轮改动一起提交了 → 构建被拒
+（`the rows of art-history do not cover the course sections between them`）。
+
+**为什么没当场发现**：提交时构建已经跑过，而污染是在**跑反向验证之后**才进的工作区。
+「跑完校验 → 提交」之间隔了一步手动操作。
+
+**怎么修的**：`git checkout main -- content/sites/ad.json` 还原内容 → 重建产物 →
+新增一个提交（不 amend，保留历史）。最终 `git diff main --stat` 里
+**没有任何 content/ 或 content/modules/ 的改动**，证明污染已彻底清除。
+
+**教训**（与本项目 V3.0 那条「凡是会重建的脚本，收尾都必须重建产物」同源）：
+**跑完反向验证后，提交前必须重建产物 + 看 `git status`**。
+反向验证脚本自己报「树干净」不等于工作区干净 —— 它的 digest 清单
+（`tracked_files()`）只覆盖 assets/content/templates/tools，**不含 `site/`**，
+产物层的残留对它完全隐形。
+
+→ 本轮已把这组既有用例的失败记在案上（v26 4 组、v24 2 组、v25 2 组，
+均经对照组证实是改动前就存在的），但**反向验证的还原覆盖不全**这件事本身，
+在修好那几组之前仍然是每轮都要防的。

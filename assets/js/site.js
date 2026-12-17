@@ -554,7 +554,7 @@
       /* The whole row is the target. A separate arrow button beside the
          title asked the learner to aim at a small circle to get at the
          row they were already looking at. */
-      var row = el('div', 'section-row');
+      var row = el('a', 'section-row');
       row.href = sectionHref(section);
       /* The row carries its own id, so a check can tell the rows apart
          by what they are rather than by the title they happen to show.

@@ -13,7 +13,7 @@
 | 站点 | 入口 | 内容 |
 |---|---|---|
 | AP Learning Hub | `site/ap/index.html` | Science（178 卡）、Social Science（291 卡）、Fine Arts（164 卡）、Literature（77 卡） |
-| AD Learning Hub | `site/ad/index.html` | Science（137 卡）、Economics（101 卡） |
+| AD Learning Hub | `site/ad/index.html` | Science（137 卡）、Economics（101 卡）、Literature（20 卡） |
 
 ---
 
@@ -156,6 +156,17 @@
         → **没有用户明确要求，不得自行添加显示名**。
           用户给的源文件里有名字（`Section 4 Global Currents`），
           那是源文件逐字存档的一部分，**站内不把它当标题显示**。
+      - 🔴 **行也可以用字段声明它覆盖哪几节**（2026-12-18 V3.4 加）：
+        行标题写的是**名字而不是编号**时（用户点名要的，
+        如 AD Literature 的 `The Remains of The Day`），
+        编号由行自己的 `courseSections` 字段说（`"courseSections": [1]`）。
+        两种说法**同时出现时必须一致**，不一致当场拒绝 ——
+        一行说两件不同的事，站点只能挑一个。
+        → `build.py` 的 `row_course_span()` 读两处，
+          `course_section_count()` 只读标题（老路径不变）。
+        → **字段里的节号是「哪几节」，不是「几节」** ——
+          学科级平铺要知道每行占的是哪一节，光说数量不够。
+        → 判据：`tools/verify_build_titles.py`（字段用例 13 组 + 平铺 5 组）。
       - 🔴 **改由学科级约束接管**（2026-12-17 加）：
         一个学科的所有行合起来必须**把 course section 1..N 覆盖齐、
         且不重不漏**（`build.py` 的 `subject_sections()`）。
@@ -272,14 +283,16 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
 | AD Science | `fx_fc_v1:ad-science-section3` | 37 | 2 | **txt 词库**（2026-12-18） |
 | AD Economics | `fx_fc_v1:ad-economics-section1` | 7 | 1 | CNAD 成品（2026-12-18） |
 | AD Economics | `fx_fc_v1:ad-economics-section2` | 94 | 4 | CNAD 成品（2026-12-18） |
+| AD Literature | `fx_fc_v1:ad-literature-novel` | 20 | 1 | CNAD 成品（2026-12-18） |
 
-- 合计 **948 张卡**（AP 站 710 + AD 站 238）。
-- ⚠️ **AD 站现在有 Science、Economics 两个学科、五行**（2026-12-18）：
+- 合计 **968 张卡**（AP 站 710 + AD 站 258）。
+- ⚠️ **AD 站现在有 Science、Economics、Literature 三个学科、六行**（2026-12-18）：
   - Science 三行：`Section 1`（CNAD 成品，19 卡 / 1 章）、
     `Section 2`（CNAD 成品，81 卡 / 3 章）、
     `Section 3`（txt 词库，37 卡 / 2 章）。
   - Economics 两行：`Section 1`（CNAD 成品，7 卡 / 1 章）、
     `Section 2`（CNAD 成品，94 卡 / 4 章）。
+  - Literature 一行：`The Remains of The Day`（CNAD 成品，20 卡 / 1 章）。
   🔴 **Art History 学科已删除**（5 张占位卡，不是最终上线内容）。
   🔴 **CNAD 成品路线的牌组逐字保留**，包括成品自带的「释义小写开头、没有句号」
   写法 —— 站内的 AP Science Section 1 同样如此，**只有 txt 词库路线才做大小写与句号清理**。
@@ -290,6 +303,18 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
   （`fx_fc_v1:ad-science-section2`、`fx_fc_v1:ad-economics-section2`）
   —— 与 AP 侧处理 `ap-science-section2b` 的做法一致。
   🔴 Section 3 的词库切法沿用站内同规模先例 `ap-fine-arts-section4`（同为 37 卡 → 19,18）。
+- ⚠️ **两站现在都有 Literature 学科**（2026-12-18 V3.4）——
+  AP 的 Literature 是文学概念（Sections 1-3 + Section 4），
+  AD 的 Literature 是小说《The Remains of The Day》，**内容完全不同**。
+  🔴 **同名不等于泄漏** —— 隔离靠**牌组 id 前缀**（`ap-` / `ad-`）与
+  「对方独有的学科名」两条，不靠学科名穷举。
+  → `verify_content.py` 的 `FOREIGN_TEXT` 现在是
+  AP 侧 `['Art History', 'Economics']`、AD 侧 `['Social Science', 'Fine Arts']`，
+  **`Literature` 两边都有，不能进这张表**（进去必然误报）。
+  → 同理 `Science` 也不在表里（两站都有）。
+  🔴 **AD 的 Literature 那一行标题写的是书名，不是编号**
+  （`The Remains of The Day`）—— 用户点名要的，节号由行自己的
+  `courseSections` 字段说。详见上文「行也可以用字段声明它覆盖哪几节」。
 - ⚠️ **Literature 现在有两行、两副牌组**：`Sections 1-3`（CNAP 成品，合体一行）
   与 `Section 4`（txt 词库，独立一行）。
   成品是一份文件装三个 course section，txt 词库没有这个结构 ——
@@ -405,7 +430,7 @@ export NODE_PATH=C:/Users/EDY/.workbuddy/binaries/node/workspace/node_modules
 
 "$PY" tools/build.py                       # 构建两个站
 "$PY" tools/build.py ap                    # 只构建 AP（AD 产物逐字节不变）
-"$PY" tools/verify_content.py              # 948 卡逐条对账 + 章节切分 + 站点隔离 + section 数口径
+"$PY" tools/verify_content.py              # 968 卡逐条对账 + 章节切分 + 站点隔离 + section 数口径
 "$PY" tools/verify_baseline.py             # 游戏资产 sha256
 "$PY" tools/check_css_vars.py              # CSS 变量全部可解析
 "$PY" tools/verify_cnap_sources.py         # 站内模块与 CNAP 成品逐卡一致

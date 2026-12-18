@@ -1035,8 +1035,8 @@ async function testReview(browser, site, subjectIds) {
       ['Science', 'Social Science', 'Fine Arts', 'Literature']);
     await testReview(browser, 'ap',
       ['science', 'social-science', 'fine-arts', 'literature']);
-    await testSite(browser, 'ad', ['Science', 'Economics']);
-    await testReview(browser, 'ad', ['science', 'economics']);
+    await testSite(browser, 'ad', ['Science', 'Economics', 'Literature']);
+    await testReview(browser, 'ad', ['science', 'economics', 'literature']);
   } finally {
     await browser.close();
   }

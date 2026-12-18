@@ -112,6 +112,64 @@ TILING = [
     (['Section 2', 'Section 2'], None),
 ]
 
+# A row that says which course sections it holds in a field rather
+# than in its title. (row, expected span or None, note)
+ROW_FIELDS = [
+    ({'id': 'a', 'title': 'The Remains of The Day', 'courseSections': [1]},
+     (1, 1), 'a name in the title, the number in the field'),
+    ({'id': 'a', 'title': 'Some Book', 'courseSections': [2, 3]},
+     (2, 3), 'the field can name several sections'),
+    ({'id': 'a', 'title': 'Sections 1-3', 'courseSections': [1, 2, 3]},
+     (1, 3), 'both ways saying the same thing'),
+    # The two ways have to agree. A row that claims one section in
+    # its title and another in its field is saying two different
+    # things, and the site would have to pick one of them.
+    ({'id': 'a', 'title': 'Section 1', 'courseSections': [2]},
+     None, 'the title and the field disagree'),
+    ({'id': 'a', 'title': 'Sections 1-3', 'courseSections': [1]},
+     None, 'the field names fewer than the title'),
+    # A field that does not say which sections are covered cannot be
+    # used: the site has to know the number to show it.
+    ({'id': 'a', 'title': 'Some Book', 'courseSections': []},
+     None, 'an empty field says nothing'),
+    ({'id': 'a', 'title': 'Some Book', 'courseSections': [0]},
+     None, 'zero is not a section'),
+    ({'id': 'a', 'title': 'Some Book', 'courseSections': [1, 1]},
+     None, 'the same section twice'),
+    ({'id': 'a', 'title': 'Some Book', 'courseSections': [1, 3]},
+     None, 'a gap in the middle of the field'),
+    ({'id': 'a', 'title': 'Some Book', 'courseSections': 1},
+     None, 'a single number instead of a list'),
+    ({'id': 'a', 'title': 'Some Book', 'courseSections': ['1']},
+     None, 'a number written as text'),
+    ({'id': 'a', 'title': 'Some Book', 'courseSections': [True]},
+     None, 'a boolean is not a section number'),
+    ({'id': 'a', 'title': 'Some Book'},
+     None, 'neither the title nor the field says'),
+]
+
+# The rows of one subject, some of them naming their sections in a
+# field. (rows, expected span or None, note)
+FIELD_TILING = [
+    ([{'id': 'r1', 'title': 'The Remains of The Day',
+       'courseSections': [1]}], (1, 1), 'one row, named after a book'),
+    ([{'id': 'r1', 'title': 'Book A', 'courseSections': [1]},
+      {'id': 'r2', 'title': 'Book B', 'courseSections': [2]}], (1, 2),
+     'two rows, each named after a book'),
+    ([{'id': 'r1', 'title': 'Sections 1-2'},
+      {'id': 'r2', 'title': 'Book B', 'courseSections': [3]}], (1, 3),
+     'the two ways of saying it used together'),
+    # A gap: section 2 belongs to nobody.
+    ([{'id': 'r1', 'title': 'Book A', 'courseSections': [1]},
+      {'id': 'r2', 'title': 'Book C', 'courseSections': [3]}], None,
+     'a gap between two named rows'),
+    # An overlap: two rows claim section 2.
+    ([{'id': 'r1', 'title': 'Book A', 'courseSections': [1]},
+      {'id': 'r2', 'title': 'Book B', 'courseSections': [2]},
+      {'id': 'r3', 'title': 'Book C', 'courseSections': [2]}], None,
+     'two rows claiming one section'),
+]
+
 
 def main():
     failures = []
@@ -146,6 +204,36 @@ def main():
             print('  FAIL  %-46r -> %s, expected %s'
                   % (titles, got, expected))
             failures.append(str(titles))
+
+    # A row may name its course sections in a field instead of in its
+    # title. That is for a row whose title is a name rather than a
+    # number -- a row for one book is called after the book. The rows
+    # of a subject still have to cover the course's sections between
+    # them, each of them once, and the two ways of saying it have to
+    # agree when a row uses both.
+    print('\n=== a row that names its sections in a field ===')
+    for row, expected, note in ROW_FIELDS:
+        try:
+            got = build.row_course_span(row)
+        except Exception as exc:
+            got = 'raised %s' % type(exc).__name__
+        if got == expected:
+            print('  ok    %-58r -> %-10s %s' % (row, got, note))
+        else:
+            print('  FAIL  %-58r -> %s, expected %s' % (row, got, expected))
+            failures.append(str(row))
+
+    print('\n=== rows that name their sections in a field still tile ===')
+    for rows, expected, note in FIELD_TILING:
+        try:
+            got = build.subject_sections(rows)
+        except Exception as exc:
+            got = 'raised %s' % type(exc).__name__
+        if got == expected:
+            print('  ok    %-58s -> %-10s' % (note, got))
+        else:
+            print('  FAIL  %-58s -> %s, expected %s' % (note, got, expected))
+            failures.append(note)
 
     # The rule is also used to refuse the whole site, so a title the
     # rule cannot read has to stop the build. This is checked on the

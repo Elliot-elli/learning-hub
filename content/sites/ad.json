@@ -43,6 +43,21 @@
           "module": "ad-economics-section2"
         }
       ]
+    },
+    {
+      "id": "literature",
+      "title": "Literature",
+      "description": "A novel and its shorter selections.",
+      "sections": [
+        {
+          "id": "literature-novel",
+          "title": "The Remains of The Day",
+          "courseSections": [
+            1
+          ],
+          "module": "ad-literature-novel"
+        }
+      ]
     }
   ]
 }

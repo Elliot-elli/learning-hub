@@ -292,9 +292,20 @@ const PRODUCT = {
   /* ---------- the other site is untouched ---------- */
   await page.goto(u('ad', 'subjects.html'));
   await page.waitForSelector('.tile-card');
-  const adText = await page.locator('body').innerText();
-  check('the AD site shows nothing of Literature',
-    adText.indexOf('Literature') === -1, adText.slice(0, 80));
+  /* Both sites have a Literature subject now, so the name on the page
+     says nothing about which site a deck belongs to. The deck list
+     does. */
+  const adDecks = await page.evaluate(() => {
+    var ids = [];
+    (window.LH_SITE.subjects || []).forEach(function (subject) {
+      subject.sections.forEach(function (section) { ids.push(section.module); });
+    });
+    return ids;
+  });
+  check('the AD site ships no AP deck',
+    adDecks.length > 0 &&
+    adDecks.every(function (id) { return id.indexOf('ap-') !== 0; }),
+    adDecks.join(','));
 
   check('no console errors on the way', errors.length === 0,
     errors.slice(0, 3).join(' | '));

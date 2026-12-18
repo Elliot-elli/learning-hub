@@ -169,6 +169,65 @@ def course_section_count(title):
     return span[1] - span[0] + 1
 
 
+def row_course_span(row):
+    """Which course sections a row covers, from the row itself.
+
+    A row may say which course sections it holds in one of two ways,
+    and only one of them has to be there:
+
+      * the title says it -- "Section 2", "Sections 1-3";
+      * the row says it in a ``courseSections`` field, which holds the
+        numbers of the sections the row covers.
+
+    The second way is for a row whose title is a name rather than a
+    number: a row for a single book is called after the book, and
+    there is no number in that to read. The numbers still have to come
+    from somewhere, because the site shows how many there are on the
+    Subjects card, and the rows of a subject have to cover the
+    course's sections between them, each of them once.
+
+    When the row says both, the two have to agree. A row that claims
+    three sections in its title and one in its field is saying two
+    different things about the same row, and the site would have to
+    pick one of them.
+
+    Returns (first, last), or None when neither says anything.
+    """
+    span = course_section_span(row.get('title'))
+    declared = row.get('courseSections')
+
+    if declared is None:
+        return span
+    if not isinstance(declared, list) or not declared:
+        return None
+    if any(not isinstance(n, int) or isinstance(n, bool) for n in declared):
+        return None
+    if len(set(declared)) != len(declared):
+        return None
+    if any(n < 1 for n in declared):
+        return None
+
+    numbers = sorted(declared)
+    if span is not None:
+        # The title names the sections too. They have to be the same
+        # ones, or the row is saying two different things.
+        if list(numbers) != list(range(span[0], span[1] + 1)):
+            return None
+        return span
+
+    if numbers != list(range(numbers[0], numbers[-1] + 1)):
+        return None
+    return numbers[0], numbers[-1]
+
+
+def row_course_count(row):
+    """How many course sections a row covers."""
+    span = row_course_span(row)
+    if span is None:
+        return None
+    return span[1] - span[0] + 1
+
+
 def subject_sections(rows):
     """The course sections a subject's rows cover together.
 
@@ -185,7 +244,7 @@ def subject_sections(rows):
     """
     covered = {}
     for row in rows:
-        span = course_section_span(row.get('title'))
+        span = row_course_span(row)
         if span is None:
             continue
         for number in range(span[0], span[1] + 1):
@@ -270,7 +329,8 @@ def validate(sites, decks):
                 if deck.get('id') != mid:
                     problems.append('deck id mismatch: %s != %s'
                                     % (deck.get('id'), mid))
-                if course_section_count(section.get('title')) is None:
+                span = row_course_span(section)
+                if span is None:
                     problems.append('row title does not say how many course '
                                     'sections it covers: %s in %s'
                                     % (section.get('title'), sid))
@@ -283,7 +343,6 @@ def validate(sites, decks):
                     # the build is still able to refuse.
                     held = deck.get('courseSections')
                     if held is not None:
-                        span = course_section_span(section['title'])
                         named = list(range(span[0], span[1] + 1))
                         if list(held) != named:
                             problems.append(
@@ -354,7 +413,7 @@ def build_site_data(site, decks):
                 'cards': info['cards'],
                 'chapters': info['chapters'],
                 'chapterCards': info['chapterCards'],
-                'courseSections': course_section_count(section['title']),
+                'courseSections': row_course_count(section),
                 'deckTitle': deck.get('title', ''),
                 'subjectLine': deck.get('subjectLine', ''),
             })

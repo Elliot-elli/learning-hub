@@ -3135,3 +3135,93 @@ Economics 的 101 张卡里没有 Social Science / Fine Arts / Literature 任何
 因为后者不在常规校验链里（要联网才跑）。
 → **凡是写「这一轮有什么」的断言，都要过一遍「下一轮加东西会不会撞红」**，
 线上验收脚本也算在内。
+
+---
+
+## iter-2026-12-18-03 — AD 站接入 Literature 学科（行标题用书名）
+
+**起点**：AD 站已有 Science、Economics 两个学科，本轮加 Literature。
+用户指定：学科名 `Literature`，行标题用书名 **The Remains of The Day**，
+放在学科第一行位置。
+
+### 一、成品与冲突
+
+来源 `CNAD_Flashcards html/Literature/CNAD Literature Novel Flashcards.html`：
+20 卡 / 1 章，旧形状（`sections[]` + `levels[]`），
+成品自带的存档键是 `fx_fc_v1:ad-literature-novel`（无批次后缀，站内沿用）。
+
+🔴 **冲突**：站内的行标题必须能读出「这一行覆盖几个 course section」，
+因为 Subjects 卡上要显示这个数、学科内所有行要能把 course section 平铺。
+`SECTION_TITLE` 正则要求标题以 `Section N` 开头，
+纯书名 `The Remains of The Day` 读不出数 → **build 会直接拒绝**。
+
+用户要的是「行标题就是书名」，这是显示层的要求；
+course section 数是数据层的要求。**两件事分开，各走各的路。**
+
+### 二、解法：行自己声明它覆盖哪几节
+
+给行配置加一个可选字段 `courseSections`，里面是**节号列表**：
+
+```json
+{
+  "id": "literature-novel",
+  "title": "The Remains of The Day",
+  "courseSections": [1],
+  "module": "ad-literature-novel"
+}
+```
+
+- 页面显示的仍然是 `title` → 用户要的「The Remains of The Day」原样出现；
+- `build.py` 新增 `row_course_span()`：先读字段，再看标题，
+  **两处都有时必须一致**，不一致当场拒绝（一行说两件不同的事，站点只能挑一个）；
+- `course_section_count()` 保持只读标题，老路径一个字没动。
+
+🔴 **字段里是「哪几节」，不是「几节」** —— 学科级平铺要知道每行占的是哪一节，
+光说数量不够。第一版我写成了数字（`"courseSections": 1`），
+探针一跑就发现它无法表达「第 2、3 节」，且与 title 冲突时无法核对 → 改成列表。
+
+**判据**：`tools/verify_build_titles.py` 加了 **13 组字段用例 + 5 组平铺用例**：
+冲突、空列表、0、重复、不连续、整数而非列表、字符串、布尔、两处都没说 —— 全部要拒。
+
+### 三、连带要改的判据
+
+- **`verify_v26_modules.js` / `verify_v29_modules.js`**：
+  两条「AD 站不显示 Literature」——**两站现在都有 Literature 学科**，断言前提已失效。
+  改成「**AD 站不装 AP 的牌组**」（更准，且能真的证伪）。
+- **`verify_v33_modules.js`**：`AP_ONLY_SUBJECTS` 里去掉 `Literature`。
+- **`verify_content.py`**：`FOREIGN_TEXT` 改成「对方独有的学科名」——
+  AP 侧 `['Art History', 'Economics']`、AD 侧 `['Social Science', 'Fine Arts']`。
+  🔴 **`Literature` 与 `Science` 两边都有，都不能进这张表**（进去必然误报）。
+  `check_section_counts` 改用 `row_course_count()` 读行（新旧两种写法都吃）。
+
+### 四、验收结果
+
+| 环节 | 结果 |
+|---|---|
+| 静态链 | build / verify_content（968 卡）/ verify_cnap_sources / verify_txt_sources / verify_baseline / check_css_vars / verify_build_titles **全绿** |
+| 浏览器主链 | `verify_browser.js` **全绿**；V2.2～V3.4 各版专项脚本全绿 |
+| 卡片溢出 | 新牌组三视口**无溢出** |
+| 反向验证 | 本轮 **16 组注入全部抓住**，文件树与构建产物还原干净 |
+| 文案校验 | `check_copy.py --severity P0,P1,P2` 全过 |
+| 文档数字 | 指南里的 md5 表逐行脚本核对，**10/10 一致** |
+
+### 五、通用教训
+
+1. 🔴 **显示层的要求与数据层的要求要分开，各走各的路** ——
+   用户要「行标题是书名」，而 course section 数是站点要显示的数据。
+   把两件事塞进同一个字段（标题里既要名字又要编号）就会撞上正则。
+   → 给数据层一个自己的字段，让显示层保持用户要的样子。
+2. 🔴 **同名不等于泄漏** —— 两站都有 Literature（还有 Science），
+   隔离靠**牌组 id 前缀**与「对方独有的学科名」，
+   靠学科名穷举必然误报，而且误报会掩盖真正的泄漏。
+3. 🔴 **「学科级平铺」是学科内的，不是全站的** ——
+   我第一版反向注入把 AD Literature 的行设成 section 1，
+   想让它和 Science 的 section 1 撞车，结果**根本没撞**：
+   不同学科的 section 号各算各的。必须造**同一学科内**两行抢一节。
+4. 🔴 **反向注入要造出「真的会发生」的缺陷** ——
+   第一版注入两处没被抓住：一处是空学科（build 放行，页面显示 0 sections），
+   一处是跨学科抢节（压根不冲突）。
+   → **注入前先想清楚：这道闸门真的会拦它吗？**
+5. 🔴 **判据脚本不能中途崩溃** —— 行被删掉时 `waitForSelector('.section-row')`
+   会一直等到超时，脚本**异常退出**，后面的检查全没跑到。
+   → 改成「短 leash + 报告发现」，让脚本报 FAIL 而不是崩。

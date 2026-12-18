@@ -1082,5 +1082,105 @@ window.AP_MODULES = {
         ]
       }
     ]
+  },
+  "ad-literature-novel": {
+    "id": "ad-literature-novel",
+    "type": "flashcards",
+    "title": "AD Literature",
+    "subjectLine": "AD Literature The Remains of The Day",
+    "storeKey": "fx_fc_v1:ad-literature-novel",
+    "sections": [
+      {
+        "num": 1,
+        "label": "Novel",
+        "levels": [
+          {
+            "id": "1.1",
+            "cards": [
+              {
+                "term": "America / the U.S.",
+                "definition": "PROLOGUE — Mr. Farraday is originally from ________."
+              },
+              {
+                "term": "visiting servants/other butlers",
+                "definition": "PROLOGUE — Stevens is nostalgic about one aspect of the servants’ hall, where ________ used to talk for hours."
+              },
+              {
+                "term": "tiger",
+                "definition": "DAY ONE, EVENING, SALISBURY — Stevens’s father told the story of a man who found a ________ under the dining table."
+              },
+              {
+                "term": "a (beautiful) view/the landscape",
+                "definition": "DAY ONE, EVENING, SALISBURY — Stevens meets a man who encourages him to climb the hill to see ________."
+              },
+              {
+                "term": "feet",
+                "definition": "DAY TWO, MORNING, SALISBURY — M. Dupont keeps asking Stevens for bandages for his ________."
+              },
+              {
+                "term": "attic",
+                "definition": "DAY TWO, MORNING, SALISBURY — Stevens’s father’s room is located in the ________."
+              },
+              {
+                "term": "car",
+                "definition": "DAY TWO, AFTERNOON — At the house of the Colonel, Stevens glimpses a Bentley, which is an expensive ________."
+              },
+              {
+                "term": "a woman refusing to talk about a prior marriage",
+                "definition": "DAY TWO, AFTERNOON — In trying to explain why he did not acknowledge that he had been employed by Lord Darlington, Stevens compares a butler serving a later employer to ________"
+              },
+              {
+                "term": "making jokes",
+                "definition": "DAY THREE, MORNING — Stevens uses a radio program as an inspiration to practice ________."
+              },
+              {
+                "term": "fork",
+                "definition": "DAY THREE, MORNING — Stevens fears he has made an error in service when Mr. Farraday briefly picks up and examines a ________."
+              },
+              {
+                "term": "ordinary people have no useful contribution to solving national problems",
+                "definition": "DAY THREE, EVENING — The gentlemen at Darlington Hall ask Stevens about political issues, and take his answers as evidence that ________."
+              },
+              {
+                "term": "Dr. Carlisle",
+                "definition": "DAY THREE, EVENING — The people in Moscombe keep urging Stevens to wait and meet the “true gent” in town, ________"
+              },
+              {
+                "term": "crying",
+                "definition": "DAY FOUR, AFTERNOON — Miss Kenton apologizes to Stevens, but Stevens is busy with the gathering. Later he has reason to believe that Miss Kenton is ________."
+              },
+              {
+                "term": "Ribbentrop",
+                "definition": "DAY FOUR, AFTERNOON — Reginald Cardinal warns Stevens that ________ is “manoeuvering his lordship like a pawn, just as easy as he manoeuvres any of his other pawns back in Berlin."
+              },
+              {
+                "term": "mistreats her",
+                "definition": "DAY SIX, EVENING — Stevens hesitantly asks Miss Kenton if her husband ________."
+              },
+              {
+                "term": "evening",
+                "definition": "DAY SIX, EVENING — After seeing Miss Kenton, Stevens talks to a man who remarks that ________ is the best part of the day."
+              },
+              {
+                "term": "democracy/the will of the people being the best guide",
+                "definition": "REVIEW: ALL CHAPTERS — Lord Darlington tells Stevens that the idea of ________ is outmoded."
+              },
+              {
+                "term": "silver",
+                "definition": "REVIEW: ALL CHAPTERS — Stevens suggests that the meeting between Lord Halifax and Ribbentrop went well partially because Halifax was so impressed by the ________ at Darlington Hall."
+              },
+              {
+                "term": "book (or: romance book)",
+                "definition": "REVIEW: ALL CHAPTERS — When Miss Kenton says to Stevens, “What on earth can it be you are so anxious to hide?”, what she is first and foremost referring to is a ________."
+              },
+              {
+                "term": "that Lord Darlington was taken advantage of (in the political gatherings)",
+                "definition": "REVIEW: ALL CHAPTERS — There is irony in the fact that Stevens is supposed to explain the facts of life to Reginald Cardinal, but later Reginald explains something else important to Stevens: ________."
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 };

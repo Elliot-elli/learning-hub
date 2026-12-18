@@ -96,6 +96,27 @@ window.LH_SITE = {
           "subjectLine": "AD Economics Section 2"
         }
       ]
+    },
+    {
+      "id": "literature",
+      "title": "Literature",
+      "description": "A novel and its shorter selections.",
+      "sections": [
+        {
+          "id": "literature-novel",
+          "title": "The Remains of The Day",
+          "module": "ad-literature-novel",
+          "storeKey": "fx_fc_v1:ad-literature-novel",
+          "cards": 20,
+          "chapters": 1,
+          "chapterCards": [
+            20
+          ],
+          "courseSections": 1,
+          "deckTitle": "AD Literature",
+          "subjectLine": "AD Literature The Remains of The Day"
+        }
+      ]
     }
   ]
 };

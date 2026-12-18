@@ -16,7 +16,7 @@ terms = ["flashcard", "flashcards", "Quiz", "Matching", "MCQ",
          "section", "sections", "chapter", "chapters", "card", "cards",
          "question", "questions", "option", "answer", "term", "definition",
          "mastery", "mastered", "review", "progress", "manifest",
-         "countdown", "seconds", "Overview", "Courses",
+         "countdown", "seconds", "Overview", "Subjects",
          "resume", "queue", "entry", "dashboard", "sidebar",
          # 引擎的既定按钮文案，契约在 assets/js/engine.js
          "I know", "I don't know", "Not sure"]

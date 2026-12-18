@@ -23,9 +23,9 @@
 2. **Flashcards 是唯一可见的学习活动** —— Quiz / Matching / MCQ 不显示，也未预留入口。
 3. **Super Quiz 已删除** —— AD 原本只有它一个模块，5 道艺术史题已转成闪卡卡片
    （背面 = 正确选项原文，正面 = 题干 + 解析；原题干、四选项、答案下标、解析全在 `source` 字段）。
-4. **侧栏三个并列一级页** —— Overview / Courses / Review。
+4. **侧栏三个并列一级页** —— Overview / Subjects / Review。
 5. **四级导航，四级都是独立文档**（不是 hash 路由）：
-   `Overview(index.html) → Courses(courses.html) → Subject(subject.html?subject=X) → Flashcards(flashcards.html?m=Y)`。
+   `Overview(index.html) → Subjects(subjects.html) → Subject(subject.html?subject=X) → Flashcards(flashcards.html?m=Y)`。
    Section 点击**直接开 Flashcards**，没有活动选择页。
 6. **返回控件一律纯图标**（箭头 SVG），不附文字；`aria-label` 留给读屏。
    （2026-11-27 修订：闪卡页的**页面级**返回只有一个箭头；引擎自己的页内
@@ -80,7 +80,7 @@
    - 计数口径：**学科 Tab 与章节行的数字 = 清单里的词数**；
      `Start review` 按钮上的数字 = 这一轮要问的词数。两者不是一回事。
 12. **闪卡开始屏只有标题，没有路径行**（2026-12-11 定稿）——
-    「Flashcards」大标题上方不再有 `Courses / Science / Section 1` 这行小字。
+    「Flashcards」大标题上方不再有 `Subjects / Science / Section 1` 这行小字。
     - 理由：那行字只说明位置，而页面上唯一的离开入口是左上角浮动圆键；
       标题上方留一行路径，会让人以为那才是「自己在哪」的提示。
     - **这行字是站点层加的，不是游戏资产带的**：上游 skill 模板
@@ -137,7 +137,7 @@
       一个牌组三章，站内就显示「3 chapters」，学到哪一章记到哪一章。
     - **站内显示的 section 数 = course section 数，不是行数**：
       这个数字从**行标题**读出来（`Sections 1-3` → 3，`Section 1` → 1），
-      所以「Courses 卡上的 3 sections」与「学科页那行的 Sections 1-3」
+      所以「Subjects 卡上的 3 sections」与「学科页那行的 Sections 1-3」
       是同一件事读两遍，不可能互相矛盾。
       - 推导在 `tools/build.py` 的 `course_section_count()`；
         构建时会**拒绝说不出几个 course section 的行标题**。
@@ -284,7 +284,7 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
   拆分只动这两个新牌组，成品 `ap-fine-arts-sections1-3` 一个字没动。
   拆分只动这两个新牌组，成品 `ap-fine-arts-sections1-3` 一个字没动。
   三个存档键各不相同，学生各科各记各的进度。
-  Courses 卡上的 Fine Arts 显示 **5 个 course section**（3+1+1），
+  Subjects 卡上的 Fine Arts 显示 **5 个 course section**（3+1+1），
   因为站点层是现算的，从没写死过数字。
 - 章节编号**全局按牌组顺序** `chapter1`、`chapter2`……，**不是** `2.1` / `2.2`。
 - 三个 storeKey 与 v2 逐字符相同 → v2 时期学生的复习进度直接可用。
@@ -327,7 +327,7 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
 | 页面 | 文件 | 关键参数 |
 |---|---|---|
 | Overview | `index.html` | — |
-| Courses | `courses.html` | — |
+| Subjects | `subjects.html` | — |
 | Subject | `subject.html` | `?subject=<subject-id>` |
 | Review 学科入口 | `review.html` | `?subject=<subject-id>`（可空） |
 | Review 清单 | `review.html` | `?subject=<id>&section=<id>` |
@@ -340,14 +340,14 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
 | 页面 | 返回键 | 面包屑 | 侧栏选中 |
 |---|---|---|---|
 | Overview | 无 | 空 | Overview |
-| **Courses** | **无** | **空** | Courses |
-| Subject | → Courses | `Courses / <学科>` | Courses |
+| **Subjects** | **无** | **空** | Subjects |
+| Subject | → Subjects | `Subjects / <学科>` | Subjects |
 | Review 学科入口 | → Overview | 空 | Review |
 | Review 清单 | → 该学科的 Review 页 | `Review / <学科>` | Review |
 | Review Session | → 该 Section 的 Review 清单 | —（独立版面） | — |
-| Flashcards | ← 学科页（浮动的圆键；游戏中先弹确认层） | `Courses / <学科> / <章节>`（纯文本，不可点） | — |
+| Flashcards | ← 学科页（浮动的圆键；游戏中先弹确认层） | `Subjects / <学科> / <章节>`（纯文本，不可点） | — |
 
-Courses 是它自己这一块的顶层，**没有返回 Overview 的路径** —— 只能靠侧栏离开。
+Subjects 是它自己这一块的顶层，**没有返回 Overview 的路径** —— 只能靠侧栏离开。
 
 **Review 的位置就是 URL**：`review.html` 的三态由查询参数唯一决定
 （无参 / `?subject=` / `?subject=&section=`），没有互相独立的布尔开关。
@@ -530,7 +530,7 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
       改判据时**把这一类判据全部找出来**一起改，
       而不是等报错再改下一个。
     → 本轮改法与 V2.7 一致：行带 `data-section`，判据按 id 逐行核对；
-      Courses 页的学科合计改为**从 `LH_SITE` 现算**，不再写死行数。
+      Subjects 页的学科合计改为**从 `LH_SITE` 现算**，不再写死行数。
 25. **`.”` 结尾的句子是完整的，句号在引号里**（V2.9）——
     清洗规则原写「定义以句号结尾」，判据原写 `text.endsWith('.')`，
     遇到 `…or “as.”` 这种（句号在右引号内）就判成「没结尾」，
@@ -555,7 +555,7 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
     `Section 4 (First Four Shorter Selections)` —— 括号里说明这一段
     包含哪些选读。
     → 章节数仍从前半段读（`Section 4` → 1 个 course section），
-      所以 Courses 卡的数字不受影响。
+      所以 Subjects 卡的数字不受影响。
     → **括号里带数字一律拒绝**：否则 `Section 4 (2 Sections)` 会有两个数字，
       站点显示的那个与标题说的那个可能对不上。
       规则在 `build.course_section_count`，判据 `tools/verify_build_titles.py`。
@@ -694,7 +694,7 @@ Chromium 路径：`C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome
 2. **AD 站只有 1 章**，Review 页的「未完成章节」列表恒为空 —— 该站无法处于「部分完成」状态。
 3. **引擎头部的注释写着早期模块名** —— 内容隔离扫描前会剥离注释，引擎保持字节一致。
 4. **Review 页不再有「未完成章节」**（2026-11-26 重构）—— 那块面板讲的是学习进度，
-   混进复习路径会让两条路径纠缠。进度信息在 Courses 页的科目进度条与 Overview 页的仪表盘上仍在。
+   混进复习路径会让两条路径纠缠。进度信息在 Subjects 页的科目进度条与 Overview 页的仪表盘上仍在。
 
 ---
 
@@ -763,7 +763,7 @@ tools/{build.py,import_cnap.py,import_txt.py,register_module.py,check_css_vars.p
 **产物（构建生成，勿手改）**
 
 ```
-site/ap/{index,courses,subject,review,flashcards,404}.html + site/ap/assets/**
+site/ap/{index,subjects,subject,review,flashcards,404}.html + site/ap/assets/**
 site/ad/ 同上
 shots/  截图
 ```

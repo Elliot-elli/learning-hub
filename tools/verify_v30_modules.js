@@ -308,8 +308,8 @@ const PRODUCT = {
   check('the three decks keep three separate archives',
     keys.length === 3 && new Set(keys).size === 3, keys.join(','));
 
-  /* ---------- the courses page counts the subject as it is ---------- */
-  await page.goto(u('ap', 'courses.html'));
+  /* ---------- the subjects page counts the subject as it is ---------- */
+  await page.goto(u('ap', 'subjects.html'));
   await page.waitForSelector('.tile-card');
   const card = await page.evaluate(() => {
     var node = null;
@@ -325,10 +325,10 @@ const PRODUCT = {
   /* Three rows, but five course sections: the product's row covers
      three and each new row covers one. The card counts course
      sections, not rows -- the same fact the row titles tell. */
-  check('the courses page counts the five course sections',
+  check('the subjects page counts the five course sections',
     card && card[0] === '5 sections', JSON.stringify(card));
   const totalCards = PRODUCT.cards + NEW.reduce((sum, d) => sum + d.cards, 0);
-  check('the courses page counts every card of the subject',
+  check('the subjects page counts every card of the subject',
     card && card[1] === totalCards + ' cards',
     JSON.stringify(card) + ' vs ' + totalCards + ' cards');
 
@@ -347,7 +347,7 @@ const PRODUCT = {
     reviewIds.join(','));
 
   /* ---------- the other site is untouched ---------- */
-  await page.goto(u('ad', 'courses.html'));
+  await page.goto(u('ad', 'subjects.html'));
   await page.waitForSelector('.tile-card');
   const adText = await page.locator('body').innerText();
   check('the AD site shows nothing of Fine Arts',

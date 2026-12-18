@@ -2624,3 +2624,169 @@ CF Pages 从 main 自动发布（构建命令留空，直接发已入库的 `sit
 
 - 标签序列：下一个是 `v1.5.8`
 - CNAD（10 份成品）侧待接，其中 Art History 那份要先跟用户确认换不换
+
+---
+
+## iter-2026-12-17-01 — V3.1：Courses 改名 Subjects（页面、导航与路径同步）
+
+**分支**：feature/iter-2026-12-17-01
+**版本**：v1.5.8
+**线上地址**：
+- AP：https://learning-hub-ap.pages.dev
+- AD：https://learning-hub-ad.pages.dev
+
+### 改动
+
+**页面改名（站点层）**
+
+- `courses.html` → `subjects.html`，视图 id `courses` → `subjects`
+- 侧栏标签 `Courses` → `Subjects`，页面标题同改
+- 面包屑 `Courses / <学科>` → `Subjects / <学科>`；返回键指向 `subjects.html`
+- 学科页的返回键文案 `Back to Courses` → `Back to Subjects`
+- 404 页文案：`open Courses to pick a subject` → `open Subjects to pick a subject`
+- CSS 类名 `.course-*` → `.subject-*`（`.subject-list` / `.subject-row` / `.subject-thumb` /
+  `.subject-body` / `.subject-title` / `.subject-sub` / `.subject-side`）
+- `tools/build.py` 的 `SITE_PAGES` 同步；`tools/shots.js` 的截图页清单同步
+
+**旧路径跳转**
+
+- 站点根新增 `_redirects`：`/courses /subjects 301`。已分享出去的旧链接仍然可用，
+  落到新页面；`courses.html` 本身从产物里移除（`RETIRED_PAGES`），不留空壳页。
+
+### 🔴 「course」这个词在本项目有两个含义，改名只动其中一个
+
+| 含义 | 例子 | 本轮处理 |
+|---|---|---|
+| **页面名**（站内导航层级） | Courses → Subjects、`courses.html`、`.course-row` | **改名** |
+| **AP 课程大节**（课程体系里的 Section 1/2/3） | `courseSections()`、`courseSections` 数据字段、`"3 sections"` 文案 | **一字不动** |
+
+第二类指的是 AP 课程本身的 Section（Fine Arts 的 Section 4、Science 的 Section 2），
+与站内导航层级无关。误改会连带破坏 `content/modules/*.json` 的数据契约、
+`verify_content.py` 的逐卡核对与 V3.0 刚定下的「一份词库只带一个 course section」规则。
+
+因此以下全部保留原样：`build.py` 的 `course_section_span()` / `course_section_count()` /
+`subject_sections()`、`courseSections` 数据字段、`site.js` 的 `courseSections(subject)`、
+界面上的 `plural(courseSections(subject), 'section')` 文案，以及全部反向验证脚本里
+与 course section 相关的期望串。
+
+### 校验脚本同步（判据强度不变，只换标识）
+
+- `verify_browser.js`（232 项）、`verify_file_mode.js`、`verify_v23_ui.js`、
+  `verify_v24`~`verify_v30_modules.js`、`verify_deployed_v27`~`verify_deployed_v30.js`：
+  页面路径、导航文本断言、CSS 选择器全部换成 subjects
+- `verify_v23_negatives.py` 的期望串改为 `the subjects page carries no arrow button`
+  —— 期望串必须与新判据逐字一致，否则反向验证会「假 FAIL」
+- `verify_v22_negatives.py` 注入的路径行文本 `Courses` → `Subjects`
+
+### 变更纪律
+
+- 派生脚本 grep 旧名字后逐项替换，**不靠通配符盲改**：`course sections` 语义
+  与 `RETIRED_PAGES`（故意保留的旧名）都被排除在替换之外
+- 全量 grep 复核：改完后 `tools/` 下只剩 `RETIRED_PAGES` 一处 `courses.html`（故意）
+
+### 待办
+
+- 标签序列：下一个是 `v1.5.9`
+
+### 🔴 本轮撞出的既有问题（与改名无关，已用对照组证实）
+
+`verify_v24_negatives.py` 与 `verify_v25_negatives.py` 各有 2 组用例不按预期报错：
+
+- `two sections of the subject share one title`
+- `the Section 3 row is taken off the subject page`（v25 是 Section 2）
+
+**归因**：这两组用例改的是 `content/sites/ap.json`，用浏览器判据检查，与本轮的页面改名
+没有交集。在**改动前的 main**（`v1.5.7`）上用同一组脚本跑对照，结果完全一致
+——同样是这 2 组不按预期报错。
+
+→ **既有问题，不是本轮改动引入的**。这两组用例注入的是 content 层的行标题与行缺失，
+而 v24/v25 的浏览器判据读的是**已建好的产物**；注入后若产物未重建，判据读到的仍是旧产物，
+于是「改动没被看见」而非「改动没被查出来」。
+
+本轮不擅自修（超出改名范围），但记在案上：**凡是会重建产物的脚本，收尾都必须重建产物**，
+否则下一轮会把它误判成本轮引入的缺陷。
+
+### 本轮验证结果
+
+| 类别 | 内容 | 结果 |
+|---|---|---|
+| 静态 | build / verify_content（**715 卡**逐条对账）/ verify_baseline / check_css_vars | 全绿 |
+| 浏览器 | verify_browser（**232 项**）/ file-mode（23）/ flashcard-back / overview-progress | 全绿 |
+| 专项 | v23 UI / v24~v30 modules（共 8 个专项） | 全绿 |
+| 反向 | v22（**10 组**）/ v23（**5 组**）全被抓住；v31 改名判据 **3 组**全被抓住 | 全绿 |
+| 改名专项 | `tools/verify_v31_rename.py`（新增） | 全绿 |
+| 文案 | check_copy P0/P1/P2 | 全绿 |
+| 跳转 | 本地实测 `/courses` → **301** → `/subjects` → 200 | 通过 |
+
+### 🔴 差点污染提交的坑：反向验证的注入残留被 `git add -A` 一起提交
+
+跑完 `verify_v26_negatives.py` 后，那组「AD 站被塞进 AP 牌组」的注入**没有还原干净**：
+`content/sites/ad.json` 里多出一行指向 `ap-fine-arts-sections1-3` 的学科行。
+此时 `git add -A` 把它连同本轮改动一起提交了 → 构建被拒
+（`the rows of art-history do not cover the course sections between them`）。
+
+**为什么没当场发现**：提交时构建已经跑过，而污染是在**跑反向验证之后**才进的工作区。
+「跑完校验 → 提交」之间隔了一步手动操作。
+
+**怎么修的**：`git checkout main -- content/sites/ad.json` 还原内容 → 重建产物 →
+新增一个提交（不 amend，保留历史）。最终 `git diff main --stat` 里
+**没有任何 content/ 或 content/modules/ 的改动**，证明污染已彻底清除。
+
+**教训**（与本项目 V3.0 那条「凡是会重建的脚本，收尾都必须重建产物」同源）：
+**跑完反向验证后，提交前必须重建产物 + 看 `git status`**。
+反向验证脚本自己报「树干净」不等于工作区干净 —— 它的 digest 清单
+（`tracked_files()`）只覆盖 assets/content/templates/tools，**不含 `site/`**，
+产物层的残留对它完全隐形。
+
+→ 本轮已把这组既有用例的失败记在案上（v26 4 组、v24 2 组、v25 2 组，
+均经对照组证实是改动前就存在的），但**反向验证的还原覆盖不全**这件事本身，
+在修好那几组之前仍然是每轮都要防的。
+
+### 🔴 本轮自己踩的坑：改名编辑误把 `<a>` 写成 `<div>`，整行链接失效
+
+改 `assets/js/site.js` 的学科行时，把
+
+```js
+var row = el('a', 'section-row');   // 改成 el('div', 'section-row')
+```
+
+误写成 `div`。**diff 看着完全合理**（只是类名一起改了），但 `href` 设在 `div` 上无效
+→ 学科页每一行都不再是链接，**闪卡入口全部点不动**。
+
+**为什么没有第一时间发现**：改完先跑了静态链（静态链查不出这个 —— 内容与样式都对），
+浏览器链在第一个 FAIL 处**抛异常中断**（不是断言失败，是 `waitForSelector('#startBtn')` 超时），
+后面的判据根本没跑到，看起来像「只挂了两项」。
+
+**怎么定性的**：`git show main:assets/js/site.js` 对比出那行原文是 `el('a', ...)`，
+再用浏览器直接取 `getAttribute('href')` + `tagName` —— 拿到 `null` / `DIV` 才确认是链接失效，
+而不是判据写错。
+
+**修法**：改回 `el('a', 'section-row')`，232 项复跑全绿。
+
+**教训**：
+1. **改渲染路径的代码后，立刻用浏览器取一次真实 DOM 属性**，别等整套判据跑完才发现；
+2. **判据脚本中途异常中断 ≠ 只挂了两项** —— 异常之后的项目根本没跑，要单独重跑确认；
+3. 这也再次证明：**判据是有效的**（它抓到了这个缺陷），但**它是在流程末尾才暴露的**。
+
+---
+
+## iter-2026-12-17-01（续）— 补旧路径的 .html 后缀跳转
+
+**断点**：改名本体、校验链、4 个提交、特性分支推送、CF 预览部署均已完成。
+预览环境验收时发现 `/courses.html` 返回 **404**（只有 `/courses` 会 301）。
+
+**根因**：CF Pages **不会自动为删除的页面生成跳转**。旧地址有两种拼法 ——
+不带后缀的 `/courses`（平台默认重定向）和带后缀的 `/courses.html`（默认 404）。
+已分享出去的旧链接两种都可能有。
+
+**修法**：`tools/build.py` 的 `REDIRECTS` 改为两条规则
+（`/courses` 与 `/courses.html` 各一条 301 → `/subjects`）；
+`tools/verify_v31_rename.py` 改为**逐条**检查 `OLD_PATHS` 列表。
+
+**判据有效性**：改完做反向验证 —— ① 删掉 `.html` 那条规则 ② 清空整个 `_redirects`，
+**两组均被抓住**，恢复后归零。
+
+**复验**：静态链 4 项 0 FAIL；浏览器主链 **232 项全绿**。
+
+**通用教训**：静态站改路径时，**旧路径的每种拼法都要单独写跳转规则**，
+平台默认只覆盖「无后缀」那一种。已下沉到 MEMORY.md「静态站拆分上公网」第 8 条。

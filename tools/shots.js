@@ -17,7 +17,7 @@ const VIEWPORTS = [
 
 const PAGES = [
   { file: 'index.html', name: 'overview' },
-  { file: 'courses.html', name: 'courses' },
+  { file: 'subjects.html', name: 'subjects' },
   { file: 'subject.html?subject=science', name: 'subject' },
   { file: 'subject.html?subject=social-science', name: 'subject-social-science' },
   { file: 'subject.html?subject=fine-arts', name: 'subject-fine-arts' },

@@ -118,8 +118,8 @@ const check = (n, ok, d) => {
     counts.join(',') === deck.chapterSizes.map(function (n) { return n + ' cards'; }).join(','),
     counts.join(','));
 
-  /* ---- the courses page counts the subject as it is ---- */
-  await page.goto(root + '/courses.html', { waitUntil: 'load' });
+  /* ---- the subjects page counts the subject as it is ---- */
+  await page.goto(root + '/subjects.html', { waitUntil: 'load' });
   await page.waitForSelector('.tile-card', { timeout: 20000 });
   const card = await page.evaluate(() => {
     var node = null;
@@ -132,9 +132,9 @@ const check = (n, ok, d) => {
       node.querySelectorAll('.card-meta span'),
       (s) => s.textContent.trim());
   });
-  check('the courses page counts the four sections',
+  check('the subjects page counts the four sections',
     card && card[0] === '4 sections', JSON.stringify(card));
-  check('the courses page counts every card of the subject',
+  check('the subjects page counts every card of the subject',
     card && card[1] === '291 cards', JSON.stringify(card));
 
   check('no console errors', errors.length === 0, errors.slice(0, 3).join(' | '));

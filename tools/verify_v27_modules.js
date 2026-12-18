@@ -181,8 +181,8 @@ const EXISTING = [
   check('the four sections keep four separate archives',
     keys.length === 4 && new Set(keys).size === 4, keys.join(','));
 
-  /* ---------- the courses page counts the subject as it is ---------- */
-  await page.goto(u('ap', 'courses.html'));
+  /* ---------- the subjects page counts the subject as it is ---------- */
+  await page.goto(u('ap', 'subjects.html'));
   await page.waitForSelector('.tile-card');
   const card = await page.evaluate(() => {
     var node = null;
@@ -196,14 +196,14 @@ const EXISTING = [
       (s) => s.textContent.trim());
   });
   const totalCards = EXISTING.reduce(function (sum, item) { return sum + item.cards; }, 0) + NEW.cards;
-  check('the courses page counts the four sections',
+  check('the subjects page counts the four sections',
     card && card[0] === '4 sections', JSON.stringify(card));
-  check('the courses page counts every card of the subject',
+  check('the subjects page counts every card of the subject',
     card && card[1] === totalCards + ' cards',
     JSON.stringify(card) + ' vs ' + totalCards + ' cards');
 
   /* ---------- the other site is untouched ---------- */
-  await page.goto(u('ad', 'courses.html'));
+  await page.goto(u('ad', 'subjects.html'));
   await page.waitForSelector('.tile-card');
   const adText = await page.locator('body').innerText();
   check('the AD site shows nothing of Social Science',

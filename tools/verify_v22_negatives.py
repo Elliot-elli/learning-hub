@@ -106,7 +106,7 @@ CASES = [
         'old': '      <div class="welcome-copy">\n        <h1>Flashcards</h1>\n',
         'new': ('      <div class="welcome-copy">\n'
                 '        <nav class="crumbs crumbs-game" id="gameCrumbs" aria-label="Breadcrumb">\n'
-                '          <span class="crumb-text">Courses</span>\n'
+                '          <span class="crumb-text">Subjects</span>\n'
                 '        </nav>\n'
                 '        <h1>Flashcards</h1>\n'),
         'expect': 'start screen has no path line at all',

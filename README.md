@@ -56,14 +56,14 @@ learning-hub/
 | 侧栏项 | 页面 | 说明 |
 |---|---|---|
 | Overview | `index.html` | 仪表盘 |
-| Courses | `courses.html` | 学科列表 |
+| Subjects | `subjects.html` | 学科列表 |
 | Review | `review.html` | 复习中心：学科 → 章节 → 复习清单 |
 
 从侧栏进入某个页面后，该页面即是这一块的**第一层级**：
 
-- Courses 是它自己这一块的顶层，**没有返回 Overview 的路径**，面包屑也不含 Overview。
-- 只有向下走的两级才有返回键：**Subject → Courses**、**Flashcards → Subject**。
-- 选中状态跟随层级：Subject 页上侧栏仍选中 Courses。
+- Subjects 是它自己这一块的顶层，**没有返回 Overview 的路径**，面包屑也不含 Overview。
+- 只有向下走的两级才有返回键：**Subject → Subjects**、**Flashcards → Subject**。
+- 选中状态跟随层级：Subject 页上侧栏仍选中 Subjects。
 
 其余说明：
 

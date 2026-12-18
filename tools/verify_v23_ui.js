@@ -57,15 +57,15 @@ const ARROW_SELECTORS = '.icon-cta, .cta-icon, .tile-arrow, .row-arrow';
     })();
 
     /* ---------- the overview ---------- */
-    const courseRows = await page.locator('.course-row').count();
+    const subjectRows = await page.locator('.subject-row').count();
     check(site + ': the overview lists every subject',
-      courseRows === subjects.length, 'rows=' + courseRows + ' subjects=' + subjects.length);
+      subjectRows === subjects.length, 'rows=' + subjectRows + ' subjects=' + subjects.length);
     check(site + ': the overview carries no arrow button',
       (await page.locator(ARROW_SELECTORS).count()) === 0,
       String(await page.locator(ARROW_SELECTORS).count()));
 
     const overviewRow = await page.evaluate(() => {
-      const row = document.querySelector('.course-row');
+      const row = document.querySelector('.subject-row');
       if (!row) return null;
       return {
         tag: row.tagName,
@@ -80,16 +80,16 @@ const ARROW_SELECTORS = '.icon-cta, .cta-icon, .tile-arrow, .row-arrow';
 
     /* The figures are the part of the row that is not the name, so
        they are the part that proves the row as a whole is the target. */
-    await page.locator('.course-row .course-sub').first().click({ position: { x: 3, y: 3 } });
+    await page.locator('.subject-row .subject-sub').first().click({ position: { x: 3, y: 3 } });
     await page.waitForURL(/subject=/, { timeout: 8000 }).catch(() => {});
     check(site + ': the overview row opens the subject from its figures',
       /subject=/.test(page.url()), page.url());
 
-    /* ---------- the courses page ---------- */
-    await page.goto(u(site, 'courses.html'));
+    /* ---------- the subjects page ---------- */
+    await page.goto(u(site, 'subjects.html'));
     await page.waitForSelector('.tile-card');
 
-    check(site + ': the courses page carries no arrow button',
+    check(site + ': the subjects page carries no arrow button',
       (await page.locator(ARROW_SELECTORS).count()) === 0,
       String(await page.locator(ARROW_SELECTORS).count()));
 

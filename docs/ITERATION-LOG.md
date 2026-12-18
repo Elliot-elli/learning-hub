@@ -2942,3 +2942,42 @@ docx 的真实形状（探出来的，不靠猜）：
    否则反向验证会一直报「没抓住」，而其实缺陷早被抓住了。
 5. 🔴 **改判据要连带改反向脚本的期望串** ——
    判据换了名字或换了口径，反向脚本里的字符串就旧了。
+
+### 八、上线记录（v1.5.9）
+
+**合并**：`e48dea9 merge(V3.2): AD 站接入 Science 学科（Art History 下线）`（`--no-ff`）
+**标签**：`v1.5.9`（已推送）
+**分支**：`feature/iter-2026-12-18-01`（已推送）
+**线上地址**：
+- AD：https://learning-hub-ad.pages.dev
+- AP：https://learning-hub-ap.pages.dev
+
+**版本号说明**：README 写「新增学科 → MINOR」，但本仓库自 v1.5.0 以来
+每一轮接入新牌组都是 PATCH（v1.5.1～v1.5.8 全部是 1.5.x）。
+本轮沿用仓库实际做法，打 **v1.5.9**，不跳号。
+
+**线上验收**
+
+| 项 | 结果 |
+|---|---|
+| `verify_deployed.js` | AD **14 项全绿**（含「无 console 错误」「错地址是真空 404」） |
+| `verify_deployed_v32.js`（本轮新增） | AD **30 项全绿**：学科页三行、各牌组的卡数与切章、三个独立存档、章节列表张数、**线上无 Art History**、AP 站四学科未动 |
+| 产物字节一致性 | `site.js` / `modules.js` / `index.html` / `subjects.html` / `subject.html` 本地与线上**逐字节相同**（md5 一致） |
+| 线上 `site.js` | 含 `ad-science-section1/2/3`；**Art History 计数 0** |
+| 发布后轮询 | 首次轮询即命中新内容（CF Pages 发布很快） |
+
+**线上现状**
+
+| | AP 站 | AD 站 |
+|---|---|---|
+| 学科 | 4 | 1（Science） |
+| 牌组 | 12 | 3 |
+| 卡片 | 710 | 137 |
+| course section | 15 | 3 |
+
+**一处自查纠错**：`verify_deployed_v32.js` 里我先用正则把站名里的 `ad` 换成 `ap`
+去取另一个站的地址（`/ad[^/]*$/`），结果把 `.pages.dev` 后缀一起换掉了，
+请求打到 `https://learning-hub-ap/subjects.html` 直接 ENOTFOUND。
+→ **从站名推导另一个站的地址，要换的是站名那一段，不是最后一个 `ad` 开头**；
+改成 `/‑ad(\.|$)/` → `-ap$1`。另一个站的主体名也不在 HTML 文件里，
+要读 DOM（页面由站点自己的数据渲染），不能 grep 文件。

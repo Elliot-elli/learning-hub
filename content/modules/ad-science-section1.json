@@ -1,0 +1,96 @@
+{
+  "id": "ad-science-section1",
+  "type": "flashcards",
+  "title": "AD Science",
+  "subjectLine": "AD Science Section 1",
+  "storeKey": "fx_fc_v1:ad-science-section1",
+  "sections": [
+    {
+      "num": 1,
+      "label": "Section 1",
+      "levels": [
+        {
+          "id": "1.1",
+          "cards": [
+            {
+              "term": "Animal",
+              "definition": "a living organism that meets these three criteria: feeds on organic matter; is able to move from one place to another; and is made up of multiple eukaryotic cells and can produce collagen"
+            },
+            {
+              "term": "Arthropods",
+              "definition": "members of the largest phylum in the animal kingdom; includes all insects and arachnids; all arthropods have an open circulatory system, no spinal cord, and an external skeletal system called an exoskeleton."
+            },
+            {
+              "term": "Behavior",
+              "definition": "all the ways in which animals interact with other organisms, internal stimuli, and the physical environment"
+            },
+            {
+              "term": "Binomial name",
+              "definition": "also known as a taxonomic name; the specific name created in Latin for a species or animal that includes information about its believed relationship with other animals"
+            },
+            {
+              "term": "Collagen",
+              "definition": "a type of protein produced by some eukaryotic cells that provides structure to the cells; collagen is found in skin, tendons, bones, ligaments, and surrounding the organs of animals."
+            },
+            {
+              "term": "Eukaryotic cell",
+              "definition": "a type of cell that is surrounded by a membrane and has internal organelles that are also surrounded by a membrane; all animals are made up of eukaryotic cells, some of which are capable of producing collagen."
+            },
+            {
+              "term": "Evolution",
+              "definition": "the total change in a population of organisms over time, including physical and behavioral traits"
+            },
+            {
+              "term": "Mammals",
+              "definition": "animals that have a spinal cord, brain, hair, and three middle ear bones and produce milk"
+            },
+            {
+              "term": "Natural selection",
+              "definition": "the process that drives the evolution of physical or behavioral traits over generations"
+            },
+            {
+              "term": "Oviparous",
+              "definition": "describes animals that lay eggs wherein their young develop further and from which they eventually hatch; fertilization can be either internal or external; common oviparous animals include birds, platypuses, and pythons."
+            },
+            {
+              "term": "Ovoviviparous",
+              "definition": "describes animals that internally develop their young in eggs before they hatch and give birth to live young; fertilization must occur internally; common examples of ovoviviparous animals include some types of snakes, like boas, and sharks, such as tiger sharks."
+            },
+            {
+              "term": "Phylogenetic trees",
+              "definition": "a visual representation of the evolutionary history of how animals are related to one another"
+            },
+            {
+              "term": "Taxonomy",
+              "definition": "the field of research that seeks to systematically classify organisms with a universally used name and category that gives descriptive information about the organism’s relation to other living things"
+            },
+            {
+              "term": "Traits",
+              "definition": "a specific, observable characteristic of an organism that can be determined by genes, the environment, or both"
+            },
+            {
+              "term": "Viviparous",
+              "definition": "describes animals that develop their young internally, giving birth to live young instead of eggs; fertilization occurs only internally; common examples of viviparous animals include mammals like horses and fish such as guppies."
+            },
+            {
+              "term": "Branch",
+              "definition": "a line on a phylogenetic tree that represents one group of animals or an individual, depending on the type of phylogenetic tree"
+            },
+            {
+              "term": "Divergence event",
+              "definition": "the point at which two species can no longer breed together due to their genetics becoming too different, and they develop into two separate new species"
+            },
+            {
+              "term": "Ethology",
+              "definition": "the science and study of animal behavior"
+            },
+            {
+              "term": "Internal node",
+              "definition": "the point at which two branches meet on a phylogenetic tree, representing the last ancestor shared between the two groups of animals represented by the branches"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

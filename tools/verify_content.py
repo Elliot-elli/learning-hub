@@ -96,7 +96,8 @@ SITE_DECKS = {
            'ap-literature-section4'],
     'ad': ['ad-science-section1', 'ad-science-section2',
            'ad-science-section3',
-           'ad-economics-section1', 'ad-economics-section2'],
+           'ad-economics-section1', 'ad-economics-section2',
+           'ad-literature-novel'],
 }
 
 DECK_FILES = {
@@ -117,12 +118,20 @@ DECK_FILES = {
     'ad-science-section3': 'ad/ad-science-section3.json',
     'ad-economics-section1': 'ad/ad-economics-section1.json',
     'ad-economics-section2': 'ad/ad-economics-section2.json',
+    'ad-literature-novel': 'ad/ad-literature-novel.json',
 }
 
 # Page text that must not appear in the other site's pages.
+#
+# Only a subject the other site does not have goes in here. Two sites
+# may hold a subject of the same name -- Science and Literature are
+# both on the AP site and on the AD site now -- and a name that both
+# hold cannot be a leak. What separates the two sites is the deck
+# prefix, which is checked above; the subject names here are the
+# second half of the same boundary.
 FOREIGN_TEXT = {
-    'ap': ['Art History'],
-    'ad': ['Social Science'],
+    'ap': ['Art History', 'Economics'],
+    'ad': ['Social Science', 'Fine Arts'],
 }
 
 
@@ -303,15 +312,15 @@ def check_section_counts(problems):
                                 % subject['id'])
                 continue
             for row, source in zip(rows, subject['sections']):
-                expected = build.course_section_count(source['title'])
+                expected = build.row_course_count(source)
                 if expected is None:
-                    problems.append('%s: row title %r does not say how many '
+                    problems.append('%s: row %r does not say how many '
                                     'course sections it covers'
                                     % (subject['id'], source['title']))
                     continue
                 if row.get('courseSections') != expected:
                     problems.append('%s: row %s carries %s course sections, '
-                                    'its title says %d'
+                                    'its own entry says %d'
                                     % (subject['id'], row.get('id'),
                                        row.get('courseSections'), expected))
 

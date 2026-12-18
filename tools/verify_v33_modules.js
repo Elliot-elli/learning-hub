@@ -94,8 +94,10 @@ const DECKS = [
 const AP_SUBJECTS = ['Science', 'Social Science', 'Fine Arts', 'Literature'];
 const AP_DECKS = 12;
 
-/* The subjects the AP site has that the AD site must not show. */
-const AP_ONLY_SUBJECTS = ['Social Science', 'Fine Arts', 'Literature'];
+/* The subjects the AP site has that the AD site must not show. Both
+   sites have a Literature subject now, so its name is not a leak --
+   what separates the two sites is the deck prefix. */
+const AP_ONLY_SUBJECTS = ['Social Science', 'Fine Arts'];
 
 (async () => {
   const browser = await chromium.launch({ executablePath: CHROME });

@@ -1,0 +1,37 @@
+Foraging: all the behaviors that allow an animal to obtain food
+Diet: all the types of food that an animal is capable of eating to sustain life
+Ecological niche: a unique role that an animal has within its ecosystem where it can take advantage of resources not used by others in the same ecosystem
+Specialists: animals that are adapted to one specific environment or diet and cannot adapt quickly to change
+Generalist: an animal that is adapted to a broad spectrum of environments and diets, making it able to rapidly adapt to changes
+Optimal foraging theory: a theory of how animals maximize their energy consumption and minimize their energy usage when foraging
+Evolutionary game theory: a mathematical theory of how animals have evolved different strategies to interact in competition for resources; the animals’ choices to fight or share determine the cost and benefit received by both animals involved.
+Generalization: the extent to which an animal has the ability to apply prior knowledge to different environments and situations
+Communication: the transfer of information from one individual to another that influences the fitness of one or both animals
+Signal: an honest and reliable behavior that conveys a specific meaning from a sender to a receiver
+Cue: something that an animal uses to determine how to behave that only benefits the receiver
+Body language: a form of nonverbal communication where an animal uses its body to convey information
+Sexual selection: a form of evolutionary pressure that changes behavior and physical traits due to the preference of one sex
+Mate choice: the act of choosing a partner to mate with based on specific traits that increase fitness
+Sexually dimorphic: describes a distinct physical and observable difference between male and female animals of the same species
+Nuptial gift: a resource offered to one sex by the other that is used as part of courtship to indicate fitness of the giver to the receiver
+Predatory behavior: all the behaviors in which an animal engages that result in the consumption of another animal
+Anti-predatory behavior: the behaviors animals engage in to avoid being eaten
+Eusocial: refers to the highest level of social organization that involves multiple animals that have a caste system wherein individuals have specific roles in maintaining the well-being of the group
+Caste system: a system used by eusocial species that divides the labor within the group among individuals based on their physical traits that suit them to perform different jobs, such as foraging, defense, or reproduction
+Polygyny: an animal mating system where one male mates with multiple females, and each female typically mates with only that one male
+Monogamy: the mating system in which one male and female animal only mate with each other
+Social monogamy: a mating system where males and females pair together and primarily mate with each other but can occasionally mate with other animals despite remaining with their original mate for their entire lives
+Same-sex sexual behavior: sexual behavior that occurs between animals of the same biological sex that does not result in the production of offspring
+Symbiosis: an interaction between two different species of organisms that evolve to become dependent on one another for survival
+Parasitic: describes a form of symbiotic relationships wherein one species lives on or near another species, taking resources from and negatively impacting the host
+Personality: also known as a behavioral syndrome; a constant and predictable behavioral response to a stimulus
+Emotions: an animal’s subjective state experienced by the individual in response to internal or external stimuli
+Affective state: a longer-lasting emotional state of an animal that is not caused by a single stimulus or experience but is based on the animal’s prior experience
+Arousal: the intensity of an animal’s emotion that contributes to its affective state
+Valence: refers to how pleasant or unpleasant a subjective experience is for an animal that contributes to its affective state
+Cognitive bias test: a test used to determine if an animal is predicting a positive or negative experience when presented with a mixed cue after learning to associate one cue with a desired outcome and one cue with an undesired outcome
+Domestication: a long-term process where humans have selectively bred animals in order to develop a new species more dependent on and conditioned to be around humans
+Neoteny: the term used to describe the changes in behavior and appearance of domesticated animals that yield features resembling juvenile traits of their wild ancestors
+Tame: the short-term and nonpermanent modification of an individual wild animal’s behavior to tolerate humans
+Selective breeding: the process of humans selecting desired traits of animals in the breeding of animals to create a genetically distinct species that benefit humans in some way
+Human-Induced Rapid Environmental Change (HIREC): human-caused, rapid environmental change that creates an intense selective pressure driving the evolutionary adaptations of animals

@@ -81,7 +81,11 @@ CASES = [
         'file': 'content/sites/ap.json',
         'edit': 'duplicate_section_title',
         'check': 'browser',
-        'expect': 'titled apart from each other',
+        # Two rows now claim section 1, so the build refuses the rows
+        # before the page is built. The build catching it is the same
+        # defect caught a step earlier.
+        'expect': ['titled apart from each other',
+                   'do not cover the course sections'],
     },
     {
         'name': 'a word of Section 3 is written down twice',
@@ -95,7 +99,10 @@ CASES = [
         'file': 'content/sites/ap.json',
         'edit': 'drop_section3_row',
         'check': 'browser',
-        'expect': 'the subject page lists the product sections',
+        # Section 3 belongs to nobody now, so the rows do not cover the
+        # course's sections between them and the build refuses them.
+        'expect': ['the subject page lists the product sections',
+                   'do not cover the course sections'],
     },
     {
         'name': 'the Section 2 row is renamed',

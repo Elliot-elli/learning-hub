@@ -110,15 +110,23 @@ CASES = [
         'file': 'content/sites/ap.json',
         'edit': 'retitle_row',
         'check': 'browser',
-        'expect': 'the row is titled as the product is',
+        # The row now says "Sections 1-2", so section 3 belongs to
+        # nobody and the build refuses the rows before the page is
+        # built. The build catching it is the same defect, caught one
+        # step earlier than the page would be.
+        'expect': ['the row is titled as the product is',
+                   'do not cover the course sections'],
     },
     {
         'name': 'the Literature product row is retitled',
         'file': 'content/sites/ap.json',
         'edit': 'retitle_literature_row',
         'check': 'browser',
+        # The row now says "Sections 1-2", so section 3 belongs to
+        # nobody and the build refuses the rows before the page is
+        # built, which is the same defect caught one step earlier.
         'expect': ['the row is titled as the product is',
-                   'does not say how many course sections'],
+                   'do not cover the course sections'],
     },
     {
         'name': 'the Literature product row points at another deck',
@@ -132,7 +140,11 @@ CASES = [
         'file': 'content/sites/ap.json',
         'edit': 'drop_literature_row',
         'check': 'browser',
-        'expect': 'the subject page has the product row',
+        # Sections 1 to 3 belong to nobody now, so the rows do not
+        # cover the course's sections between them, and the build
+        # refuses them outright and stops the build.
+        'expect': ['the subject page has the product row',
+                   'do not cover the course sections'],
     },
     {
         'name': 'the Fine Arts row stops saying how many sections it holds',
@@ -200,7 +212,7 @@ def apply_edit(text, kind):
         levels[1]['cards'] = moved + levels[1]['cards']
     elif kind == 'split_chapter':
         # A chapter is cut in two, so the learner is offered a chapter
-        # the product never made.
+        # that the finished product never had.
         levels = data['sections'][0]['levels']
         first = levels[0]['cards']
         levels[0]['cards'] = first[:10]
@@ -250,10 +262,21 @@ def apply_edit(text, kind):
         cards = data['sections'][0]['levels'][0]['cards']
         cards.append({'term': cards[0]['term'], 'definition': cards[0]['definition']})
     elif kind == 'add_foreign_deck':
-        data['subjects'][0]['sections'].append({
-            'id': 'art-history-sections1-3',
-            'title': 'Sections 1-3',
-            'module': FINE_ARTS,
+        # A subject of its own, holding a deck from the other site.
+        # The rows of one subject are counted on their own, so this one
+        # covers sections 1 to 3 without colliding with anything else.
+        # The build has no reason to refuse it: the deck exists, its id
+        # is the module's, and it keeps its own archive key. Only the
+        # scan that looks at what the site ships can give it away.
+        data['subjects'].append({
+            'id': 'foreign-subject',
+            'title': 'Foreign Subject',
+            'description': '',
+            'sections': [{
+                'id': 'foreign-sections1-3',
+                'title': 'Sections 1-3',
+                'module': FINE_ARTS,
+            }],
         })
     else:
         raise SystemExit('unknown edit: ' + kind)

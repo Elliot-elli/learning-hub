@@ -4,27 +4,58 @@ window.LH_SITE = {
   "id": "ad",
   "name": "AD Learning Hub",
   "brand": "AD",
-  "tagline": "Art History flashcards.",
+  "tagline": "Science flashcards.",
   "description": "Flashcards for AD subjects.",
   "subjects": [
     {
-      "id": "art-history",
-      "title": "Art History",
-      "description": "Art history aims and related fields.",
+      "id": "science",
+      "title": "Science",
+      "description": "Animal behaviour, physiology and classification.",
       "sections": [
         {
-          "id": "art-history-section1",
+          "id": "science-section1",
           "title": "Section 1",
-          "module": "ad-art-history-section1",
-          "storeKey": "fx_fc_v1:ad-art-history-section1",
-          "cards": 5,
+          "module": "ad-science-section1",
+          "storeKey": "fx_fc_v1:ad-science-section1",
+          "cards": 19,
           "chapters": 1,
           "chapterCards": [
-            5
+            19
           ],
           "courseSections": 1,
-          "deckTitle": "Art History",
-          "subjectLine": "AD Art History Section 1"
+          "deckTitle": "AD Science",
+          "subjectLine": "AD Science Section 1"
+        },
+        {
+          "id": "science-section2",
+          "title": "Section 2",
+          "module": "ad-science-section2",
+          "storeKey": "fx_fc_v1:ad-science-section2",
+          "cards": 81,
+          "chapters": 3,
+          "chapterCards": [
+            27,
+            27,
+            27
+          ],
+          "courseSections": 1,
+          "deckTitle": "AD Science",
+          "subjectLine": "AD Science Section 2"
+        },
+        {
+          "id": "science-section3",
+          "title": "Section 3",
+          "module": "ad-science-section3",
+          "storeKey": "fx_fc_v1:ad-science-section3",
+          "cards": 37,
+          "chapters": 2,
+          "chapterCards": [
+            19,
+            18
+          ],
+          "courseSections": 1,
+          "deckTitle": "AD Science",
+          "subjectLine": "AD Science Section 3"
         }
       ]
     }

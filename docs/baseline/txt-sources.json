@@ -38,5 +38,12 @@
       17,
       18
     ]
+  },
+  "ad-science-section3": {
+    "source": "docs/sources/ad-science-section3.txt",
+    "chapterSizes": [
+      19,
+      18
+    ]
   }
 }

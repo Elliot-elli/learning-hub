@@ -14,7 +14,7 @@
 
 1. 浏览器打开 <https://github.com/new>
 2. **Repository name** 填 `learning-hub`
-3. **Description** 填：`AP Science / Social Science 与 Art History 闪卡教学站（128 张卡，双站独立部署）`
+3. **Description** 填：`AP 与 AD Science 等学科闪卡教学站（847 张卡，双站独立部署）`
 4. **Visibility 选 `Public`**（公开）
 5. ⚠️ **不要勾任何初始化选项** —— 页面下方 `Advanced settings` 里凡是出现 `README` / `.gitignore` / `license` 字样，**一个都不勾**，保持 `None`
 6. 点绿色 **Create repository** 按钮
@@ -45,9 +45,9 @@
 
 把两个**已经在你电脑上跑得好好的**教学站，变成**存在 GitHub 云端、能随时回滚、能持续迭代**的仓库。
 
-- **AP 站**（`site/ap/`）：AP Science 39 张卡 + AP Social Science 84 张卡
-- **AD 站**（`site/ad/`）：Art History 5 张卡
-- 合计 **128 张闪卡**
+- **AP 站**（`site/ap/`）：Science 178 张卡 + Social Science 291 张卡 + Fine Arts 164 张卡 + Literature 77 张卡
+- **AD 站**（`site/ad/`）：Science 137 张卡
+- 合计 **847 张闪卡**
 
 做完之后你会得到：一个 GitHub 仓库地址，里面躺着两个可以直接上线的网站。
 
@@ -336,8 +336,8 @@ learning-hub
 
 在 `Description` 里填一句话。💬【需要你给】选一条，或者自己改写：
 
-- **A**：`AP Science / Social Science 与 Art History 闪卡教学站（128 张卡，双站独立部署）`
-- **B**：`Two independent flashcard sites — AP Science/Social Science & Art History, 128 cards`
+- **A**：`AP 与 AD Science 等学科闪卡教学站（847 张卡，双站独立部署）`
+- **B**：`Two independent flashcard sites — AP and AD Science, 847 cards`
 
 **成功标志**
 
@@ -943,9 +943,11 @@ Get-FileHash assets/js/engine.js -Algorithm MD5
 
 | 文件 | 期望 md5 |
 |---|---|
-| `assets/js/engine.js` | `dc1d15b71efb66077e92b849502500fa` |
+| `assets/js/engine.js` | `07a51514ff6be0fbafb41da9d1e17d10` |
 | `assets/css/flashcards.css` | `b7a415ff81b22df2de581cef6fcddb91` |
-| `content/modules/ad-art-history-section1.json` | `139751ed7cd0ba3114b9e52abaad9ff6` |
+| `content/modules/ad-science-section1.json` | `ae70d8070890b462b8f900ba63063a1e` |
+| `content/modules/ad-science-section2.json` | `29a69b2790d18809722717cca2c9fe21` |
+| `content/modules/ad-science-section3.json` | `d5dd79f0be54644a61b38daf51f54464` |
 | `content/modules/ap-science-section1.json` | `cfcfc65419fd8440addbd235e6f411e7` |
 | `content/modules/ap-social-science-section1.json` | `bdad14dc20015fcf4f0f878e455f4e06` |
 
@@ -1100,7 +1102,7 @@ node   tools/verify_browser.js
 
 # 2. 提交（push 必须单独一条命令！）
 git add -A
-git commit -m "feat: XXX（$(date +%Y-%m-%d)）"
+git commit -m "feat: 接入 AD Science 学科（$(date +%Y-%m-%d)）"
 git push -u origin feature/iter-$(date +%Y-%m-%d)-01
 
 # 3. 等 CF 预览部署（1-3 分钟）→ 打网址验收
@@ -1145,7 +1147,7 @@ git push origin vX.Y.Z
 1. **三个存档 key**（学生答题进度存在浏览器里，key 变了就找不到旧进度）
    - `fx_fc_v1:ap-science-section1`
    - `fx_fc_v1:ap-social-science-section1`
-   - `fx_fc_v1:ad-art-history-section1`
+   - `fx_fc_v1:ad-science-section1`
 2. **章节编号规则**：全局按牌组顺序 `chapter1`、`chapter2`……，**不是** `2.1` / `2.2`
 3. **`engine.js` 与 `flashcards.css` 的字节**：上游游戏资产，sha256 基线在 `tools/game-baseline.json`
 4. **域名**：换域名 = 换 origin = 学生进度不迁移

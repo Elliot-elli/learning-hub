@@ -494,7 +494,7 @@ async function testSite(browser, site, expectedSubjects) {
   const tall = await browser.newContext({ viewport: { width: 1440, height: 220 } });
   const tallPage = await tall.newPage();
   await tallPage.goto(siteUrl(site, 'subject.html?subject=' +
-    (site === 'ap' ? 'social-science' : 'art-history')));
+    (site === 'ap' ? 'social-science' : 'science')));
   await tallPage.waitForSelector('.section-row');
 
   const maxScroll = await tallPage.evaluate(() =>
@@ -1035,8 +1035,8 @@ async function testReview(browser, site, subjectIds) {
       ['Science', 'Social Science', 'Fine Arts', 'Literature']);
     await testReview(browser, 'ap',
       ['science', 'social-science', 'fine-arts', 'literature']);
-    await testSite(browser, 'ad', ['Art History']);
-    await testReview(browser, 'ad', ['art-history']);
+    await testSite(browser, 'ad', ['Science']);
+    await testReview(browser, 'ad', ['science']);
   } finally {
     await browser.close();
   }

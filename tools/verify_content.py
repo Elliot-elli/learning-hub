@@ -94,7 +94,8 @@ SITE_DECKS = {
            'ap-fine-arts-section5',
            'ap-literature-sections1-3',
            'ap-literature-section4'],
-    'ad': ['ad-art-history-section1'],
+    'ad': ['ad-science-section1', 'ad-science-section2',
+           'ad-science-section3'],
 }
 
 DECK_FILES = {
@@ -110,7 +111,9 @@ DECK_FILES = {
     'ap-fine-arts-section5': 'ap/ap-fine-arts-section5.json',
     'ap-literature-sections1-3': 'ap/ap-literature-sections1-3.json',
     'ap-literature-section4': 'ap/ap-literature-section4.json',
-    'ad-art-history-section1': 'ad/ad-art-history-section1.json',
+    'ad-science-section1': 'ad/ad-science-section1.json',
+    'ad-science-section2': 'ad/ad-science-section2.json',
+    'ad-science-section3': 'ad/ad-science-section3.json',
 }
 
 # Page text that must not appear in the other site's pages.

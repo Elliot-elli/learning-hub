@@ -2,18 +2,28 @@
   "id": "ad",
   "name": "AD Learning Hub",
   "brand": "AD",
-  "tagline": "Art History flashcards.",
+  "tagline": "Science flashcards.",
   "description": "Flashcards for AD subjects.",
   "subjects": [
     {
-      "id": "art-history",
-      "title": "Art History",
-      "description": "Art history aims and related fields.",
+      "id": "science",
+      "title": "Science",
+      "description": "Animal behaviour, physiology and classification.",
       "sections": [
         {
-          "id": "art-history-section1",
+          "id": "science-section1",
           "title": "Section 1",
-          "module": "ad-art-history-section1"
+          "module": "ad-science-section1"
+        },
+        {
+          "id": "science-section2",
+          "title": "Section 2",
+          "module": "ad-science-section2"
+        },
+        {
+          "id": "science-section3",
+          "title": "Section 3",
+          "module": "ad-science-section3"
         }
       ]
     }

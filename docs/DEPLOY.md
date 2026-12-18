@@ -69,8 +69,8 @@ https://<branch-alias>.learning-hub-ap.pages.dev     ← 分支名式，更稳�
 **query 参数完整保留**（实测）：
 
 ```
-/flashcards.html?m=ad-art-history-section1
-  → 308 → /flashcards?m=ad-art-history-section1   ✅
+/flashcards.html?m=ad-science-section1
+  → 308 → /flashcards?m=ad-science-section1   ✅
 ```
 
 这是 Pages 的内建行为，**不可关闭**。站内的 `?m=` / `?subject=` 参数不受影响。
@@ -132,7 +132,7 @@ node   tools/verify_file_mode.js
 
 # 2. 提交（push 必须单独一条！）
 git add -A
-git commit -m "feat: XXX（$(date +%Y-%m-%d)）"
+git commit -m "feat: 接入 AD Science 学科（$(date +%Y-%m-%d)）"
 git push -u origin feature/iter-$(date +%Y-%m-%d)-01
 
 # 3. 等 1-3 分钟 → 打开预览地址验收

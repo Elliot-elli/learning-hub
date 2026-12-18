@@ -2825,3 +2825,120 @@ var row = el('a', 'section-row');   // 改成 el('div', 'section-row')
 页面文本「Subjects / Art History | Section 1 | 5 cards · 1 chapter」早已正常渲染。
 → **「取到 0」先分清是「产品没渲染」还是「我选错了选择器」**，
 后者不能报成缺陷（会浪费一轮返工）。
+
+---
+
+## iter-2026-12-18-01 — AD 站接入 Science 学科（Art History 下线）
+
+**起点**：AD 站 `learning-hub-ad.pages.dev` 上只有占位内容 —— Art History 学科，
+5 张卡，是从早年的 Super Quiz 转出来的测试题，不是最终上线内容。
+部署形式已经是 AP 站的同款（同一仓库、同一套 `tools/`、构建命令留空、
+输出目录 `site/ad`、生产分支 `main`），本轮只动内容与配置。
+
+### 一、删掉 Art History
+
+- 删 `content/modules/ad-art-history-section1.json` 与它在 `docs/baseline/content/ad/` 的快照；
+- `content/sites/ad.json` 去掉该学科，`tagline` 从「Art History flashcards.」改为「Science flashcards.」；
+- 站点的 `description` 字段原样保留（AP 侧写的是「Flashcards for AP subjects.」，
+  AD 侧对应「Flashcards for AD subjects.」，是一句话的对应关系）。
+
+**占位内容不进正式站** —— 这一条本轮是硬性的。
+
+### 二、接入 Science 三节
+
+来源在归档里分成两种，走两条不同的路数：
+
+| Section | 来源 | 卡数 | 章 | 路数 |
+|---|---|---|---|---|
+| Section 1 | `CNAD_Science_Section 1_Flashcards.html`（成品） | 19 | 1 | `import_cnap.py` |
+| Section 2 | `CNAD_Science_Section 2_Flashcards.html`（成品） | 81 | 3（27/27/27） | `import_cnap.py` |
+| Section 3 | `CNAD Science Section 3 Glossary.docx`（Word 词库） | 37 | 2（19/18） | `import_txt.py` |
+
+**三条决定**：
+
+1. 🔴 **Section 2 的存档键去掉批���后缀** → `fx_fc_v1:ad-science-section2`。
+   成品自己写的是 `fx_fc_v1:ad-science-section2b`（第一次尝试占了无后缀的那个名）。
+   AP 侧处理 `ap-science-section2b` 时同样去掉了后缀 —— 站内存档键按模块 id 命名，
+   成品的批次字母不是站内概念。
+2. 🔴 **成品路线逐字保留，词库路线才做清理**。
+   Section 1 的释义沿用成品自己的写法（**小写开头、有的没有句号**），
+   Section 3 是词库，释义按站内规矩首字母大写、结尾补句号。
+   AP 侧的 `ap-science-section1`、`ap-social-science-section1` 同理 —— 这不是新问题，
+   是站内两条路数一直如此的差别。
+3. **Section 3 的切章沿用同规模先例** `ap-fine-arts-section4`（同为 37 卡 → 19,18），
+   并把张数记进 `docs/baseline/txt-sources.json`。
+
+### 三、Word 词库怎么变成词库源文件
+
+`docs/sources/ad-science-section3.txt` 由 docx 逐条提取，规则用 **AP 的同款 docx 先例校准**：
+提取结果与已提交的 `docs/sources/ap-science-section3.txt` **卡片级逐条一致**（60 卡，term / definition / 顺序全同）。
+
+docx 的真实形状（探出来的，不靠猜）：
+
+- 一段一条；条目由多个 run 拼成，**bold 与否不决定切分点，第一个 `: ` 才决定**；
+- 定义的第一个词偶尔也是 bold（成品那边有「Scales:」这种写法），
+  按 bold 切会把词切错；
+- 折行续写是**不带 bold 的独立段落**，接回上一条的释义；
+- 文档标题段落样式为 `Title` 且非 bold —— 靠「首段还没有卡片」侥幸跳过是不行的，
+  规则里显式判标题。
+
+审计脚本数过一遍：CNAD docx = 1 标题 + 37 卡段 + 0 折行 + 0 空段，提取 37 卡完全对应。
+
+### 四、判据
+
+- 新增 `tools/verify_v32_modules.js`（**55 项**）：三行各自的标题 / 链接 / 卡数章数、
+  三个牌组各自的存档键与切章、首尾词条、三份独立存档、Section 3 的读法、
+  **Art History 在页面与站点数据里都不存在**、AP 站四个学科十二副牌组原样未动。
+- 新增 `tools/verify_v32_negatives.py`（**18 组注入**）：释义手改、词条改写、丢卡、
+  存档键改、切章改、行改名、行指错牌组、行被拿掉、行指向对面站、
+  course section 留空 / 重叠、Art History 名字塞回站点数据与页面、词条写两遍。
+  **18 组全部被抓住，文件树与构建产物还原干净。**
+
+### 五、连带修好的既有判据
+
+这一轮改了 AD 站的内容，顺带撞出三处**上一轮就存在**的破损
+（用 HEAD worktree 做对照跑过，结果完全一样，与本轮无关）：
+
+- `verify_v25_modules.js` / `verify_v28_modules.js` 里的
+  「AD 站看不到 Science」——AD 站现在**有**自己的 Science，这条判据已经不成立，
+  改成「**AD 站不装 AP 的牌组**」（更准，且能真的证伪）。
+- `verify_v25_modules.js` 的 AD 断言原本只看页面文字，
+  改成读站点自己的数据（`LH_SITE`）——`tagline` 不上页面，只看文字会漏。
+- `shots.js` 原来用「页面名里含不含 art-history」来筛页面，
+  现在 AD 也有 science 了，那个字符串筛法已经不成立；
+  改成每条页面**显式声明属于哪个站**。
+
+**三处反向脚本的期望串写错了**（v24 / v25 / v26 共 8 组）：
+这些注入会让 **build 先拒绝**（course section 重叠或留空），
+浏览器脚本根本没跑到，而期望串写的是浏览器文案 ——
+「造出来的缺陷被更早的一道闸门拦住了，判据却只认后一道」。
+按仓库既有做法（v30 的 `gap_in_sections` 就是这么写的），
+期望串改成**接受 build 的拒绝文案**。另外 v26 的「AD 站被塞进 AP 牌组」
+那一组，注入设计成往第一个学科加一行（必然与该学科的行重叠），
+改成**另起一个学科**放对面的牌组 —— 这一组要验的本来就是「站点隔离扫描」，
+让它被 build 顺手拦掉就等于没验。
+
+### 六、验收结果
+
+| 环节 | 结果 |
+|---|---|
+| 静态链 | build / verify_content（847 卡）/ verify_cnap_sources（9 组）/ verify_txt_sources（6 组）/ verify_baseline / check_css_vars / verify_build_titles **全绿** |
+| 浏览器主链 | `verify_browser.js` **232 项全绿**；V2.2～V3.1 各版专项脚本全绿；V3.2 专项 **55 项全绿** |
+| 卡片溢出 | AD 三个牌组在 phone / tablet / desktop 三视口**均无溢出** |
+| 反向验证 | V2.2 / V2.3 / V2.7～V3.0 / txt / V3.2 **全部抓住**；V2.4 / V2.5 / V2.6 修好后也全部抓住 |
+| 文案校验 | `check_copy.py --severity P0,P1,P2` **12 条规则全过**（顺手清掉两处既有的 `XXX` 占位符命中） |
+| 文档数字 | 指南里的 md5 表逐行脚本核对，**7/7 一致**（`engine.js` 那行是上一轮遗留的漂移，已更正） |
+
+### 七、通用教训
+
+1. 🔴 **站内存档键按模块 id 命名，成品的批次字母不是站内概念** ——
+   成品叫 `section2b`，站内叫 `section2`；两边一致才不出岔子。
+2. 🔴 **成品路线与词库路线的读法不同，判据要分路下** ——
+   成品逐字保留（小写开头、没有句号都算正常），词库才清理。
+   一条「所有释义都大写开头」的判据套到成品牌组上，会把**正确**的牌组判成错的。
+3. 🔴 **Word 词库的切分点是第一个 `: `，不是 bold 的边界** ——
+   bold 只标记术语，定义的第一个词也可能是 bold 的。
+4. 🔴 **造出来的缺陷被更早的闸门拦住时，判据要接受那道闸门的文案** ——
+   否则反向验证会一直报「没抓住」，而其实缺陷早被抓住了。
+5. 🔴 **改判据要连带改反向脚本的期望串** ——
+   判据换了名字或换了口径，反向脚本里的字符串就旧了。

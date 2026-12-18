@@ -2884,6 +2884,11 @@ docx 的真实形状（探出来的，不靠猜）：
 
 审计脚本数过一遍：CNAD docx = 1 标题 + 37 卡段 + 0 折行 + 0 空段，提取 37 卡完全对应。
 
+提取脚本与审计脚本留在 `C:/Users/EDY/WorkBuddy/SKT/_scratch/`
+（`docx_to_txt.py` / `audit_docx.py` / `compare_cards.py`）——
+**仓库不收这个工具**：站内约定 `docs/sources/*.txt` 是「交付进来的源文件」，
+词库怎么排成那样是交付方的事，站内只管逐字对账。AP 的同款 txt 也没有配套提取器。
+
 ### 四、判据
 
 - 新增 `tools/verify_v32_modules.js`（**55 项**）：三行各自的标题 / 链接 / 卡数章数、

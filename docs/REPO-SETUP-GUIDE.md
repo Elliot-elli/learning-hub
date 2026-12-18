@@ -14,7 +14,7 @@
 
 1. 浏览器打开 <https://github.com/new>
 2. **Repository name** 填 `learning-hub`
-3. **Description** 填：`AP 与 AD Science 等学科闪卡教学站（847 张卡，双站独立部署）`
+3. **Description** 填：`AP 与 AD Science 等学科闪卡教学站（948 张卡，双站独立部署）`
 4. **Visibility 选 `Public`**（公开）
 5. ⚠️ **不要勾任何初始化选项** —— 页面下方 `Advanced settings` 里凡是出现 `README` / `.gitignore` / `license` 字样，**一个都不勾**，保持 `None`
 6. 点绿色 **Create repository** 按钮
@@ -46,8 +46,8 @@
 把两个**已经在你电脑上跑得好好的**教学站，变成**存在 GitHub 云端、能随时回滚、能持续迭代**的仓库。
 
 - **AP 站**（`site/ap/`）：Science 178 张卡 + Social Science 291 张卡 + Fine Arts 164 张卡 + Literature 77 张卡
-- **AD 站**（`site/ad/`）：Science 137 张卡
-- 合计 **847 张闪卡**
+- **AD 站**（`site/ad/`）：Science 137 张卡 + Economics 101 张卡
+- 合计 **948 张闪卡**
 
 做完之后你会得到：一个 GitHub 仓库地址，里面躺着两个可以直接上线的网站。
 
@@ -336,8 +336,8 @@ learning-hub
 
 在 `Description` 里填一句话。💬【需要你给】选一条，或者自己改写：
 
-- **A**：`AP 与 AD Science 等学科闪卡教学站（847 张卡，双站独立部署）`
-- **B**：`Two independent flashcard sites — AP and AD Science, 847 cards`
+- **A**：`AP 与 AD Science 等学科闪卡教学站（948 张卡，双站独立部署）`
+- **B**：`Two independent flashcard sites — AP and AD Science, 948 cards`
 
 **成功标志**
 
@@ -948,6 +948,8 @@ Get-FileHash assets/js/engine.js -Algorithm MD5
 | `content/modules/ad-science-section1.json` | `ae70d8070890b462b8f900ba63063a1e` |
 | `content/modules/ad-science-section2.json` | `29a69b2790d18809722717cca2c9fe21` |
 | `content/modules/ad-science-section3.json` | `d5dd79f0be54644a61b38daf51f54464` |
+| `content/modules/ad-economics-section1.json` | `71b0be7ec7af05376f098f575c2ad976` |
+| `content/modules/ad-economics-section2.json` | `006813263746ca4b959d052586b882db` |
 | `content/modules/ap-science-section1.json` | `cfcfc65419fd8440addbd235e6f411e7` |
 | `content/modules/ap-social-science-section1.json` | `bdad14dc20015fcf4f0f878e455f4e06` |
 
@@ -1144,10 +1146,11 @@ git push origin vX.Y.Z
 
 改了这些，**用旧存档的学生会「进度失联」**：
 
-1. **三个存档 key**（学生答题进度存在浏览器里，key 变了就找不到旧进度）
+1. **存档 key**（学生答题进度存在浏览器里，key 变了就找不到旧进度）
    - `fx_fc_v1:ap-science-section1`
    - `fx_fc_v1:ap-social-science-section1`
    - `fx_fc_v1:ad-science-section1`
+   - `fx_fc_v1:ad-economics-section2`
 2. **章节编号规则**：全局按牌组顺序 `chapter1`、`chapter2`……，**不是** `2.1` / `2.2`
 3. **`engine.js` 与 `flashcards.css` 的字节**：上游游戏资产，sha256 基线在 `tools/game-baseline.json`
 4. **域名**：换域名 = 换 origin = 学生进度不迁移

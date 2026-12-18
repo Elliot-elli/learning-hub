@@ -2790,3 +2790,38 @@ var row = el('a', 'section-row');   // 改成 el('div', 'section-row')
 
 **通用教训**：静态站改路径时，**旧路径的每种拼法都要单独写跳转规则**，
 平台默认只覆盖「无后缀」那一种。已下沉到 MEMORY.md「静态站拆分上公网」第 8 条。
+
+### 上线记录（v1.5.8）
+
+**合并**：`13f3ed6 merge(V3.1): Courses 改名 Subjects`（`--no-ff`）
+**标签**：`v1.5.8`（已推送）
+**线上地址**：
+- AP：https://learning-hub-ap.pages.dev
+- AD：https://learning-hub-ad.pages.dev
+
+**生产环境路径行为（两站一致）**
+
+| 路径 | 状态 | 去向 |
+|---|---|---|
+| `/` | 200 | — |
+| `/subjects` | **200** | 新页面 |
+| `/subjects.html` | 308 | `/subjects`（CF 默认去后缀） |
+| `/courses` | **301** | `/subjects` |
+| `/courses.html` | **301** | `/subjects` |
+
+**线上验收**
+
+- `verify_deployed.js`：AP **14 项全绿**、AD **14 项全绿**（含「无 console 错误」「错误地址是真空 404」）
+- 产物字节一致性：`subjects.html` / `index.html` / `review.html` 本地与线上**逐字节相同**
+- 浏览器真实点击链路（AP）：侧栏 Subjects → 学科卡 → 返回键 → Section → 闪卡页，**全程无 console 错误**
+- 线上 `site.js` 里 `Courses` 字样计数 **0**
+- 侧栏标签实测 `["Overview","Subjects","Review"]`；学科页面包屑 `Subjects / Science`；
+  返回键 `href=subjects.html`
+
+**一处自查纠错**：验收脚本里我用 `.crumb-text` / `.subject-row` 取值，
+在学科列表页与学科页上分别取到 0，看起来像「面包屑丢失」「学科行丢失」。
+枚举真实 DOM 后确认是**我选错了选择器**（实际是 `.crumb-link` / `.crumb-current`，
+学科列表页用 `.tile-card` 而非 `.subject-row`）——
+页面文本「Subjects / Art History | Section 1 | 5 cards · 1 chapter」早已正常渲染。
+→ **「取到 0」先分清是「产品没渲染」还是「我选错了选择器」**，
+后者不能报成缺陷（会浪费一轮返工）。

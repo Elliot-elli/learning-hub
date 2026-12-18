@@ -2,7 +2,7 @@
   "id": "ad",
   "name": "AD Learning Hub",
   "brand": "AD",
-  "tagline": "Science flashcards.",
+  "tagline": "Science and Economics flashcards.",
   "description": "Flashcards for AD subjects.",
   "subjects": [
     {
@@ -24,6 +24,23 @@
           "id": "science-section3",
           "title": "Section 3",
           "module": "ad-science-section3"
+        }
+      ]
+    },
+    {
+      "id": "economics",
+      "title": "Economics",
+      "description": "Scarcity, market structures and trade.",
+      "sections": [
+        {
+          "id": "economics-section1",
+          "title": "Section 1",
+          "module": "ad-economics-section1"
+        },
+        {
+          "id": "economics-section2",
+          "title": "Section 2",
+          "module": "ad-economics-section2"
         }
       ]
     }

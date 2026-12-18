@@ -8,6 +8,10 @@
  * page, each opens the right deck, each deck holds the cards its own
  * section has, each archive key is its own, and the subject that was
  * taken out is nowhere on the site.
+ *
+ * How many subjects the site holds is not checked here -- a later round
+ * adds another subject, and a count would turn red for the wrong
+ * reason. The check asks for Science itself.
  */
 const { chromium } = require('playwright-core');
 const CHROME = 'C:/Users/EDY/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe';
@@ -66,7 +70,10 @@ const check = (n, ok, d) => {
 
   console.log('\n=== ' + root + ' ===');
 
-  /* ---- the subjects page holds one subject ---- */
+  /* ---- the subjects page holds Science ---- */
+  /* How many subjects the site holds is not this round's business --
+     a later round adds another one. What this round has to hold is
+     that Science is there and reads right. */
   await page.goto(root + '/subjects.html', { waitUntil: 'load' });
   await page.waitForSelector('.tile-card', { timeout: 20000 });
 
@@ -80,17 +87,17 @@ const check = (n, ok, d) => {
           function (s) { return s.textContent.trim(); })
       };
     }));
-  check('the subjects page holds one subject',
-    subjectCards.length === 1, JSON.stringify(subjectCards));
-  check('the subject is Science',
-    subjectCards.length === 1 && subjectCards[0].title === 'Science',
-    JSON.stringify(subjectCards));
+  const scienceCard = subjectCards.filter(function (card) {
+    return card.title === 'Science';
+  })[0];
+  check('the subjects page holds Science', !!scienceCard,
+    subjectCards.map(function (card) { return card.title; }).join(','));
   check('the subjects page counts the three course sections',
-    subjectCards.length === 1 && subjectCards[0].meta[0] === '3 sections',
-    JSON.stringify(subjectCards));
+    scienceCard && scienceCard.meta[0] === '3 sections',
+    JSON.stringify(scienceCard));
   check('the subjects page counts every card of the subject',
-    subjectCards.length === 1 && subjectCards[0].meta[1] === '137 cards',
-    JSON.stringify(subjectCards));
+    scienceCard && scienceCard.meta[1] === '137 cards',
+    JSON.stringify(scienceCard));
 
   /* ---- the subject page carries all three rows ---- */
   await page.goto(root + '/subject.html?subject=science', { waitUntil: 'load' });

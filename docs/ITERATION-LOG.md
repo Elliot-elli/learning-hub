@@ -3090,3 +3090,48 @@ Economics 的 101 张卡里没有 Social Science / Fine Arts / Literature 任何
    `edited by hand` 就留在工作区里。
    打断之后必须**手动还原 + 重建 + 跑基线校验**，
    否则那份带缺陷的产物会被一起提交。
+
+### 七、上线记录（v1.5.10）
+
+**合并**：`f920ee1 merge(V3.3): AD 站接入 Economics 学科`（`--no-ff`）
+**标签**：`v1.5.10`（已推送）
+**分支**：`feature/iter-2026-12-18-02`（已推送）
+**线上地址**：
+- AD：https://learning-hub-ad.pages.dev
+- AP：https://learning-hub-ap.pages.dev
+
+**版本号说明**：沿用仓库实际做法打 PATCH（v1.5.1～v1.5.9 全在 1.5.x 上），不跳号。
+
+**线上验收**
+
+| 项 | 结果 |
+|---|---|
+| `verify_deployed.js` | AD **14 项全绿**（含「无 console 错误」「错地址是真空 404」） |
+| `verify_deployed_v32.js`（上一轮，改后） | AD **全绿** |
+| `verify_deployed_v33.js`（本轮新增） | AD **35 项全绿**：学科页两行、各牌组的卡数与切章、两个独立存档、**线上无批次后缀**、四个对方学科名一个都不出现、AP 站四学科未动且不含 Economics |
+| 产物字节一致性 | `site.js` / `modules.js` / `index.html` / `subjects.html` / `subject.html` 本地与线上**逐字节相同**（md5 一致） |
+| 线上 `site.js` | 含 `ad-economics-section1/2`；**Art History 计数 0** |
+| 发布后轮询 | 第 2 次轮询命中新内容 |
+
+**线上现状**
+
+| | AP 站 | AD 站 |
+|---|---|---|
+| 学科 | 4 | 2（Science、Economics） |
+| 牌组 | 12 | 5 |
+| 卡片 | 710 | 238 |
+| course section | 15 | 5 |
+
+### 八、上一轮自己没做对的地方
+
+本轮把「轮次快照不是契约」这条教训写进了 V3.3 的判据改造，
+**却发现上一轮的线上验收脚本 `verify_deployed_v32.js` 里犯了同一个错** ——
+它有一条「the subjects page holds one subject」，
+本轮线上多一个学科，这条直接撞红（实测 4 项 FAIL）。
+
+→ 改法与本轮同构：改成「the subjects page holds Science」+ 读 Science 那张卡的数字，
+不再数学科个数。**教训写进文档不等于做到了** ——
+上一轮改了 `verify_v32_modules.js` 却漏了 `verify_deployed_v32.js`，
+因为后者不在常规校验链里（要联网才跑）。
+→ **凡是写「这一轮有什么」的断言，都要过一遍「下一轮加东西会不会撞红」**，
+线上验收脚本也算在内。

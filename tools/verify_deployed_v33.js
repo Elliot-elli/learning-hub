@@ -190,13 +190,27 @@ const check = (n, ok, d) => {
     keys.join(','));
 
   /* ---- the site stays on its own side ---- */
+  /* Both sites have a Literature subject now, so its name on the page
+     says nothing about which site a deck belongs to. The deck list
+     does. */
   const bodyText = await page.locator('body').innerText();
   const siteData = await page.evaluate(() => JSON.stringify(window.LH_SITE || {}));
-  ['Social Science', 'Fine Arts', 'Literature', 'Art History'].forEach((name) => {
+  ['Social Science', 'Fine Arts', 'Art History'].forEach((name) => {
     check('the site shows nothing of ' + name,
       bodyText.indexOf(name) === -1 && siteData.indexOf(name) === -1,
       bodyText.slice(0, 80));
   });
+  const adModules = await page.evaluate(() => {
+    var ids = [];
+    (window.LH_SITE.subjects || []).forEach(function (subject) {
+      subject.sections.forEach(function (section) { ids.push(section.module); });
+    });
+    return ids;
+  });
+  check('the site ships no AP deck',
+    adModules.length > 0 &&
+    adModules.every(function (id) { return id.indexOf('ap-') !== 0; }),
+    adModules.join(','));
 
   /* ---- the other site is untouched ---- */
   /* The two sites differ by one piece of the name, so the address of

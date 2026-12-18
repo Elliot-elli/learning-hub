@@ -3225,3 +3225,42 @@ course section 数是数据层的要求。**两件事分开，各走各的路。
 5. 🔴 **判据脚本不能中途崩溃** —— 行被删掉时 `waitForSelector('.section-row')`
    会一直等到超时，脚本**异常退出**，后面的检查全没跑到。
    → 改成「短 leash + 报告发现」，让脚本报 FAIL 而不是崩。
+
+### 六、上线记录（v1.5.11）
+
+**合并**：`dc40b1d merge(V3.4): AD 站接入 Literature 学科，行标题用书名`（`--no-ff`）
+**标签**：`v1.5.11`（已推送）
+**分支**：`feature/iter-2026-12-18-03`（已推送）
+**线上地址**：
+- AD：https://learning-hub-ad.pages.dev
+- AP：https://learning-hub-ap.pages.dev
+
+**线上验收**
+
+| 项 | 结果 |
+|---|---|
+| `verify_deployed.js` | AD **14 项全绿**（含「无 console 错误」「错地址是真空 404」） |
+| `verify_deployed_v32.js` | AD **全绿** |
+| `verify_deployed_v33.js`（改后） | AD **全绿** |
+| `verify_deployed_v34.js`（本轮新增） | AD **20 项全绿**：Literature 学科、**行标题就是书名**、行说它覆盖一节、牌组 20 卡 / 1 章、线上不装 AP 牌组、AP 站四学科未动且保有自己的 Literature 牌组 |
+| 产物字节一致性 | `site.js` / `modules.js` / `index.html` / `subjects.html` / `subject.html` 本地与线上**逐字节相同**（md5 一致） |
+| 线上 `site.js` | 含 `ad-literature-novel`；行标题 `The Remains of The Day`，`courseSections: 1` |
+| 发布后轮询 | **首次轮询即命中新内容** |
+
+**线上现状**
+
+| | AP 站 | AD 站 |
+|---|---|---|
+| 学科 | 4 | 3（Science、Economics、Literature） |
+| 牌组 | 12 | 6 |
+| 卡片 | 710 | 258 |
+| course section | 15 | 6 |
+
+**本轮又撞到一次「轮次快照」**：`verify_deployed_v33.js` 上一轮写了一条
+「the site shows nothing of Literature」—— 本轮 AD 站自己有了 Literature 学科，
+线上实测 1 项 FAIL。改成「the site ships no AP deck」。
+**这是同一个坑第二次被踩**（上一轮是 v32 的「one subject」，本轮是 v33 的「Literature」），
+两轮都在**线上专项脚本**里。
+→ **线上专项脚本不是「历史记录」，它是对线上现状的断言** ——
+   线上内容一变，它就必须跟着变，且它不在常规校验链里，最容易漏。
+   → 以后每轮上线后，**把历轮线上专项脚本全部跑一遍**（本轮就是这么发现 v33 变红的）。

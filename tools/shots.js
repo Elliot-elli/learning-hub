@@ -23,6 +23,7 @@ const PAGES = [
   { file: 'subjects.html', name: 'subjects', sites: ['ap', 'ad'] },
   { file: 'subject.html?subject=science', name: 'subject', sites: ['ap', 'ad'] },
   { file: 'subject.html?subject=economics', name: 'subject-economics', sites: ['ad'] },
+  { file: 'subject.html?subject=literature', name: 'subject-literature', sites: ['ad'] },
   { file: 'subject.html?subject=social-science', name: 'subject-social-science', sites: ['ap'] },
   { file: 'subject.html?subject=fine-arts', name: 'subject-fine-arts', sites: ['ap'] },
   { file: 'subject.html?subject=literature', name: 'subject-literature', sites: ['ap'] },
@@ -40,7 +41,8 @@ const PAGES = [
   { file: 'flashcards.html?m=ad-science-section2', name: 'flashcards-ad-s2', sites: ['ad'] },
   { file: 'flashcards.html?m=ad-science-section3', name: 'flashcards-ad-s3', sites: ['ad'] },
   { file: 'flashcards.html?m=ad-economics-section1', name: 'flashcards-ad-econ-s1', sites: ['ad'] },
-  { file: 'flashcards.html?m=ad-economics-section2', name: 'flashcards-ad-econ-s2', sites: ['ad'] }
+  { file: 'flashcards.html?m=ad-economics-section2', name: 'flashcards-ad-econ-s2', sites: ['ad'] },
+  { file: 'flashcards.html?m=ad-literature-novel', name: 'flashcards-ad-lit', sites: ['ad'] }
 ];
 
 /* The review pages are captured with a flagged term in the archive, so

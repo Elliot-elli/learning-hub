@@ -4,7 +4,7 @@ window.LH_SITE = {
   "id": "ad",
   "name": "AD Learning Hub",
   "brand": "AD",
-  "tagline": "Science flashcards.",
+  "tagline": "Science and Economics flashcards.",
   "description": "Flashcards for AD subjects.",
   "subjects": [
     {
@@ -56,6 +56,44 @@ window.LH_SITE = {
           "courseSections": 1,
           "deckTitle": "AD Science",
           "subjectLine": "AD Science Section 3"
+        }
+      ]
+    },
+    {
+      "id": "economics",
+      "title": "Economics",
+      "description": "Scarcity, market structures and trade.",
+      "sections": [
+        {
+          "id": "economics-section1",
+          "title": "Section 1",
+          "module": "ad-economics-section1",
+          "storeKey": "fx_fc_v1:ad-economics-section1",
+          "cards": 7,
+          "chapters": 1,
+          "chapterCards": [
+            7
+          ],
+          "courseSections": 1,
+          "deckTitle": "AD Economics",
+          "subjectLine": "AD Economics Section 1"
+        },
+        {
+          "id": "economics-section2",
+          "title": "Section 2",
+          "module": "ad-economics-section2",
+          "storeKey": "fx_fc_v1:ad-economics-section2",
+          "cards": 94,
+          "chapters": 4,
+          "chapterCards": [
+            24,
+            24,
+            23,
+            23
+          ],
+          "courseSections": 1,
+          "deckTitle": "AD Economics",
+          "subjectLine": "AD Economics Section 2"
         }
       ]
     }

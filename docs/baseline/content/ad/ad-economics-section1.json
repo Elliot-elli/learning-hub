@@ -1,0 +1,48 @@
+{
+  "id": "ad-economics-section1",
+  "type": "flashcards",
+  "title": "AD Economics",
+  "subjectLine": "AD Economics Section 1",
+  "storeKey": "fx_fc_v1:ad-economics-section1",
+  "sections": [
+    {
+      "num": 1,
+      "label": "Section 1",
+      "levels": [
+        {
+          "id": "1.1",
+          "cards": [
+            {
+              "term": "Scarcity",
+              "definition": "an inescapable fact of human existence that results from the fact that the available resources are always less than our limitless desires"
+            },
+            {
+              "term": "Opportunity cost",
+              "definition": "the cost of any choice is what must be given up by making that choice"
+            },
+            {
+              "term": "Rationality",
+              "definition": "when individual choices are made by comparing the benefits and costs of different actions and then selecting the action that produces the greatest benefit"
+            },
+            {
+              "term": "Gains from trade",
+              "definition": "the benefits that both individuals or nations realize from mutually beneficial exchange"
+            },
+            {
+              "term": "Positive economics",
+              "definition": "the use of the tools of economic analysis to describe and explain economic phenomena and to make predictions about what will happen under particular circumstances"
+            },
+            {
+              "term": "Normative economics",
+              "definition": "economic analysis used to guide decisions about what should be as opposed to what is the case"
+            },
+            {
+              "term": "Pareto efficiency",
+              "definition": "describes an allocation in which the only way to make any individual or group of individuals better off would require making at least one other person worse off"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

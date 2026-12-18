@@ -5,9 +5,9 @@
 | 站点 | 入口 | 内容 | 卡数 |
 |---|---|---|---|
 | AP Learning Hub | `site/ap/index.html` | Science、Social Science、Fine Arts、Literature | 710 |
-| AD Learning Hub | `site/ad/index.html` | Science | 137 |
+| AD Learning Hub | `site/ad/index.html` | Science、Economics | 238 |
 
-合计 **847 张闪卡**。两个站零交叉依赖，可各自单独发布。
+合计 **948 张闪卡**。两个站零交叉依赖，可各自单独发布。
 
 ## 目录结构
 
@@ -16,7 +16,7 @@ learning-hub/
 ├─ content/                      ← 真源：题库
 │  ├─ sites/ap.json              站点配置：名称、学科、章节
 │  ├─ sites/ad.json
-│  └─ modules/*.json             题库（847 张卡）
+│  └─ modules/*.json             题库（948 张卡）
 ├─ assets/                       ← 真源：共享前端
 │  ├─ css/{tokens,shell}.css     外壳与设计令牌
 │  ├─ css/{flashcards,theme-}.css 游戏样式与主题覆盖
@@ -84,7 +84,7 @@ export NODE_PATH=C:/Users/EDY/.workbuddy/binaries/node/workspace/node_modules
 
 "$PY" tools/build.py              # 构建两个站
 "$PY" tools/build.py ap           # 只构建 AP，AD 产物逐字节不变
-"$PY" tools/verify_content.py     # 847 张卡与基线逐条对账 + 站点隔离
+"$PY" tools/verify_content.py     # 948 张卡与基线逐条对账 + 站点隔离
 "$PY" tools/verify_cnap_sources.py # 牌组与 CNAP/CNAD 归档成品逐卡一致
 "$PY" tools/verify_txt_sources.py  # 牌组与词库源文件逐卡一致
 "$PY" tools/verify_baseline.py    # 游戏资产 sha256
@@ -102,7 +102,8 @@ node tools/shots.js               # 截图
 改了这些，**用旧存档的学生会进度失联**：
 
 1. **存档 key 不变**：`fx_fc_v1:ap-science-section1`、
-   `fx_fc_v1:ap-social-science-section1`、`fx_fc_v1:ad-science-section1`。
+   `fx_fc_v1:ap-social-science-section1`、`fx_fc_v1:ad-science-section1`、
+   `fx_fc_v1:ad-economics-section2`。
    学生已有的复习进度直接可用。
 2. **章节编号规则不变**：全局按牌组顺序 `chapter1`、`chapter2`……
 3. **引擎与闪卡样式字节不改**（sha256 基线在 `tools/game-baseline.json`）。

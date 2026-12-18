@@ -95,7 +95,8 @@ SITE_DECKS = {
            'ap-literature-sections1-3',
            'ap-literature-section4'],
     'ad': ['ad-science-section1', 'ad-science-section2',
-           'ad-science-section3'],
+           'ad-science-section3',
+           'ad-economics-section1', 'ad-economics-section2'],
 }
 
 DECK_FILES = {
@@ -114,6 +115,8 @@ DECK_FILES = {
     'ad-science-section1': 'ad/ad-science-section1.json',
     'ad-science-section2': 'ad/ad-science-section2.json',
     'ad-science-section3': 'ad/ad-science-section3.json',
+    'ad-economics-section1': 'ad/ad-economics-section1.json',
+    'ad-economics-section2': 'ad/ad-economics-section2.json',
 }
 
 # Page text that must not appear in the other site's pages.

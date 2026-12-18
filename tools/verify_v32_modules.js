@@ -21,7 +21,10 @@
  *
  * So the things that have to hold here:
  *
- *   1. The AD site has one subject, Science, and it holds three rows.
+ *   1. The AD site has a Science subject, and it holds three rows.
+ *      How many subjects the site holds in total is not this round's
+ *      business -- a later round adds another subject -- so the checks
+ *      ask for Science itself, not for a count of subjects.
  *   2. Each row has its own title, opens its own deck, and says how
  *      many cards and chapters that deck has.
  *   3. Each deck holds the cards of its own section, in the same order,
@@ -114,7 +117,10 @@ const AP_DECKS = 12;
 
   console.log('\n=== ad ===');
 
-  /* ---------- the subjects page holds one subject, Science ---------- */
+  /* ---------- the subjects page holds Science ---------- */
+  /* How many subjects the site has is not this round's business -- a
+     later round adds another one. What this round has to hold is that
+     Science is there and reads right. */
   await page.goto(u('ad', 'subjects.html'));
   await page.waitForSelector('.tile-card');
   const subjectCards = await page.evaluate(() =>
@@ -127,11 +133,9 @@ const AP_DECKS = 12;
           function (s) { return s.textContent.trim(); })
       };
     }));
-  check('the AD subjects page holds one subject',
-    subjectCards.length === 1, JSON.stringify(subjectCards));
-  check('the AD subject is Science',
-    subjectCards.length === 1 && subjectCards[0].title === 'Science',
-    JSON.stringify(subjectCards));
+  check('the AD subjects page holds Science',
+    subjectCards.some(function (card) { return card.title === 'Science'; }),
+    subjectCards.map(function (card) { return card.title; }).join(','));
 
   /* ---------- the subject page carries all three rows ---------- */
   await page.goto(u('ad', 'subject.html?subject=science'));

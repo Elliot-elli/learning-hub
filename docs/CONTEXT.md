@@ -13,7 +13,7 @@
 | 站点 | 入口 | 内容 |
 |---|---|---|
 | AP Learning Hub | `site/ap/index.html` | Science（178 卡）、Social Science（291 卡）、Fine Arts（164 卡）、Literature（77 卡） |
-| AD Learning Hub | `site/ad/index.html` | Science（137 卡） |
+| AD Learning Hub | `site/ad/index.html` | Science（137 卡）、Economics（101 卡） |
 
 ---
 
@@ -24,7 +24,7 @@
 3. **Super Quiz 已删除** —— AD 原本只有它一个模块，5 道艺术史题已转成闪卡卡片
    （背面 = 正确选项原文，正面 = 题干 + 解析；原题干、四选项、答案下标、解析全在 `source` 字段）。
    （2026-12-18 再修订：这 5 张占位卡已随 Art History 学科一起删除 ——
-   AD 站现在只有 Science 一个学科，**占位内容不进正式站**。）
+   AD 站现在是 Science 与 Economics 两个学科，**占位内容不进正式站**。）
 4. **侧栏三个并列一级页** —— Overview / Subjects / Review。
 5. **四级导航，四级都是独立文档**（不是 hash 路由）：
    `Overview(index.html) → Subjects(subjects.html) → Subject(subject.html?subject=X) → Flashcards(flashcards.html?m=Y)`。
@@ -270,17 +270,25 @@ sha256 基线在 `tools/game-baseline.json`，校验脚本会逐份比对；
 | AD Science | `fx_fc_v1:ad-science-section1` | 19 | 1 | CNAD 成品（2026-12-18） |
 | AD Science | `fx_fc_v1:ad-science-section2` | 81 | 3 | CNAD 成品（2026-12-18） |
 | AD Science | `fx_fc_v1:ad-science-section3` | 37 | 2 | **txt 词库**（2026-12-18） |
+| AD Economics | `fx_fc_v1:ad-economics-section1` | 7 | 1 | CNAD 成品（2026-12-18） |
+| AD Economics | `fx_fc_v1:ad-economics-section2` | 94 | 4 | CNAD 成品（2026-12-18） |
 
-- 合计 **847 张卡**（AP 站 710 + AD 站 137）。
-- ⚠️ **AD 站现在只有 Science 一个学科、三行**（2026-12-18）：
-  `Section 1`（CNAD 成品，19 卡 / 1 章）、
-  `Section 2`（CNAD 成品，81 卡 / 3 章）、
-  `Section 3`（txt 词库，37 卡 / 2 章）。
+- 合计 **948 张卡**（AP 站 710 + AD 站 238）。
+- ⚠️ **AD 站现在有 Science、Economics 两个学科、五行**（2026-12-18）：
+  - Science 三行：`Section 1`（CNAD 成品，19 卡 / 1 章）、
+    `Section 2`（CNAD 成品，81 卡 / 3 章）、
+    `Section 3`（txt 词库，37 卡 / 2 章）。
+  - Economics 两行：`Section 1`（CNAD 成品，7 卡 / 1 章）、
+    `Section 2`（CNAD 成品，94 卡 / 4 章）。
   🔴 **Art History 学科已删除**（5 张占位卡，不是最终上线内容）。
   🔴 **CNAD 成品路线的牌组逐字保留**，包括成品自带的「释义小写开头、没有句号」
   写法 —— 站内的 AP Science Section 1 同样如此，**只有 txt 词库路线才做大小写与句号清理**。
+  🔴 **Economics 两节都是成品路线，但读法不同** —— Section 1 是小写开头没有句号的写法，
+  Section 2 是首字母大写结尾带句号的写法。**两种都正确**，
+  判据必须分路下，否则会把其中一节判成错的。
   🔴 **CNAD Section 2 成品的存档键带批次后缀 `section2b`，站内去掉了它**
-  （`fx_fc_v1:ad-science-section2`）—— 与 AP 侧处理 `ap-science-section2b` 的做法一致。
+  （`fx_fc_v1:ad-science-section2`、`fx_fc_v1:ad-economics-section2`）
+  —— 与 AP 侧处理 `ap-science-section2b` 的做法一致。
   🔴 Section 3 的词库切法沿用站内同规模先例 `ap-fine-arts-section4`（同为 37 卡 → 19,18）。
 - ⚠️ **Literature 现在有两行、两副牌组**：`Sections 1-3`（CNAP 成品，合体一行）
   与 `Section 4`（txt 词库，独立一行）。
@@ -397,7 +405,7 @@ export NODE_PATH=C:/Users/EDY/.workbuddy/binaries/node/workspace/node_modules
 
 "$PY" tools/build.py                       # 构建两个站
 "$PY" tools/build.py ap                    # 只构建 AP（AD 产物逐字节不变）
-"$PY" tools/verify_content.py              # 847 卡逐条对账 + 章节切分 + 站点隔离 + section 数口径
+"$PY" tools/verify_content.py              # 948 卡逐条对账 + 章节切分 + 站点隔离 + section 数口径
 "$PY" tools/verify_baseline.py             # 游戏资产 sha256
 "$PY" tools/check_css_vars.py              # CSS 变量全部可解析
 "$PY" tools/verify_cnap_sources.py         # 站内模块与 CNAP 成品逐卡一致

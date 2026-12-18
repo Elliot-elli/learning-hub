@@ -112,7 +112,13 @@ RETIRED_PAGES = ['courses.html']
 # the path stays and answers with a permanent redirect to the page that
 # replaced it. Cloudflare reads this file from the root of the published
 # folder.
-REDIRECTS = '/courses /subjects 301\n'
+#
+# Both spellings of the address are listed: the file was reachable as
+# /courses and as /courses.html, and only the first one is redirected by
+# default. A shared link that carries the extension would otherwise stop
+# working.
+REDIRECTS = ('/courses /subjects 301\n'
+             '/courses.html /subjects 301\n')
 
 
 def load_json(path):

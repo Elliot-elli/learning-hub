@@ -32,8 +32,10 @@ NEW_NAME = 'Subjects'
 NEW_FILE = 'subjects.html'
 NEW_VIEW = 'data-view="subjects"'
 
-# The old address, and where it answers.
-OLD_PATH = '/courses'
+# The old address, and where it answers. Both spellings are listed: the
+# file was reachable with and without the extension, and only the one
+# without it is redirected by default.
+OLD_PATHS = ['/courses', '/courses.html']
 REDIRECT_TO = '/subjects'
 REDIRECT_STATUS = '301'
 
@@ -91,9 +93,10 @@ def check_pages(problems):
             problems.append('%s: the redirect for the old address is missing' % site)
             continue
         text = read(redirects)
-        rule = '%s %s %s' % (OLD_PATH, REDIRECT_TO, REDIRECT_STATUS)
-        if rule not in text:
-            problems.append('%s: the redirect does not read %r' % (site, rule))
+        for old_path in OLD_PATHS:
+            rule = '%s %s %s' % (old_path, REDIRECT_TO, REDIRECT_STATUS)
+            if rule not in text:
+                problems.append('%s: the redirect does not read %r' % (site, rule))
 
         # The page below it names the list in its trail. The trail is
         # drawn by the front end when the page opens, so the name is

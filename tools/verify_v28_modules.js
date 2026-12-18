@@ -201,12 +201,25 @@ const EXISTING = [
     card && card[1] === totalCards + ' cards',
     JSON.stringify(card) + ' vs ' + totalCards + ' cards');
 
-  /* ---------- the other site is untouched ---------- */
+  /* ---------- the other site is untouched ----------
+     The AD site has a Science subject of its own now, so the check
+     that used to look for the word "Science" there no longer says
+     anything. What still has to hold is that the two sites keep their
+     own decks: the AD site must not ship an AP deck. */
   await page.goto(u('ad', 'subjects.html'));
   await page.waitForSelector('.tile-card');
-  const adText = await page.locator('body').innerText();
-  check('the AD site shows nothing of Science',
-    adText.indexOf('Science') === -1, adText.slice(0, 80));
+  const adModules = await page.evaluate(() => {
+    var ids = [];
+    (window.LH_SITE.subjects || []).forEach(function (subject) {
+      subject.sections.forEach(function (section) {
+        ids.push(section.module);
+      });
+    });
+    return ids;
+  });
+  check('the AD site ships no AP deck',
+    adModules.length > 0 && adModules.every((id) => id.indexOf('ap-') !== 0),
+    adModules.join(','));
 
   check('no console errors on the way', errors.length === 0,
     errors.slice(0, 3).join(' | '));

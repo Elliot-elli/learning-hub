@@ -15,30 +15,36 @@ const VIEWPORTS = [
   { name: 'phone', width: 390, height: 780 }
 ];
 
+/* Which site each page belongs to. A page that names a subject the
+   site does not have is not captured there: it would be an empty page,
+   and a screenshot of it says nothing about the site. */
 const PAGES = [
-  { file: 'index.html', name: 'overview' },
-  { file: 'subjects.html', name: 'subjects' },
-  { file: 'subject.html?subject=science', name: 'subject' },
-  { file: 'subject.html?subject=social-science', name: 'subject-social-science' },
-  { file: 'subject.html?subject=fine-arts', name: 'subject-fine-arts' },
-  { file: 'subject.html?subject=literature', name: 'subject-literature' },
-  { file: 'review.html', name: 'review' },
-  { file: 'flashcards.html?m=ap-science-section1', name: 'flashcards' },
-  { file: 'flashcards.html?m=ap-science-section2', name: 'flashcards-s2' },
-  { file: 'flashcards.html?m=ap-social-science-section4', name: 'flashcards-ss4' },
-  { file: 'flashcards.html?m=ap-science-section3', name: 'flashcards-sci3' },
-  { file: 'flashcards.html?m=ap-literature-section4', name: 'flashcards-lit4' },
-  { file: 'flashcards.html?m=ap-fine-arts-sections1-3', name: 'flashcards-fa' },
-  { file: 'flashcards.html?m=ap-fine-arts-section4', name: 'flashcards-fa4' },
-  { file: 'flashcards.html?m=ap-fine-arts-section5', name: 'flashcards-fa5' },
-  { file: 'flashcards.html?m=ap-literature-sections1-3', name: 'flashcards-lit' }
+  { file: 'index.html', name: 'overview', sites: ['ap', 'ad'] },
+  { file: 'subjects.html', name: 'subjects', sites: ['ap', 'ad'] },
+  { file: 'subject.html?subject=science', name: 'subject', sites: ['ap', 'ad'] },
+  { file: 'subject.html?subject=social-science', name: 'subject-social-science', sites: ['ap'] },
+  { file: 'subject.html?subject=fine-arts', name: 'subject-fine-arts', sites: ['ap'] },
+  { file: 'subject.html?subject=literature', name: 'subject-literature', sites: ['ap'] },
+  { file: 'review.html', name: 'review', sites: ['ap', 'ad'] },
+  { file: 'flashcards.html?m=ap-science-section1', name: 'flashcards', sites: ['ap'] },
+  { file: 'flashcards.html?m=ap-science-section2', name: 'flashcards-s2', sites: ['ap'] },
+  { file: 'flashcards.html?m=ap-social-science-section4', name: 'flashcards-ss4', sites: ['ap'] },
+  { file: 'flashcards.html?m=ap-science-section3', name: 'flashcards-sci3', sites: ['ap'] },
+  { file: 'flashcards.html?m=ap-literature-section4', name: 'flashcards-lit4', sites: ['ap'] },
+  { file: 'flashcards.html?m=ap-fine-arts-sections1-3', name: 'flashcards-fa', sites: ['ap'] },
+  { file: 'flashcards.html?m=ap-fine-arts-section4', name: 'flashcards-fa4', sites: ['ap'] },
+  { file: 'flashcards.html?m=ap-fine-arts-section5', name: 'flashcards-fa5', sites: ['ap'] },
+  { file: 'flashcards.html?m=ap-literature-sections1-3', name: 'flashcards-lit', sites: ['ap'] },
+  { file: 'flashcards.html?m=ad-science-section1', name: 'flashcards-ad-s1', sites: ['ad'] },
+  { file: 'flashcards.html?m=ad-science-section2', name: 'flashcards-ad-s2', sites: ['ad'] },
+  { file: 'flashcards.html?m=ad-science-section3', name: 'flashcards-ad-s3', sites: ['ad'] }
 ];
 
 /* The review pages are captured with a flagged term in the archive, so
    the screenshots show the real thing rather than an empty state. */
 function reviewPagesFor(site) {
-  const subject = site === 'ad' ? 'art-history' : 'science';
-  const section = site === 'ad' ? 'art-history-section1' : 'science-section1';
+  const subject = 'science';
+  const section = 'science-section1';
   return [
     { file: 'review.html', name: 'review' },
     { file: 'review.html?subject=' + subject + '&section=' + section, name: 'review-list' },
@@ -94,13 +100,9 @@ function url(site, file) {
       });
 
       for (const target of PAGES) {
-        /* The AD site has no AP subject, so a page that names one is
-           skipped there rather than captured as a redirect. */
-        if (site === 'ad' && !target.file.includes('art-history')) {
-          const namesApSubject = ['science', 'social-science', 'fine-arts',
-            'literature', 'ap-science', 'ap-fine-arts', 'ap-literature'];
-          if (namesApSubject.some((id) => target.file.includes(id))) continue;
-        }
+        /* A page that names a subject the site does not have is not
+           captured there: it would be an empty page. */
+        if (target.sites.indexOf(site) === -1) continue;
         await page.goto(url(site, target.file));
         await page.waitForTimeout(320);
         const name = site + '-' + target.name + '-' + viewport.name + '.png';
